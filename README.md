@@ -13,10 +13,10 @@ Mỗi tuần có thư mục riêng ở cấp repository để giảng viên theo
 
 | Thư mục / Tệp | Nội dung chính | Trạng thái |
 | :--- | :--- | :---: |
-| [`tuan_1/`](./tuan_1/) | **Tuần 1:** Nghiên cứu các dịch vụ, thiết kế kiến trúc, vẽ sơ đồ, thiết lập nền tảng (IAM `LabRole`, S3, DynamoDB, SNS), và áp dụng thẻ (`Project`, `Owner`); kèm worklog và ảnh Learner Lab tuần 1. | Đang thực hiện |
-| `tuan_2/` | **Tuần 2:** Triển khai các tính năng cốt lõi trên AWS (Step Functions ASL, Lambda, API Gateway, DynamoDB, SNS) và kiểm tra từng thành phần; kèm mã nguồn và worklog tuần 2. | Kế hoạch |
-| `tuan_3/` | **Tuần 3:** Tích hợp, bảo mật, giám sát (CloudWatch), và tự động hóa/IaC (nếu có); kèm kết quả kiểm thử luồng End-to-End và worklog tuần 3. | Kế hoạch |
-| `tuan_4/` | **Tuần 4:** Kiểm tra tổng thể (đủ 3 kịch bản `Approve`, `Reject`, `Overdue`), tối ưu hóa chi phí, dọn dẹp tài nguyên, và viết báo cáo và bản demo (≤ 10 phút). | Kế hoạch |
+| [`week_1/`](./tuan_1/) | **Tuần 1:** Nghiên cứu các dịch vụ, thiết kế kiến trúc, vẽ sơ đồ, thiết lập nền tảng (IAM `LabRole`, S3, DynamoDB, SNS), và áp dụng thẻ (`Project`, `Owner`); kèm worklog và ảnh Learner Lab tuần 1. | Đang thực hiện |
+| `week_2/` | **Tuần 2:** Triển khai các tính năng cốt lõi trên AWS (Step Functions ASL, Lambda, API Gateway, DynamoDB, SNS) và kiểm tra từng thành phần; kèm mã nguồn và worklog tuần 2. | Kế hoạch |
+| `week_3/` | **Tuần 3:** Tích hợp, bảo mật, giám sát (CloudWatch), và tự động hóa/IaC (nếu có); kèm kết quả kiểm thử luồng End-to-End và worklog tuần 3. | Kế hoạch |
+| `week_4/` | **Tuần 4:** Kiểm tra tổng thể (đủ 3 kịch bản `Approve`, `Reject`, `Overdue`), tối ưu hóa chi phí, dọn dẹp tài nguyên, và viết báo cáo và bản demo (≤ 10 phút). | Kế hoạch |
 | [`docs/`](./docs/) | Sơ đồ kiến trúc tổng thể, sơ đồ luồng xử lý (`workflow-diagram`), tài liệu phân tích và báo cáo tổng hợp. | Đang thực hiện |
 | `src/` | Mã nguồn các hàm Lambda (`.py`), tệp định nghĩa State Machine (`statemachine.asl.json`) và dữ liệu mẫu kiểm thử. | Kế hoạch |
 
