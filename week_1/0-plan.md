@@ -7,7 +7,7 @@
 
 ## 1. Bảng phân công nhiệm vụ chi tiết
 
-| Giai đoạn & Dự kiến | Tuyết Như | Phương Như |
+| Giai đoạn & Dự kiến | Huỳnh Trương Tuyết Như (24110041)| Nguyễn Hoàng Phương Như (24110042) |
 | :--- | :--- | :--- |
 | **1. Nghiên cứu dịch vụ**<br>*(3h / người: 04 – 05/12)* | - Đọc tài liệu về Amazon DynamoDB (Partition Key, chế độ On-demand).<br>- Tìm hiểu AWS Lambda và Amazon API Gateway (cách nhận HTTP request và query parameters). | - Đọc tài liệu về AWS Step Functions (cú pháp ASL: `Choice`, `Wait`, `Parallel`, `Retry/Catch`).<br>- Tìm hiểu cơ chế `.waitForTaskToken` và Amazon SNS. |
 | **2. Thiết kế kiến trúc**<br>*(2h / người: 06 – 07/12)* | - **Làm chung (0.5h):** Cùng Phương Như chốt vùng triển khai `us-east-1`, quy ước đặt tên tài nguyên và 2 thẻ bắt buộc (`Project: LeaveApproval`, `Owner: TenSV`).<br>- **Cá nhân (1.5h):** Thiết kế lược đồ bảng DynamoDB `LeaveRequests` (các cột dữ liệu) và cấu trúc gói tin JSON truyền giữa các hàm Lambda. | - **Làm chung (0.5h):** Cùng Tuyết Như chốt vùng triển khai, tên tài nguyên và quy ước gắn thẻ.<br>- **Cá nhân (1.5h):** Thiết kế đặc tả luồng trạng thái (lập danh sách các State, điều kiện rẽ nhánh `Choice`, thời gian `Wait/Timeout` và kịch bản bắt lỗi `Catch`). |
@@ -17,4 +17,4 @@
 
 ## 2. Kế hoạch tuần 2 *(Chưa triển khai)*
 
-Tài liệu Kế hoạch tuần 2 *(gồm thứ tự triển khai dịch vụ Lambda, Step Functions, API Gateway; nội dung kiểm thử từng thành phần và bảng phân công thực hiện)* sẽ được cập nhật tại thư mục `tuan_2/` khi nhóm bắt đầu giai đoạn triển khai tiếp theo.
+Tài liệu Kế hoạch tuần 2 *(gồm thứ tự triển khai dịch vụ Lambda, Step Functions, API Gateway; nội dung kiểm thử từng thành phần và bảng phân công thực hiện)* sẽ được cập nhật tại thư mục `week_2/` khi nhóm bắt đầu giai đoạn triển khai tiếp theo.
