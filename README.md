@@ -3,8 +3,8 @@
 - **Mã học phần:** CLCO332779 — Cloud Computing (Đợt 2 – HK1 2026–2027)
 - **Giảng viên hướng dẫn:** Huỳnh Xuân Phụng
 - **Thành viên nhóm:**
-  1. **[Nguyễn Hoàng Phương Như]** — MSSV: `[24110042]`
-  2. **[Huỳnh Trương Tuyết Như]** — MSSV: `[24110041]`
+  1. **Nguyễn Hoàng Phương Như** — MSSV: `24110042`
+  2. **Huỳnh Trương Tuyết Như** — MSSV: `24110041`
 - **Môi trường triển khai:** AWS Academy Learner Lab — Region `us-east-1` (`LabRole`)
 
 Mỗi tuần có thư mục riêng ở cấp repository để giảng viên theo dõi báo cáo tiến độ, mã nguồn, worklog và ảnh minh chứng. Nội dung báo cáo được trình bày bằng Markdown (`.md`) kèm liên kết trực tiếp tới các tệp và minh chứng tương ứng.
