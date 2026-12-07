@@ -22,7 +22,7 @@ Mỗi tuần có thư mục riêng ở cấp repository để giảng viên theo
 
 ## Tiến độ đã xác minh
 
-- **Tuần 1:** *[Cập nhật khi hoàn tất]* Thiết kế kiến trúc Serverless và luồng xử lý 3 nhánh (`Approve`, `Reject`, `Overdue`); kiểm tra quyền `LabRole` tại `us-east-1`; khởi tạo bảng DynamoDB (`LeaveRequests`), S3 Bucket và 2 SNS Topics kèm đầy đủ tag `Project` và `Owner`. Xem chi tiết tại [`tuan_1/worklog_tuan_1.md`](./tuan_1/worklog_tuan_1.md).
+- **Tuần 1:** *[Cập nhật khi hoàn tất]* Thiết kế kiến trúc Serverless và luồng xử lý 3 nhánh (`Approve`, `Reject`, `Overdue`); kiểm tra quyền `LabRole` tại `us-east-1`; khởi tạo bảng DynamoDB (`LeaveRequests`), S3 Bucket và 2 SNS Topics kèm đầy đủ tag `Project` và `Owner`. Xem chi tiết tại [`week_1/worklog_week_1.md`](./week_1/worklog_week_1.md).
 - **Tuần 2:** *Chưa triển khai.*
 - **Tuần 3:** *Chưa triển khai.*
 - **Tuần 4:** *Chưa triển khai.*
