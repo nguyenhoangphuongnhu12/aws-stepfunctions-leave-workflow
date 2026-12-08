@@ -1,12 +1,10 @@
-# Thiết kế kiến trúc hệ thống và Dữ liệu
+# Tuần 1 - Thiết kế kiến trúc hệ thống và Dữ liệu
 
-**Ngày chuẩn bị:** 08/12/2026. Tài liệu này trình bày kiến trúc tổng thể, giao diện API, mô hình dữ liệu và đặc tả chi tiết luồng trạng thái bằng ngôn ngữ Amazon States Language (ASL) cho hệ thống phê duyệt đơn nghỉ phép tự động trên nền tảng AWS Serverless (`us-east-1`, `LabRole`). Toàn bộ tên tài nguyên, biến môi trường và cấu trúc gói tin JSON đều tuân thủ quy ước thống nhất tại [docs/data-schema.md](../../docs/data-schema.md).
+**Ngày chuẩn bị:** 08/12/2026. Tài liệu này trình bày sơ đồ kiến trúc tổng thể, luồng điều phối trạng thái chi tiết bằng ngôn ngữ Amazon States Language (ASL), giao diện API, mô hình dữ liệu và cấu hình kênh thông báo bất đồng bộ qua Amazon SNS cho hệ thống phê duyệt đơn nghỉ phép tự động trên nền tảng AWS Serverless (`us-east-1`, `LabRole`). Toàn bộ tên tài nguyên, biến môi trường và cấu trúc gói tin JSON đều tuân thủ quy ước thống nhất tại [docs/data-schema.md](../../docs/data-schema.md).
 
 **Nhóm thực hiện:**
 1. Huỳnh Trương Tuyết Như - MSSV: `24110041`
 2. Nguyễn Hoàng Phương Như - MSSV: `24110042`
-
----
 
 ## 1. Kiến trúc hệ thống, API và Mô hình dữ liệu
 
@@ -210,11 +208,27 @@ Sự biến đổi của dữ liệu qua năm chặng luân chuyển JSON:
 ```
 
 ---
-## 2. Thiết kế đặc tả chi tiết luồng trạng thái ASL (`LeaveApprovalWorkflow`)
+## 2. Thiết kế luồng trạng thái AWS Step Functions — ASL (LeaveApprovalWorkflow)
 
 ### 2.1. Tổng quan State Machine và bảng các trạng thái (States)
 
-Trong mục 2.1.3 tại [1-services-research.md](./1-services-research.md), nhóm đã lựa chọn áp dụng `Standard Workflow` cho State Machine `LeaveApprovalWorkflow`, bao gồm các khối trạng thái chính sau:
+Trong mục 2.1.3 tại [1-services-research.md](./1-services-research.md), nhóm đã lựa chọn áp dụng `Standard Workflow` cho State Machine `LeaveApprovalWorkflow`. Sơ đồ dưới đây mô tả trực quan luồng điều phối và xử lý ngoại lệ giữa các trạng thái:
+
+![Sơ đồ luồng xử lý AWS Step Functions](./workflow-diagram.png)
+
+**Bảng chú thích ký hiệu trên sơ đồ:**
+
+| Ký hiệu | Thành phần ASL | Ý nghĩa trên sơ đồ |
+| :--- | :--- | :--- |
+| **Hình tròn** | `StartAt`, `Succeed`, `Fail` | Điểm bắt đầu (`Start`) và các trạng thái kết thúc phiên thực thi (`WorkflowSucceeded`, `SystemErrorFail`). |
+| **Hình chữ nhật nét liền** | `Wait`, `Task`, `Pass` | Các bước xử lý tuần tự: tạm dừng chờ, gọi dịch vụ bên ngoài hoặc chuẩn hóa gói tin JSON. |
+| **Khung chữ nhật nét đứt** | `Parallel` | Khối chạy song song nhiều nhánh độc lập (`UpdateDatabaseTask` và `NotifyEmployeeTask`). |
+| **Hình thoi** | `Choice` | Điểm kiểm tra điều kiện và rẽ nhánh dựa trên quyết định phê duyệt (`APPROVED` hoặc `REJECTED`). |
+| **Đường nối nét liền** | `Next` (Luồng chính) | Chuyển tiếp trạng thái bình thường khi các bước thực thi thành công. |
+| **Đường nối nét đứt (Cam)** | `Catch` (`States.Timeout`) | Bắt ngoại lệ khi hết thời gian chờ phản hồi từ quản lý, chuyển sang nhánh `PrepareOverdue`. |
+| **Đường nối nét đứt (Đỏ)** | `Catch` (`States.ALL`), `Default` | Chuyển hướng về `SystemErrorFail` khi gặp lỗi kỹ thuật hoặc dữ liệu không khớp điều kiện. |
+
+Chi tiết cấu hình và điều hướng của từng khối trạng thái được đặc tả trong bảng sau:
 
 | STT | Tên State | Loại khối ASL | Thành phần tương tác | Chức năng và điều hướng tiếp theo |
 | :--- | :--- | :--- | :--- | :--- |
@@ -272,4 +286,66 @@ Tại state `FinalizeRequest`, khối `Catch` bắt `States.ALL` để chuyển 
 #### 2.3.3. Lưu ý quyền thực thi (`LabRole`)
 
 Nhánh 2 (`NotifyEmployeeTask`) trong khối `Parallel` gọi trực tiếp API `arn:aws:states:::sns:publish` bằng quyền của `LabRole`. Nhóm cần kiểm tra xác nhận `LabRole` có sẵn quyền `sns:Publish` trên IAM Console trước khi triển khai.
+
+## 3. Thiết kế dịch vụ thông báo (Amazon SNS)
+
+Dựa trên phân tích lựa chọn Standard Topic (giao thức `Email` — luồng A2P) của nhóm tại mục 2.2.3 trong [1-services-research.md](./1-services-research.md), hệ thống triển khai cụ thể hai kênh thông báo trên vùng `us-east-1` nhằm tách biệt luồng yêu cầu phê duyệt và luồng thông báo kết quả.
+
+### 3.1. Danh sách SNS Topics
+
+| Tên Topic | Loại Topic | Mô hình và Giao thức | Bên phát tin (Publisher) | Bên nhận tin (Subscriber) | Mục đích sử dụng |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `ManagerApprovalTopic` | Standard | A2P (`Email`) | `SendApprovalEmailFunction` (AWS Lambda) | Quản lý (Manager) | Gửi thông tin chi tiết đơn nghỉ phép kèm liên kết phê duyệt gắn `taskToken`. |
+| `EmployeeNotificationTopic` | Standard | A2P (`Email`) | `LeaveApprovalWorkflow` (Step Functions — nhánh `NotifyEmployeeTask`) | Nhân viên (Employee) | Thông báo trạng thái xử lý cuối cùng của đơn (`APPROVED`, `REJECTED` hoặc `OVERDUE`). |
+
+### 3.2. Mẫu nội dung thông điệp
+
+Tham số `Subject` và `Message` khi gọi `sns:Publish` được chuẩn hóa theo hai mẫu văn bản thuần dưới đây, đồng bộ trực tiếp với các trường dữ liệu trong Gói JSON 3 , 5 tại mục 4.3 và 4.5 ở [docs/data-schema.md](../../docs/data-schema.md):
+
+**1. Email yêu cầu phê duyệt (`ManagerApprovalTopic`)**
+
+**Subject:** `[Leave Approval] Yeu cau duyet don nghi phep - <requestId>`
+
+**Message:**
+  ```text
+  Xin chao Quan ly,
+
+  Ban co mot yeu cau nghi phep moi can phe duyet:
+  - Ma don: <requestId>
+  - Nhan vien: <employeeName>
+  - Loai nghi phep: <leaveType>
+  - Thoi gian nghi: Tu <startDate> den <endDate>
+  - Ly do: <reason>
+
+  Vui long chon mot trong hai lien ket ben duoi de xu ly (hieu luc trong thoi han quy dinh):
+  - PHE DUYET (Approve): https://<api-id>[.execute-api.us-east-1.amazonaws.com/prod/decision?requestId=](https://.execute-api.us-east-1.amazonaws.com/prod/decision?requestId=)<requestId>&decision=APPROVED&taskToken=<urlEncodedTaskToken>
+  - TU CHOI (Reject): https://<api-id>[.execute-api.us-east-1.amazonaws.com/prod/decision?requestId=](https://.execute-api.us-east-1.amazonaws.com/prod/decision?requestId=)<requestId>&decision=REJECTED&taskToken=<urlEncodedTaskToken>
+  ```
+
+---
+
+**2. Email thông báo kết quả (`EmployeeNotificationTopic`)**
+
+**Subject:** `[Leave Result] Ket qua don nghi phep <requestId>: <status>`
+
+**Message:**
+  ```text
+  Xin chao <employeeName>,
+
+  Don nghi phep cua ban da duoc cap nhat trang thai:
+  - Ma don: <requestId>
+  - Trang thai cuoi cung: <status>
+  - Ghi chu: <reviewerNote>
+  - Thoi gian cap nhat: <updatedAt>
+  ```
+
+### 3.3. Cơ chế tích hợp kỹ thuật và lưu ý vận hành
+
+**Tích hợp từ Lambda (`ManagerApprovalTopic`):** Hàm `SendApprovalEmailFunction` (Python `boto3`) lưu `taskToken` vào bảng DynamoDB `LeaveRequests`, mã hóa URL (`urllib.parse.quote`) cho `taskToken` rồi gắn vào hai đường dẫn duyệt đơn trước khi gọi `sns:Publish`.
+
+**Tích hợp trực tiếp từ Step Functions (`EmployeeNotificationTopic`):** Tại nhánh `NotifyEmployeeTask` trong khối `Parallel` (`FinalizeRequest`), State Machine gọi trực tiếp dịch vụ thông qua `arn:aws:states:::sns:publish` mà không cần thêm hàm Lambda trung gian.
+
+**Phân quyền IAM (`LabRole`):** Cả `SendApprovalEmailFunction` và `LeaveApprovalWorkflow` đều sử dụng chung vai trò `LabRole` có cấp quyền `sns:Publish` tới ARN của hai Topic trên.
+
+**Xác nhận đăng ký (Subscription Confirmation):** Khi đăng ký địa chỉ email của Quản lý và Nhân viên vào Topic, người nhận cần mở hộp thư và bấm vào liên kết xác nhận từ AWS để chuyển trạng thái từ Pending confirmation sang Confirmed trước khi hệ thống có thể gửi thông báo.
 
