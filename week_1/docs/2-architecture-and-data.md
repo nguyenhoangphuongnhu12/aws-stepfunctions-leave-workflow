@@ -9,9 +9,204 @@
 ---
 
 ## 1. Kiến trúc hệ thống, API và Mô hình dữ liệu
-*(Phụ trách: Huỳnh Trương Tuyết Như — 24110041)*
 
+### 1.1. Kiến trúc tổng thể và sơ đồ kết nối dịch vụ
 
+Hệ thống phê duyệt đơn nghỉ phép chạy theo mô hình hướng sự kiện trên AWS Academy Learner Lab tại vùng `us-east-1`. Mọi dịch vụ tính toán và điều phối dùng chung vai trò thực thi `LabRole`, đồng thời gắn đủ hai thẻ quản lý `Project = LeaveWorkflow` và `Owner = 24110041_24110042`. Thay vì vận hành máy chủ ảo liên tục, năm dịch vụ AWS (API Gateway, Lambda, Step Functions, DynamoDB và SNS) chỉ chạy khi nhân viên gửi đơn mới hoặc quản lý bấm nút phản hồi trong email.
+
+*Lưu ý đặt tên tài nguyên: Ba tài nguyên nền tảng khởi tạo ở Tuần 1 (`LeaveRequests`, `ManagerApprovalTopic`, `EmployeeNotificationTopic`) dùng tên chính thức. Các tên gọi của API Gateway, Step Functions và bốn hàm Lambda dưới đây là tên thiết kế tạm thời nhằm minh họa đường đi dữ liệu và đồng bộ với đặc tả ASL ở Mục 2; tên tài nguyên chính thức sẽ được cập nhật vào bảng 2.1 trong [docs/data-schema.md](../../docs/data-schema.md) khi triển khai ở Tuần 2.*
+
+![Sơ đồ kiến trúc tổng thể hệ thống](../diagrams/architecture-diagram.png)
+
+Các ký hiệu hình học và đường nối trên sơ đồ `architecture-diagram.png` mang ý nghĩa sau:
+
+| Ký hiệu trên sơ đồ | Ý nghĩa trong hệ thống |
+| :--- | :--- |
+| Khung viền nét đứt (`AWS Cloud`) | Phạm vi hạ tầng triển khai của nhóm tại vùng `us-east-1`, sử dụng chung quyền từ `LabRole`. |
+| Khối bo tròn (`Employee`, `Manager`) | Hai nhóm người dùng bên ngoài hệ thống AWS, tương tác qua yêu cầu HTTP và hộp thư điện tử. |
+| Khối chữ nhật vuông | Các dịch vụ cổng giao tiếp, tính toán, điều phối và gửi thông báo (API Gateway, Lambda, Step Functions, SNS). |
+| Hình trụ đứng (`LeaveRequests`) | Bảng cơ sở dữ liệu Amazon DynamoDB lưu trữ nội dung đơn nghỉ phép và trạng thái xử lý. |
+| Mũi tên một chiều | Hướng gửi yêu cầu, kích hoạt hàm, ghi dữ liệu hoặc phát thông báo một chiều giữa hai thành phần. |
+| Mũi tên hai chiều | Thao tác đọc và đối chiếu bản ghi giữa hàm xử lý phản hồi với bảng `LeaveRequests` trước khi xác nhận duyệt. |
+
+Luồng tương tác tổng thể giữa người dùng và năm dịch vụ AWS diễn ra qua sáu bước:
+
+1. Nhân viên (`Employee`) gửi dữ liệu đơn nghỉ phép dạng JSON tới tuyến `POST /leaves` trên Amazon API Gateway (`LeaveApprovalAPI`). Cổng API chuyển tiếp yêu cầu sang `SubmitLeaveFunction` để kiểm tra dữ liệu đầu vào, sinh mã đơn `requestId`, lưu bản ghi trạng thái `PENDING` xuống bảng `LeaveRequests` và gọi `StartExecution` khởi chạy `LeaveApprovalWorkflow`.
+2. AWS Step Functions thực hiện bước chờ 5 giây (`WaitBeforeNotify`) cho bản ghi vừa lưu trên DynamoDB ổn định, rồi chuyển sang trạng thái `SendApprovalEmail` áp dụng mẫu `.waitForTaskToken`. Hệ thống tự sinh chuỗi `taskToken` (`$$.Task.Token`), truyền sang `SendApprovalEmailFunction` và tạm dừng tiến trình với giới hạn thời gian `TimeoutSeconds`.
+3. Hàm `SendApprovalEmailFunction` ghi tạm `taskToken` vào bảng `LeaveRequests` rồi phát nội dung qua kênh `ManagerApprovalTopic` (Amazon SNS). Quản lý (`Manager`) nhận được email có gắn sẵn hai liên kết `Approve` và `Reject` kèm `requestId` và `taskToken`.
+4. Khi quản lý bấm một trong hai liên kết, trình duyệt gọi `GET /decision` trên `LeaveApprovalAPI` để kích hoạt `ProcessApprovalCallbackFunction`. Hàm này đọc bảng `LeaveRequests` xác nhận đơn đang ở trạng thái `PENDING` và khớp đúng `taskToken`, sau đó gọi `SendTaskSuccess` trả quyết định về Step Functions.
+5. Bộ điều phối `LeaveApprovalWorkflow` kiểm tra quyết định tại `CheckDecision` để rẽ nhánh `APPROVED` hoặc `REJECTED`. Nếu hết thời hạn chờ mà không có phản hồi, khối `Catch` bắt lỗi `States.Timeout` (lưu chi tiết lỗi vào `$.errorInfo` để giữ nguyên dữ liệu đơn gốc) rồi chuyển sang nhánh `OVERDUE`.
+6. Khối chạy song song `FinalizeRequest` thực hiện cùng lúc hai nhánh: gọi `UpdateLeaveStatusFunction` ghi trạng thái cuối cùng kèm xóa rỗng `taskToken` trên bảng `LeaveRequests`, và gọi trực tiếp kênh `EmployeeNotificationTopic` (`sns:publish`) để gửi email thông báo kết quả về cho nhân viên.
+
+Bốn hàm AWS Lambda dự kiến lập trình bằng Python (`boto3`), tách biệt từng nhiệm vụ và đọc cấu hình qua biến môi trường thay vì gán cứng chuỗi ARN trong mã nguồn:
+
+| Tên hàm thiết kế (Tuần 2) | Chức năng xử lý | Biến môi trường Lambda |
+| :--- | :--- | :--- |
+| `SubmitLeaveFunction` | Kiểm tra hợp lệ, sinh `requestId`, ghi bản ghi `PENDING` vào DynamoDB và gọi `StartExecution`. | `TABLE_NAME`, `STATE_MACHINE_ARN` |
+| `SendApprovalEmailFunction` | Lưu tạm `taskToken` vào bảng `LeaveRequests`, tạo liên kết duyệt và gửi thông báo tới `ManagerApprovalTopic`. | `TABLE_NAME`, `MANAGER_TOPIC_ARN`, `API_BASE_URL` |
+| `ProcessApprovalCallbackFunction` | Đọc tham số URL, đối chiếu trạng thái `PENDING` cùng `taskToken` hợp lệ rồi gọi `SendTaskSuccess`. | `TABLE_NAME` |
+| `UpdateLeaveStatusFunction` | Cập nhật `status` cuối (`APPROVED`, `REJECTED`, `OVERDUE`), ghi `reviewerNote`, `updatedAt` và xóa rỗng `taskToken`. | `TABLE_NAME` |
+
+Kênh thông báo cho nhân viên không đi qua hàm Lambda mà được nhánh `NotifyEmployeeTask` trong Step Functions gọi trực tiếp qua tích hợp `sns:publish`, do đó chuỗi ARN của `EmployeeNotificationTopic` sẽ khai báo thẳng tại tham số `TopicArn` trong định nghĩa ASL.
+
+### 1.2. Thiết kế giao diện API (Amazon API Gateway)
+
+Cổng giao tiếp `LeaveApprovalAPI` cấu hình theo loại `REST API` để tương thích với AWS Academy Learner Lab và bật `Lambda Proxy Integration` cho cả hai tuyến. Nhờ chế độ này, API Gateway chuyển trọn vẹn phần `body` cùng `queryStringParameters` vào đối tượng `event` của Lambda và cho phép hàm chủ động trả về mã trạng thái HTTP tương ứng (`201`, `200`, `400`, `409`).
+
+| Tuyến API | Phương thức | Hàm Lambda đích | Mục đích |
+| :--- | :---: | :--- | :--- |
+| `/leaves` | `POST` | `SubmitLeaveFunction` | Nhận dữ liệu đơn nghỉ phép mới dạng JSON từ nhân viên. |
+| `/decision` | `GET` | `ProcessApprovalCallbackFunction` | Nhận lượt bấm liên kết `Approve` hoặc `Reject` trực tiếp từ email của quản lý. |
+
+#### Minh họa 1: Nhân viên gửi đơn mới qua `POST /leaves`
+
+Nhân viên Huỳnh Trương Tuyết Như gửi yêu cầu nghỉ phép năm từ ngày `2026-12-15` đến `2026-12-16`:
+
+```http
+POST /prod/leaves HTTP/1.1
+Host: {api-id}.execute-api.us-east-1.amazonaws.com
+Content-Type: application/json
+
+{
+  "employeeId": "EMP-24110041",
+  "employeeName": "Huynh Truong Tuyet Nhu",
+  "employeeEmail": "tuyetnhu.employee@example.com",
+  "managerEmail": "phuongnhu.manager@example.com",
+  "leaveType": "ANNUAL",
+  "startDate": "2026-12-15",
+  "endDate": "2026-12-16",
+  "reason": "Giai quyet cong viec gia dinh"
+}
+```
+
+Sau khi lưu đơn xuống bảng `LeaveRequests` và gọi `StartExecution` thành công, API trả về mã `201 Created`:
+
+```json
+{
+  "message": "Da tiep nhan don nghi phep va gui yeu cau phe duyet",
+  "requestId": "REQ-20261208-A1B2",
+  "status": "PENDING",
+  "createdAt": "2026-12-08T08:00:00Z"
+}
+```
+
+#### Minh họa 2: Quản lý bấm liên kết duyệt qua `GET /decision`
+
+Liên kết `Approve` trong email gửi tới quản lý Nguyễn Hoàng Phương Như có dạng sau (chuỗi `taskToken` được mã hóa URL để tránh lỗi ký tự đặc biệt):
+
+```text
+https://{api-id}[.execute-api.us-east-1.amazonaws.com/prod/decision?requestId=REQ-20261208-A1B2&decision=APPROVED&taskToken=AAAAKgAAAAIAAAAAAAAAAbCdEfGhIjKlMnOpQrStUvWxYz](https://.execute-api.us-east-1.amazonaws.com/prod/decision?requestId=REQ-20261208-A1B2&decision=APPROVED&taskToken=AAAAKgAAAAIAAAAAAAAAAbCdEfGhIjKlMnOpQrStUvWxYz)...
+```
+
+Khi bản ghi khớp `taskToken` và đang mang trạng thái `PENDING`, `ProcessApprovalCallbackFunction` gọi `SendTaskSuccess` rồi trả mã `200 OK`:
+
+```json
+{
+  "message": "Da ghi nhan ket qua phe duyet thanh cong",
+  "requestId": "REQ-20261208-A1B2",
+  "decision": "APPROVED",
+  "updatedAt": "2026-12-08T09:15:00Z"
+}
+```
+
+Nếu quản lý bấm lại liên kết cũ khi đơn đã chốt (lúc này `status` không còn là `PENDING` và `taskToken` đã xóa rỗng), hàm chặn xử lý trùng và trả mã `409 Conflict`:
+
+```json
+{
+  "error": "Don nghi phep da duoc xu ly truoc do hoac ma xac thuc khong con hieu luc",
+  "requestId": "REQ-20261208-A1B2",
+  "currentStatus": "APPROVED"
+}
+```
+
+### 1.3. Thiết kế lược đồ dữ liệu (Amazon DynamoDB) và luân chuyển JSON
+
+Bảng `LeaveRequests` trên Amazon DynamoDB dùng một khóa chính đơn (`Partition Key`) là `requestId` kiểu `String` và chạy chế độ `On-demand`. Mọi thao tác đọc hoặc cập nhật của bốn hàm Lambda đều định vị trực tiếp theo `requestId` qua `GetItem` và `UpdateItem`, nên không cần thêm Sort Key hay chỉ mục phụ (GSI). Chế độ `On-demand` phù hợp với lưu lượng nộp đơn rời rạc và không phát sinh chi phí duy trì khi nhàn rỗi.
+
+Cấu trúc đầy đủ 15 thuộc tính của bảng cùng năm mẫu gói tin JSON đã được quy định chi tiết tại [docs/data-schema.md](../../docs/data-schema.md), gồm hai nhóm:
+
+* **Nhóm thông tin nghiệp vụ (9 thuộc tính):** `requestId`, `employeeId`, `employeeName`, `employeeEmail`, `managerEmail`, `leaveType` (`ANNUAL`, `SICK`, `PERSONAL`), `startDate`, `endDate`, `reason`.
+* **Nhóm điều khiển quy trình và đối soát (6 thuộc tính):** `status` (`PENDING`, `APPROVED`, `REJECTED`, `OVERDUE`), `taskToken`, `executionArn`, `reviewerNote`, `createdAt`, `updatedAt`.
+
+Sự biến đổi của dữ liệu qua năm chặng luân chuyển JSON:
+
+| Gói tin JSON | Chặng truyền dữ liệu | Thông tin bổ sung hoặc chuyển hóa |
+| :--- | :--- | :--- |
+| Gói 1 | Client → API Gateway (`POST /leaves`) → `SubmitLeaveFunction` | Dữ liệu đơn thô do nhân viên nhập (chưa có mã đơn và trạng thái). |
+| Gói 2 | `SubmitLeaveFunction` → DynamoDB & Step Functions (`StartExecution`) | Gán thêm `requestId`, `status: "PENDING"` và `createdAt`. |
+| Gói 3 | Step Functions (`.waitForTaskToken`) → `SendApprovalEmailFunction` | Đính kèm chuỗi `taskToken` (`$$.Task.Token`) để nhúng vào liên kết duyệt. |
+| Gói 4 | API Gateway (`GET /decision`) → `ProcessApprovalCallbackFunction` → Step Functions | Trích `requestId`, `decision`, `taskToken`; gọi `SendTaskSuccess` lưu kết quả vào `$.approvalResult`. |
+| Gói 5 | Step Functions (`FinalizeRequest`) → `UpdateLeaveStatusFunction` & SNS | Tổng hợp dữ liệu gốc với `status` cuối (`APPROVED`, `REJECTED`, `OVERDUE`), `reviewerNote` và `updatedAt`. |
+
+#### Minh họa vòng đời bản ghi trong bảng `LeaveRequests`
+
+**Giai đoạn chờ duyệt (`PENDING`):** Bản ghi sau khi `SubmitLeaveFunction` khởi tạo và `SendApprovalEmailFunction` bổ sung `taskToken`:
+
+```json
+{
+  "requestId": "REQ-20261208-A1B2",
+  "employeeId": "EMP-24110041",
+  "employeeName": "Huynh Truong Tuyet Nhu",
+  "employeeEmail": "tuyetnhu.employee@example.com",
+  "managerEmail": "phuongnhu.manager@example.com",
+  "leaveType": "ANNUAL",
+  "startDate": "2026-12-15",
+  "endDate": "2026-12-16",
+  "reason": "Giai quyet cong viec gia dinh",
+  "status": "PENDING",
+  "taskToken": "AAAAKgAAAAIAAAAAAAAAAbCdEfGhIjKlMnOpQrStUvWxYz...",
+  "executionArn": "arn:aws:states:us-east-1:123456789012:execution:LeaveApprovalWorkflow:exec-req-a1b2",
+  "reviewerNote": "",
+  "createdAt": "2026-12-08T08:00:00Z",
+  "updatedAt": "2026-12-08T08:00:08Z"
+}
+```
+
+**Giai đoạn hoàn tất sau khi quản lý duyệt (`APPROVED`):** Hàm `UpdateLeaveStatusFunction` cập nhật trạng thái cuối, lưu ghi chú và xóa rỗng `taskToken` để vô hiệu hóa liên kết cũ:
+
+```json
+{
+  "requestId": "REQ-20261208-A1B2",
+  "employeeId": "EMP-24110041",
+  "employeeName": "Huynh Truong Tuyet Nhu",
+  "employeeEmail": "tuyetnhu.employee@example.com",
+  "managerEmail": "phuongnhu.manager@example.com",
+  "leaveType": "ANNUAL",
+  "startDate": "2026-12-15",
+  "endDate": "2026-12-16",
+  "reason": "Giai quyet cong viec gia dinh",
+  "status": "APPROVED",
+  "taskToken": "",
+  "executionArn": "arn:aws:states:us-east-1:123456789012:execution:LeaveApprovalWorkflow:exec-req-a1b2",
+  "reviewerNote": "Nguyen Hoang Phuong Nhu da phe duyet qua email",
+  "createdAt": "2026-12-08T08:00:00Z",
+  "updatedAt": "2026-12-08T09:15:00Z"
+}
+```
+
+**Giai đoạn tự động đóng đơn do quá hạn (`OVERDUE`):** Minh họa với đơn của Nguyễn Hoàng Phương Như khi vượt quá `TimeoutSeconds` mà không có phản hồi từ quản lý:
+
+```json
+{
+  "requestId": "REQ-20261208-C3D4",
+  "employeeId": "EMP-24110042",
+  "employeeName": "Nguyen Hoang Phuong Nhu",
+  "employeeEmail": "phuongnhu.employee@example.com",
+  "managerEmail": "tuyetnhu.manager@example.com",
+  "leaveType": "PERSONAL",
+  "startDate": "2026-12-18",
+  "endDate": "2026-12-18",
+  "reason": "Giai quyet thu tuc ca nhan",
+  "status": "OVERDUE",
+  "taskToken": "",
+  "executionArn": "arn:aws:states:us-east-1:123456789012:execution:LeaveApprovalWorkflow:exec-req-c3d4",
+  "reviewerNote": "Don nghi phep qua han phe duyet theo quy dinh",
+  "createdAt": "2026-12-08T08:00:00Z",
+  "updatedAt": "2026-12-09T08:00:00Z"
+}
+```
+
+---
 ## 2. Thiết kế đặc tả chi tiết luồng trạng thái ASL (`LeaveApprovalWorkflow`)
 
 ### 2.1. Tổng quan State Machine và bảng các trạng thái (States)
