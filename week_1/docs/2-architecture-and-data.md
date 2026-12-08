@@ -95,7 +95,7 @@ Sau khi lưu đơn xuống bảng `LeaveRequests` và gọi `StartExecution` th�
 Liên kết `Approve` trong email gửi tới quản lý Nguyễn Hoàng Phương Như có dạng sau (chuỗi `taskToken` được mã hóa URL để tránh lỗi ký tự đặc biệt):
 
 ```text
-https://{api-id}[.execute-api.us-east-1.amazonaws.com/prod/decision?requestId=REQ-20261208-A1B2&decision=APPROVED&taskToken=AAAAKgAAAAIAAAAAAAAAAbCdEfGhIjKlMnOpQrStUvWxYz](https://.execute-api.us-east-1.amazonaws.com/prod/decision?requestId=REQ-20261208-A1B2&decision=APPROVED&taskToken=AAAAKgAAAAIAAAAAAAAAAbCdEfGhIjKlMnOpQrStUvWxYz)...
+https://{api-id}.execute-api.us-east-1.amazonaws.com/prod/decision?requestId=REQ-20261208-A1B2&decision=APPROVED&taskToken=AAAAKgAAAAIAAAAAAAAAAbCdEfGhIjKlMnOpQrStUvWxYz...
 ```
 
 Khi bản ghi khớp `taskToken` và đang mang trạng thái `PENDING`, `ProcessApprovalCallbackFunction` gọi `SendTaskSuccess` rồi trả mã `200 OK`:
