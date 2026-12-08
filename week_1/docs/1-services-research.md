@@ -3,12 +3,12 @@
 **Ngày chuẩn bị:** 07/12/2026. Tài liệu tổng hợp cơ sở lý thuyết, nguyên lý hoạt động và các thông số kỹ thuật quan trọng của những dịch vụ AWS được sử dụng trong kiến trúc Serverless.
 
 **Nhóm thực hiện:**
-- Huỳnh Trương Tuyết Như - 24110041 (tối thiểu 8h/tuần)
-- Nguyễn Hoàng Phương Như - 24110042 (tối thiểu 8h/tuần)
+- Huỳnh Trương Tuyết Như - 24110041 (dự kiến 10h/tuần)
+- Nguyễn Hoàng Phương Như - 24110042 (dự kiến 10h/tuần)
 
 **Môi trường áp dụng:** AWS Academy Learner Lab
 
-**Cấu hình dự án:** Vùng triển khai `us-east-1`, sử dụng `LabRole`, gắn thẻ `Project = LeaveWorkflow` và `Owner = 24110041_24110042`
+**Cấu hình dự án:** Vùng triển khai `us-east-1`, sử dụng `LabRole`, gắn thẻ `Project: LeaveWorkflow` và `Owner: 24110041_24110042`
 
 ## 1. Nhóm dịch vụ tiếp nhận, xử lý và lưu trữ
 
@@ -77,27 +77,6 @@ Amazon API Gateway là dịch vụ quản lý cổng giao tiếp API, đóng vai
 ### 1.4. Dịch vụ quản lý phân quyền (AWS IAM)
 
 AWS Identity and Access Management (IAM) quản lý định danh và phân quyền truy cập giữa các dịch vụ AWS theo nguyên tắc đặc quyền tối thiểu (*Least Privilege*). Thay vì lưu khóa truy cập tĩnh (Access Key) trong mã nguồn, các dịch vụ như Lambda và Step Functions giao tiếp với DynamoDB và SNS thông qua IAM Role. Trong môi trường AWS Academy Learner Lab, nhóm sử dụng vai trò chuẩn được cấp sẵn là `LabRole`.
-
----
-
-### 1.5. Amazon S3
-
-#### 1.5.1. Tổng quan
-Amazon Simple Storage Service (Amazon S3) là dịch vụ lưu trữ đối tượng (Object Storage) trên AWS. Dữ liệu được lưu dưới dạng các đối tượng (Object) bên trong thùng chứa (Bucket); mỗi Object bao gồm dữ liệu gốc, khóa định danh (Key) và có thể đi kèm siêu dữ liệu (Metadata). S3 phù hợp để lưu trữ tệp tin và tài liệu, không thay thế cơ sở dữ liệu dùng để truy vấn trạng thái nghiệp vụ.
-
-#### 1.5.2. Thành phần và cơ chế cốt lõi
-
-| Thành phần | Nguyên lý hoạt động |
-| :--- | :--- |
-| **Bucket và Object** | Bucket là vùng chứa cấp cao nhất; Object là tệp dữ liệu được lưu kèm một khóa định danh duy nhất bên trong Bucket. Tên Bucket phải tuân theo quy tắc đặt tên duy nhất trên toàn cầu của S3. |
-| **Key và Metadata** | Key là tên hoặc đường dẫn định danh Object trong Bucket; Metadata lưu thông tin mô tả đi kèm. Cấu trúc thư mục hiển thị trên giao diện thực chất được mô phỏng thông qua tiền tố (Prefix) của Key. |
-| **Quyền truy cập** | Quyền truy xuất được kiểm soát thông qua IAM Policy, Bucket Policy và cấu hình chặn truy cập công khai (`Block all public access`). Hệ thống nên tắt hoàn toàn truy cập công khai nếu bài toán không yêu cầu chia sẻ tệp ra bên ngoài. |
-| **Versioning và Mã hóa** | S3 hỗ trợ bật Versioning để lưu giữ nhiều phiên bản của cùng một Object và tự động mã hóa dữ liệu khi lưu trữ (*Server-Side Encryption*). Việc kích hoạt các tùy chọn này cần cân nhắc dựa trên yêu cầu bảo mật và ngân sách dự án. |
-
-#### 1.5.3. Lựa chọn áp dụng cho đồ án
-* **Lưu trữ gói triển khai và tài liệu dự án:** Nhóm khởi tạo bucket riêng tư `leave-approval-artifacts-24110041-24110042` tại vùng `us-east-1` (gắn thẻ `Project = LeaveWorkflow` và `Owner = 24110041_24110042`) theo kế hoạch Tuần 1 để lưu trữ gói mã nguồn Lambda và các tệp cấu hình hệ thống.
-* **Phân tách vai trò với DynamoDB:** DynamoDB đảm nhận lưu trữ dữ liệu có cấu trúc phục vụ truy vấn trạng thái đơn nghỉ phép (`requestId`, `employeeId`, `status`, `taskToken`), còn S3 lưu các tệp tin nhị phân hoặc tài liệu tĩnh. Vì quy trình duyệt đơn hiện tại không yêu cầu nhân viên tải lên tệp đính kèm, S3 không nằm trong luồng xử lý giao dịch chính.
-* **Kiểm soát bảo mật và chi phí:** Giữ Bucket ở chế độ riêng tư (`Block all public access`), chỉ cấp quyền truy cập thông qua `LabRole` và không tải lên các ảnh chụp chứa thông tin nhạy cảm.
 
 ## 2. Nhóm dịch vụ điều phối và thông báo
 
