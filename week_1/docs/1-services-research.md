@@ -95,7 +95,7 @@ Amazon Simple Storage Service (Amazon S3) là dịch vụ lưu trữ đối tư�
 | **Versioning và Mã hóa** | S3 hỗ trợ bật Versioning để lưu giữ nhiều phiên bản của cùng một Object và tự động mã hóa dữ liệu khi lưu trữ (*Server-Side Encryption*). Việc kích hoạt các tùy chọn này cần cân nhắc dựa trên yêu cầu bảo mật và ngân sách dự án. |
 
 #### 1.5.3. Lựa chọn áp dụng cho đồ án
-* **Lưu trữ gói triển khai và tài liệu dự án:** Nhóm khởi tạo bucket riêng tư `leave-approval-artifacts-24110041` tại vùng `us-east-1` (gắn thẻ `Project = LeaveWorkflow` và `Owner = 24110041_24110042`) theo kế hoạch Tuần 1 để lưu trữ gói mã nguồn Lambda và các tệp cấu hình hệ thống.
+* **Lưu trữ gói triển khai và tài liệu dự án:** Nhóm khởi tạo bucket riêng tư `leave-approval-artifacts-24110041_24110042` tại vùng `us-east-1` (gắn thẻ `Project = LeaveWorkflow` và `Owner = 24110041_24110042`) theo kế hoạch Tuần 1 để lưu trữ gói mã nguồn Lambda và các tệp cấu hình hệ thống.
 * **Phân tách vai trò với DynamoDB:** DynamoDB đảm nhận lưu trữ dữ liệu có cấu trúc phục vụ truy vấn trạng thái đơn nghỉ phép (`requestId`, `employeeId`, `status`, `taskToken`), còn S3 lưu các tệp tin nhị phân hoặc tài liệu tĩnh. Vì quy trình duyệt đơn hiện tại không yêu cầu nhân viên tải lên tệp đính kèm, S3 không nằm trong luồng xử lý giao dịch chính.
 * **Kiểm soát bảo mật và chi phí:** Giữ Bucket ở chế độ riêng tư (`Block all public access`), chỉ cấp quyền truy cập thông qua `LabRole` và không tải lên các ảnh chụp chứa thông tin nhạy cảm.
 
