@@ -14,7 +14,7 @@
 
 Hệ thống phê duyệt đơn nghỉ phép chạy theo mô hình hướng sự kiện trên AWS Academy Learner Lab tại vùng `us-east-1`. Mọi dịch vụ tính toán và điều phối dùng chung vai trò thực thi `LabRole`, đồng thời gắn đủ hai thẻ quản lý `Project = LeaveWorkflow` và `Owner = 24110041_24110042`. Thay vì vận hành máy chủ ảo liên tục, năm dịch vụ AWS (API Gateway, Lambda, Step Functions, DynamoDB và SNS) chỉ chạy khi nhân viên gửi đơn mới hoặc quản lý bấm nút phản hồi trong email.
 
-*Lưu ý đặt tên tài nguyên: Ba tài nguyên nền tảng khởi tạo ở Tuần 1 (`LeaveRequests`, `ManagerApprovalTopic`, `EmployeeNotificationTopic`) dùng tên chính thức. Các tên gọi của API Gateway, Step Functions và bốn hàm Lambda dưới đây là tên thiết kế tạm thời nhằm minh họa đường đi dữ liệu và đồng bộ với đặc tả ASL ở Mục 2; tên tài nguyên chính thức sẽ được cập nhật vào bảng 2.1 trong [docs/data-schema.md](../../docs/data-schema.md) khi triển khai ở Tuần 2.*
+*Lưu ý về tên tài nguyên: Tên của ba tài nguyên Tuần 1 (`LeaveRequests`, `ManagerApprovalTopic`, `EmployeeNotificationTopic`) là tên chính thức. Các tên gọi của API Gateway, Step Functions và bốn hàm Lambda dưới đây là tên thiết kế tạm thời phục vụ mô tả luồng dữ liệu, sẽ được chốt và cập nhật vào bảng 2.1 tại [docs/data-schema.md](../../docs/data-schema.md) khi triển khai ở Tuần 2.*
 
 Sơ đồ dưới đây mô tả kiến trúc tổng thể và luồng kết nối giữa hai nhóm người dùng với năm dịch vụ AWS trong hệ thống:
 
@@ -229,31 +229,47 @@ Trong mục 2.1.3 tại [1-services-research.md](./1-services-research.md), nhó
 | **7** | `SystemErrorFail` | `Fail` | — | Dừng phiên thực thi và ghi nhận thất bại khi xảy ra lỗi hệ thống sau khi đã thử lại (`Retry`). |
 
 ---
-### 2.2. Kịch bản luân chuyển chi tiết (3 kịch bản bắt buộc)
+### 2.2. Kịch bản luân chuyển chi tiết (3 kịch bản)
 
 Mọi phiên thực thi đều bắt đầu từ bước `WaitBeforeNotify` (chờ 5 giây để đảm bảo nhất quán dữ liệu trên DynamoDB) → `SendApprovalEmail` (lưu `$$.Task.Token`, gửi email cho quản lý và tạm dừng chờ phản hồi). Tùy theo hành động của quản lý, gói tin JSON sẽ rẽ nhánh theo 1 trong 3 kịch bản sau:
 
 1. **Kịch bản 1 — Phê duyệt thành công (`Approve`):**
-   * **Điều kiện kích hoạt:** Trong thời hạn `TimeoutSeconds`, quản lý bấm liên kết Approve trên email; API Gateway gọi `ProcessApprovalFunction` và gửi `SendTaskSuccess` kèm `{ "decision": "APPROVED", "reviewerNote": "...", "updatedAt": "..." }` về Step Functions.
-   * **Luồng đi qua các State:** `SendApprovalEmail` (lưu kết quả vào `$.approvalResult`) → `CheckDecision` (khớp nhánh `== "APPROVED"`)* → `PrepareApproved` *(chuẩn hóa `status = "APPROVED"`) → `FinalizeRequest` (chạy song song `UpdateDatabaseTask` cập nhật DynamoDB + xóa rỗng `taskToken`, và `NotifyEmployeeTask` gửi SNS báo kết quả) → `WorkflowSucceeded`.
+
+**Điều kiện kích hoạt:** Trong thời hạn `TimeoutSeconds`, quản lý bấm liên kết Approve trên email, API Gateway gọi `ProcessApprovalCallbackFunction` và gửi `SendTaskSuccess` kèm `{ "decision": "APPROVED", "reviewerNote": "...", "updatedAt": "..." }` về Step Functions.
+
+**Luồng đi qua các State:** `SendApprovalEmail` (lưu kết quả vào `$.approvalResult`) → `CheckDecision` (khớp nhánh `== "APPROVED"`) → `PrepareApproved` (chuẩn hóa `status = "APPROVED"`) → `FinalizeRequest` (chạy song song `UpdateDatabaseTask` cập nhật DynamoDB + xóa rỗng `taskToken`, và `NotifyEmployeeTask` gửi SNS báo kết quả) → `WorkflowSucceeded`.
 
 2. **Kịch bản 2 — Từ chối đơn (`Reject`):**
-   * **Điều kiện kích hoạt:** Trong thời hạn `TimeoutSeconds`, quản lý bấm liên kết Reject trên email; hệ thống gửi `SendTaskSuccess` kèm `{ "decision": "REJECTED", "reviewerNote": "...", "updatedAt": "..." }` về Step Functions.
-   * **Luồng đi qua các State:** `SendApprovalEmail` (lưu kết quả vào `$.approvalResult`) → `CheckDecision` (khớp nhánh `== "REJECTED"`) → `PrepareRejected` (chuẩn hóa `status = "REJECTED"`) → `FinalizeRequest` (cập nhật DynamoDB + xóa `taskToken` và gửi SNS thông báo từ chối) → `WorkflowSucceeded`.
+
+**Điều kiện kích hoạt:** Trong thời hạn `TimeoutSeconds`, quản lý bấm liên kết Reject trên email, hệ thống gửi `SendTaskSuccess` kèm `{ "decision": "REJECTED", "reviewerNote": "...", "updatedAt": "..." }` về Step Functions.
+
+**Luồng đi qua các State:** `SendApprovalEmail` (lưu kết quả vào `$.approvalResult`) → `CheckDecision` (khớp nhánh `== "REJECTED"`) → `PrepareRejected` (chuẩn hóa `status = "REJECTED"`) → `FinalizeRequest` (cập nhật DynamoDB + xóa `taskToken` và gửi SNS thông báo từ chối) → `WorkflowSucceeded`.
 
 3. **Kịch bản 3 — Quá hạn phê duyệt (`Overdue`):**
-   * **Điều kiện kích hoạt:** Hết thời gian `TimeoutSeconds` cấu hình trên `SendApprovalEmail` nhưng quản lý chưa phản hồi; Step Functions tự động phát sinh ngoại lệ `States.Timeout`.
-   * **Luồng đi qua các State:** `SendApprovalEmail` (khối `Catch` bắt `States.Timeout` ở vị trí ưu tiên đầu tiên, lưu chi tiết vào `$.errorInfo`) → `PrepareOverdue` (gán `status = "OVERDUE"`, `reviewerNote = "Don nghi phep qua han phe duyet theo quy dinh"`, `updatedAt = $$.State.EnteredTime`) → `FinalizeRequest` (cập nhật trạng thái quá hạn lên DynamoDB + vô hiệu hóa `taskToken` và gửi SNS thông báo cho nhân viên) → `WorkflowSucceeded`.
+
+**Điều kiện kích hoạt:** Hết thời gian `TimeoutSeconds` cấu hình trên `SendApprovalEmail` nhưng quản lý chưa phản hồi, Step Functions tự động phát sinh ngoại lệ `States.Timeout`.
+
+**Luồng đi qua các State:** `SendApprovalEmail` (khối `Catch` bắt `States.Timeout` ở vị trí ưu tiên đầu tiên, lưu chi tiết vào `$.errorInfo`) → `PrepareOverdue` (gán `status = "OVERDUE"`, `reviewerNote = "Don nghi phep qua han phe duyet theo quy dinh"`, `updatedAt = $$.State.EnteredTime`) → `FinalizeRequest` (cập nhật trạng thái quá hạn lên DynamoDB + vô hiệu hóa `taskToken` và gửi SNS thông báo cho nhân viên) → `WorkflowSucceeded`.
 
 ---
 
 ### 2.3. Chính sách xử lý lỗi (`Retry` và `Catch`)
 
-* **Cấu hình `Retry` (Thử lại tự động):** Áp dụng tại `SendApprovalEmail` (với các lỗi hạ tầng `Lambda.ServiceException`, `Lambda.AWSLambdaException`, `Lambda.SdkClientException`) và tại `FinalizeRequest` (bao gồm thêm `States.TaskFailed`) với cấu hình thử lại tối đa 3 lần (`MaxAttempts: 3`), giãn cách tăng dần (`IntervalSeconds: 2`, `BackoffRate: 2.0`). Tuyệt đối không đưa `States.Timeout` vào khối `Retry` của `SendApprovalEmail` để tránh gửi lặp email nhắc duyệt sau khi đơn đã hết hạn.
-* **Thứ tự bắt lỗi trong `Catch`:**
-  * Tại state `SendApprovalEmail`, mảng `Catch` được sắp xếp theo thứ tự ưu tiên từ trên xuống dưới:
-    1. Bắt `States.Timeout` ở vị trí đầu tiên → lưu thông tin vào `$.errorInfo` và chuyển hướng sang `PrepareOverdue`.
-    2. Bắt `States.ALL` ở vị trí cuối cùng → lưu thông tin vào `$.errorInfo` và chuyển hướng sang `SystemErrorFail` đối với mọi lỗi kỹ thuật khác.
-  * Tại state `FinalizeRequest`, khối `Catch` bắt `States.ALL` để chuyển hướng sang `SystemErrorFail` nếu một trong hai nhánh song song gặp lỗi không thể phục hồi sau khi đã `Retry`.
-* **Lưu ý quyền thực thi (`LabRole`):** Nhánh 2 (`NotifyEmployeeTask`) trong khối `Parallel` gọi trực tiếp API `arn:aws:states:::sns:publish` bằng quyền của `LabRole`. Nhóm cần kiểm tra xác nhận `LabRole` có sẵn quyền `sns:Publish` trên IAM Console trước khi triển khai.
+#### 2.3.1. Cấu hình `Retry` (Thử lại tự động)
+
+Áp dụng tại `SendApprovalEmail` (với các lỗi hạ tầng `Lambda.ServiceException`, `Lambda.AWSLambdaException`, `Lambda.SdkClientException`) và tại `FinalizeRequest` (bao gồm thêm `States.TaskFailed`) với cấu hình thử lại tối đa 3 lần (`MaxAttempts: 3`), giãn cách tăng dần (`IntervalSeconds: 2`, `BackoffRate: 2.0`). Tuyệt đối không đưa `States.Timeout` vào khối `Retry` của `SendApprovalEmail` để tránh gửi lặp email nhắc duyệt sau khi đơn đã hết hạn.
+
+#### 2.3.2. Thứ tự bắt lỗi trong `Catch`:
+
+Tại state `SendApprovalEmail`, mảng `Catch` được sắp xếp theo thứ tự ưu tiên từ trên xuống dưới:
+
+1. Bắt `States.Timeout` ở vị trí đầu tiên → lưu thông tin vào `$.errorInfo` và chuyển hướng sang `PrepareOverdue`.
+
+2. Bắt `States.ALL` ở vị trí cuối cùng → lưu thông tin vào `$.errorInfo` và chuyển hướng sang `SystemErrorFail` đối với mọi lỗi kỹ thuật khác.
+
+Tại state `FinalizeRequest`, khối `Catch` bắt `States.ALL` để chuyển hướng sang `SystemErrorFail` nếu một trong hai nhánh song song gặp lỗi không thể phục hồi sau khi đã `Retry`.
+
+#### 2.3.4. Lưu ý quyền thực thi (`LabRole`)
+
+Nhánh 2 (`NotifyEmployeeTask`) trong khối `Parallel` gọi trực tiếp API `arn:aws:states:::sns:publish` bằng quyền của `LabRole`. Nhóm cần kiểm tra xác nhận `LabRole` có sẵn quyền `sns:Publish` trên IAM Console trước khi triển khai.
 
