@@ -17,7 +17,7 @@ Mỗi tuần có thư mục riêng ở cấp repository để giảng viên theo
 | [`week_1/`](./week_1/) | **Tuần 1:** Nghiên cứu các dịch vụ, thiết kế kiến trúc, vẽ sơ đồ, thiết lập nền tảng (IAM `LabRole`, S3, DynamoDB, SNS), và áp dụng thẻ (`Project`, `Owner`), kèm worklog và ảnh Learner Lab tuần 1. | Đang thực hiện |
 | `week_2/` | **Tuần 2:** Triển khai các tính năng cốt lõi trên AWS (Step Functions ASL, Lambda, API Gateway, DynamoDB, SNS) và kiểm tra từng thành phần, kèm mã nguồn và worklog tuần 2. | Kế hoạch |
 | `week_3/` | **Tuần 3:** Tích hợp, bảo mật, giám sát (CloudWatch), và tự động hóa/IaC (nếu có), kèm kết quả kiểm thử luồng End-to-End và worklog tuần 3. | Kế hoạch |
-| `week_4/` | **Tuần 4:** Kiểm tra tổng thể (đủ 3 kịch bản `Approve`, `Reject`, `Overdue`), tối ưu hóa chi phí, dọn dẹp tài nguyên và viết báo cáo và bản demo (≤ 10 phút), kèm worklog tuần 4. | Kế hoạch |
+| `week_4/` | **Tuần 4:** Kiểm tra tổng thể (đủ 3 kịch bản `Approve`, `Reject`, `Overdue`), tối ưu hóa chi phí, dọn dẹp tài nguyên, viết báo cáo và bản demo (≤ 10 phút), kèm worklog tuần 4. | Kế hoạch |
 
 ## Tiến độ đã xác minh
 
@@ -33,5 +33,5 @@ Mỗi tuần có thư mục riêng ở cấp repository để giảng viên theo
 
 ## Lưu ý bảo mật & Quyền riêng tư
 
-- Tuyệt đối không đưa `aws_access_key_id`, `aws_secret_access_key`, `aws_session_token`, URL presigned hoặc thông tin đăng nhập lên repository (đã chặn qua `.gitignore`).
+- Tuyệt đối không đưa `aws_access_key_id`, `aws_secret_access_key`, `aws_session_token`, mã `taskToken` thật, URL presigned hoặc thông tin đăng nhập lên repository (đã chặn qua `.gitignore`).
 - Ảnh chụp minh chứng từ AWS Console phải hiển thị rõ **Account ID, Region (`us-east-1`) và thời gian**, đồng thời **che địa chỉ email người nhận** trên các ảnh chụp SNS công khai.
