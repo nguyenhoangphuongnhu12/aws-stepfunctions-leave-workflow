@@ -214,7 +214,7 @@ Sự biến đổi của dữ liệu qua năm chặng luân chuyển JSON:
 
 Trong mục 2.1.3 tại [1-services-research.md](./1-services-research.md), nhóm đã lựa chọn áp dụng `Standard Workflow` cho State Machine `LeaveApprovalWorkflow`. Sơ đồ dưới đây mô tả trực quan luồng điều phối và xử lý ngoại lệ giữa các trạng thái:
 
-![Sơ đồ luồng xử lý AWS Step Functions](./workflow-diagram.png)
+![Sơ đồ luồng xử lý AWS Step Functions](../diagrams/workflow-diagram.png)
 
 **Bảng chú thích ký hiệu trên sơ đồ:**
 
