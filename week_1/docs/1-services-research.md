@@ -2,6 +2,8 @@
 
 **Ngày chuẩn bị:** 07/12/2026. Tài liệu tổng hợp cơ sở lý thuyết, nguyên lý hoạt động và các thông số kỹ thuật quan trọng của những dịch vụ AWS được sử dụng trong kiến trúc Serverless.
 
+**Ngày hoàn thành:** 08/12/2026
+
 **Nhóm thực hiện:**
 - Huỳnh Trương Tuyết Như - 24110041 (dự kiến 10h/tuần)
 - Nguyễn Hoàng Phương Như - 24110042 (dự kiến 10h/tuần)
