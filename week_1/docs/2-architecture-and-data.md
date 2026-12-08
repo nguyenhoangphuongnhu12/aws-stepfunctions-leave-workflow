@@ -2,6 +2,8 @@
 
 **Ngày chuẩn bị:** 08/12/2026. Tài liệu này trình bày sơ đồ kiến trúc tổng thể, luồng điều phối trạng thái chi tiết bằng ngôn ngữ Amazon States Language (ASL), giao diện API, mô hình dữ liệu và cấu hình kênh thông báo bất đồng bộ qua Amazon SNS cho hệ thống phê duyệt đơn nghỉ phép tự động trên nền tảng AWS Serverless (`us-east-1`, `LabRole`). Toàn bộ tên tài nguyên, biến môi trường và cấu trúc gói tin JSON đều tuân thủ quy ước thống nhất tại [docs/data-schema.md](../../docs/data-schema.md).
 
+**Ngày hoàn thành:** 09/12/2026
+
 **Nhóm thực hiện:**
 1. Huỳnh Trương Tuyết Như - MSSV: `24110041`
 2. Nguyễn Hoàng Phương Như - MSSV: `24110042`
