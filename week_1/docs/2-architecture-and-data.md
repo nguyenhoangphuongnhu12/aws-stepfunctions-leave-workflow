@@ -16,27 +16,30 @@ Hệ thống phê duyệt đơn nghỉ phép chạy theo mô hình hướng sự
 
 *Lưu ý đặt tên tài nguyên: Ba tài nguyên nền tảng khởi tạo ở Tuần 1 (`LeaveRequests`, `ManagerApprovalTopic`, `EmployeeNotificationTopic`) dùng tên chính thức. Các tên gọi của API Gateway, Step Functions và bốn hàm Lambda dưới đây là tên thiết kế tạm thời nhằm minh họa đường đi dữ liệu và đồng bộ với đặc tả ASL ở Mục 2; tên tài nguyên chính thức sẽ được cập nhật vào bảng 2.1 trong [docs/data-schema.md](../../docs/data-schema.md) khi triển khai ở Tuần 2.*
 
+Sơ đồ dưới đây mô tả kiến trúc tổng thể và luồng kết nối giữa hai nhóm người dùng với năm dịch vụ AWS trong hệ thống:
+
 ![Sơ đồ kiến trúc tổng thể hệ thống](../diagrams/architecture-diagram.png)
 
 Các ký hiệu hình học và đường nối trên sơ đồ `architecture-diagram.png` mang ý nghĩa sau:
 
 | Ký hiệu trên sơ đồ | Ý nghĩa trong hệ thống |
 | :--- | :--- |
-| Khung viền nét đứt (`AWS Cloud`) | Phạm vi hạ tầng triển khai của nhóm tại vùng `us-east-1`, sử dụng chung quyền từ `LabRole`. |
+| Khung viền nét đứt (`AWS Cloud`) | Phạm vi hạ tầng triển khai của nhóm tại vùng `us-east-1`, áp dụng chung quyền thực thi từ `LabRole`. |
 | Khối bo tròn (`Employee`, `Manager`) | Hai nhóm người dùng bên ngoài hệ thống AWS, tương tác qua yêu cầu HTTP và hộp thư điện tử. |
 | Khối chữ nhật vuông | Các dịch vụ cổng giao tiếp, tính toán, điều phối và gửi thông báo (API Gateway, Lambda, Step Functions, SNS). |
-| Hình trụ đứng (`LeaveRequests`) | Bảng cơ sở dữ liệu Amazon DynamoDB lưu trữ nội dung đơn nghỉ phép và trạng thái xử lý. |
-| Mũi tên một chiều | Hướng gửi yêu cầu, kích hoạt hàm, ghi dữ liệu hoặc phát thông báo một chiều giữa hai thành phần. |
-| Mũi tên hai chiều | Thao tác đọc và đối chiếu bản ghi giữa hàm xử lý phản hồi với bảng `LeaveRequests` trước khi xác nhận duyệt. |
+| Hình trụ đứng (`LeaveRequests`) | Bảng cơ sở dữ liệu Amazon DynamoDB lưu trữ thông tin đơn nghỉ phép và trạng thái xử lý. |
+| Mũi tên một chiều | Hướng gửi yêu cầu HTTP, kích hoạt Lambda Proxy hoặc phát email thông báo đơn hướng. |
+| Mũi tên hai chiều | Tương tác hai chiều giữa Lambda với Step Functions (khởi chạy, nhận callback, cập nhật trạng thái) và giữa Lambda với bảng `LeaveRequests` (lưu, đối chiếu token, cập nhật cuối). |
+| Nhãn số `(1)` đến `(6)` nền xanh | Thứ tự luân chuyển chính của một vòng đời đơn nghỉ phép từ lúc nộp đến khi nhận kết quả. |
 
-Luồng tương tác tổng thể giữa người dùng và năm dịch vụ AWS diễn ra qua sáu bước:
+Luồng tương tác tổng thể giữa người dùng và năm dịch vụ AWS diễn ra qua sáu bước đánh số tương ứng trên sơ đồ:
 
-1. Nhân viên (`Employee`) gửi dữ liệu đơn nghỉ phép dạng JSON tới tuyến `POST /leaves` trên Amazon API Gateway (`LeaveApprovalAPI`). Cổng API chuyển tiếp yêu cầu sang `SubmitLeaveFunction` để kiểm tra dữ liệu đầu vào, sinh mã đơn `requestId`, lưu bản ghi trạng thái `PENDING` xuống bảng `LeaveRequests` và gọi `StartExecution` khởi chạy `LeaveApprovalWorkflow`.
-2. AWS Step Functions thực hiện bước chờ 5 giây (`WaitBeforeNotify`) cho bản ghi vừa lưu trên DynamoDB ổn định, rồi chuyển sang trạng thái `SendApprovalEmail` áp dụng mẫu `.waitForTaskToken`. Hệ thống tự sinh chuỗi `taskToken` (`$$.Task.Token`), truyền sang `SendApprovalEmailFunction` và tạm dừng tiến trình với giới hạn thời gian `TimeoutSeconds`.
-3. Hàm `SendApprovalEmailFunction` ghi tạm `taskToken` vào bảng `LeaveRequests` rồi phát nội dung qua kênh `ManagerApprovalTopic` (Amazon SNS). Quản lý (`Manager`) nhận được email có gắn sẵn hai liên kết `Approve` và `Reject` kèm `requestId` và `taskToken`.
-4. Khi quản lý bấm một trong hai liên kết, trình duyệt gọi `GET /decision` trên `LeaveApprovalAPI` để kích hoạt `ProcessApprovalCallbackFunction`. Hàm này đọc bảng `LeaveRequests` xác nhận đơn đang ở trạng thái `PENDING` và khớp đúng `taskToken`, sau đó gọi `SendTaskSuccess` trả quyết định về Step Functions.
-5. Bộ điều phối `LeaveApprovalWorkflow` kiểm tra quyết định tại `CheckDecision` để rẽ nhánh `APPROVED` hoặc `REJECTED`. Nếu hết thời hạn chờ mà không có phản hồi, khối `Catch` bắt lỗi `States.Timeout` (lưu chi tiết lỗi vào `$.errorInfo` để giữ nguyên dữ liệu đơn gốc) rồi chuyển sang nhánh `OVERDUE`.
-6. Khối chạy song song `FinalizeRequest` thực hiện cùng lúc hai nhánh: gọi `UpdateLeaveStatusFunction` ghi trạng thái cuối cùng kèm xóa rỗng `taskToken` trên bảng `LeaveRequests`, và gọi trực tiếp kênh `EmployeeNotificationTopic` (`sns:publish`) để gửi email thông báo kết quả về cho nhân viên.
+1. **Bước `(1)` — Nộp đơn (`POST /leaves`):** Nhân viên (`Employee`) gửi dữ liệu đơn nghỉ phép dạng JSON tới `LeaveApprovalAPI`. API Gateway chuyển qua chế độ `Lambda Proxy` tới `SubmitLeaveFunction` để kiểm tra dữ liệu, sinh mã `requestId`, lưu bản ghi `PENDING` xuống bảng `LeaveRequests` và gọi `StartExecution` khởi chạy `LeaveApprovalWorkflow`.
+2. **Bước `(2)` — Điều phối hai chiều (`StartExecution / Callback & Update trạng thái`):** `LeaveApprovalWorkflow` chờ 5 giây (`WaitBeforeNotify`) cho dữ liệu DynamoDB ổn định rồi bước vào trạng thái `SendApprovalEmail` áp dụng cơ chế `.waitForTaskToken` kèm `Timeout`. Step Functions cấp chuỗi `$$.Task.Token` gọi sang `SendApprovalEmailFunction` và tạm dừng tiến trình chờ phản hồi.
+3. **Bước `(3)` — Phát mail duyệt:** Hàm `SendApprovalEmailFunction` ghi tạm `taskToken` vào bảng `LeaveRequests` rồi phát nội dung qua `ManagerApprovalTopic` (Amazon SNS). Quản lý (`Manager`) nhận email có gắn sẵn hai liên kết `Approve` và `Reject` kèm `requestId` và `taskToken`.
+4. **Bước `(4)` — Bấm duyệt (`GET /decision`):** Khi quản lý bấm liên kết trong email, `LeaveApprovalAPI` kích hoạt `ProcessApprovalCallbackFunction`. Hàm đọc bảng `LeaveRequests` qua kết nối hai chiều để xác minh đơn đang ở trạng thái `PENDING` và khớp `taskToken`, sau đó gọi `SendTaskSuccess` trả quyết định về `LeaveApprovalWorkflow`.
+5. **Bước `(5)` — Phân nhánh kết quả (`CheckDecision / Catch`):** Khối `CheckDecision` bên trong `LeaveApprovalWorkflow` rẽ nhánh theo quyết định `APPROVED` hoặc `REJECTED`. Nếu hết thời hạn chờ mà không có phản hồi, khối `Catch` bắt lỗi `States.Timeout` (lưu thông tin lỗi vào `$.errorInfo` để giữ nguyên dữ liệu đơn gốc) rồi chuyển sang nhánh `OVERDUE`.
+6. **Bước `(6)` — Hoàn tất song song (`sns:publish` & `Parallel`):** Khối `FinalizeRequest` thực hiện đồng thời hai tác vụ: gọi ngược lại `UpdateLeaveStatusFunction` cập nhật trạng thái cuối cùng kèm xóa rỗng `taskToken` trên bảng `LeaveRequests`, và gọi trực tiếp `sns:publish` tới `EmployeeNotificationTopic` để gửi email thông báo kết quả (`APPROVED`, `REJECTED` hoặc `OVERDUE`) về cho nhân viên.
 
 Bốn hàm AWS Lambda dự kiến lập trình bằng Python (`boto3`), tách biệt từng nhiệm vụ và đọc cấu hình qua biến môi trường thay vì gán cứng chuỗi ARN trong mã nguồn:
 
