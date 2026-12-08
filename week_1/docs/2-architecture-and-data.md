@@ -269,7 +269,7 @@ Tại state `SendApprovalEmail`, mảng `Catch` được sắp xếp theo thứ 
 
 Tại state `FinalizeRequest`, khối `Catch` bắt `States.ALL` để chuyển hướng sang `SystemErrorFail` nếu một trong hai nhánh song song gặp lỗi không thể phục hồi sau khi đã `Retry`.
 
-#### 2.3.4. Lưu ý quyền thực thi (`LabRole`)
+#### 2.3.3. Lưu ý quyền thực thi (`LabRole`)
 
 Nhánh 2 (`NotifyEmployeeTask`) trong khối `Parallel` gọi trực tiếp API `arn:aws:states:::sns:publish` bằng quyền của `LabRole`. Nhóm cần kiểm tra xác nhận `LabRole` có sẵn quyền `sns:Publish` trên IAM Console trước khi triển khai.
 
