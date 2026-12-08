@@ -24,7 +24,7 @@ Amazon DynamoDB là dịch vụ cơ sở dữ liệu NoSQL phi máy chủ (Serve
 | **Cấu trúc dữ liệu (`Table`, `Item`, `Attribute`)** | Dữ liệu được tổ chức theo bảng (`Table`), bản ghi (`Item`) và thuộc tính (`Attribute`). DynamoDB hỗ trợ mô hình phi lược đồ Schemaless, cho phép các bản ghi trong cùng một bảng không bắt buộc phải có số lượng thuộc tính giống nhau. |
 | **Khóa chính (`Primary Key`)** | • **`Partition Key` (Khóa phân vùng):** Khóa chính đơn gồm một thuộc tính, DynamoDB đưa giá trị khóa qua hàm băm nội bộ để xác định phân vùng lưu trữ vật lý và truy xuất trực tiếp bản ghi mà không cần quét toàn bảng.<br>• **`Composite Primary Key`:** Kết hợp Partition Key và Sort Key, dùng khi cần lưu nhiều bản ghi chung khóa phân vùng và truy vấn theo thứ tự. |
 | **Chế độ cấp phát năng lực (`Capacity Modes`)** | • **`Provisioned Mode`:** Cấu hình trước số đơn vị đọc (`RCU`) và ghi (`WCU`) mỗi giây, phù hợp hệ thống có lưu lượng ổn định, dự đoán được.<br>• **`On-demand Mode`:** Tự động mở rộng hoặc thu hẹp theo lưu lượng thực tế và tính phí theo từng lượt đọc/ghi phát sinh, tối ưu cho lưu lượng rời rạc hoặc thử nghiệm. |
-| **Nhóm thao tác API cơ bản** | • **`PutItem`:** Thêm mới một bản ghi (hoặc ghi đè toàn bộ nếu trùng khóa chính).<br>• **`GetItem`:** Đọc chính xác một bản ghi dựa trên khóa chính.<br>• **`UpdateItem`:** Chỉnh sửa giá trị một hoặc vài thuộc tính cụ thể trên bản ghi đã tồn tại mà không làm ảnh hưởng thuộc tính khác.<br>• **`Query` & `Scan`:** `Query` tìm kiếm hiệu quả theo khóa chính, `Scan` duyệt toàn bộ bảng (tốn nhiều tài nguyên và chi phí hơn). |
+| **Nhóm thao tác API cơ bản** | • **`PutItem`:** Thêm mới một bản ghi (hoặc ghi đè toàn bộ nếu trùng khóa chính).<br>• **`GetItem`:** Đọc chính xác một bản ghi dựa trên khóa chính.<br>• **`UpdateItem`:**Cập nhật một hoặc nhiều thuộc tính của bản ghi; nếu khóa chưa tồn tại, thao tác có thể tạo bản ghi mới. Có thể dùng điều kiện (`ConditionExpression`) để chỉ cho phép cập nhật bản ghi đã tồn tại.<br>• **`Query` & `Scan`:** `Query` tìm kiếm hiệu quả theo khóa chính, `Scan` duyệt toàn bộ bảng (tốn nhiều tài nguyên và chi phí hơn). |
 
 #### 1.1.3. Lựa chọn áp dụng
 - **Khóa chính đơn (`Partition Key` là `requestId`):** Mỗi đơn nghỉ phép được định danh duy nhất bằng `requestId`, giúp truy xuất và cập nhật trực tiếp từng bản ghi qua `GetItem` và `UpdateItem` ở mức mili-giây mà không cần dùng thao tác `Scan`.
@@ -43,7 +43,7 @@ AWS Lambda là dịch vụ điện toán hướng sự kiện cho phép thực t
 
 | Thành phần | Nguyên lý hoạt động |
 | :--- | :--- |
-| **Lambda Function & Trigger** | Mã nguồn được đóng gói thành các Lambda Function độc lập. Hàm chỉ khởi chạy khi nhận tín hiệu kích hoạt (Trigger/Event) từ dịch vụ khác (như HTTP request từ API Gateway hoặc một bước từ Step Functions) và tự động giải phóng tài nguyên ngay khi hoàn tất. |
+| **Lambda Function & Trigger** | Mã nguồn được đóng gói thành các Lambda Function độc lập. Hàm chỉ khởi chạy khi nhận tín hiệu kích hoạt (Trigger/Event) từ dịch vụ khác (như HTTP request từ API Gateway hoặc một bước từ Step Functions). AWS Lambda tự quản lý môi trường thực thi; môi trường này có thể được tái sử dụng giữa các lần gọi để giảm thời gian khởi tạo. |
 | **Runtime & AWS SDK** | Hỗ trợ nhiều ngôn ngữ lập trình phổ biến (Python, Node.js, Java, C#) kèm bộ thư viện **AWS SDK** (ví dụ: `boto3` trên Python) để gọi API tương tác trực tiếp với các dịch vụ AWS khác. |
 | **Execution Role (IAM Role)** | Vai trò cấp quyền cho phép hàm Lambda đọc/ghi dữ liệu sang các dịch vụ đích như DynamoDB, SNS hoặc Step Functions mà không cần lưu khóa bí mật trong mã nguồn. |
 | **Environment Variables, Timeout & Memory** | • **`Environment Variables`:** Cặp khóa–giá trị truyền vào môi trường chạy của hàm, giúp tách biệt thông tin cấu hình (tên bảng, ARN) khỏi mã nguồn.<br>• **`Timeout & Memory`:** Thời gian chạy tối đa cho mỗi lần gọi hàm (tối đa 15 phút) và dung lượng bộ nhớ cấp phát (từ 128 MB đến 10.240 MB). |
@@ -65,7 +65,7 @@ Amazon API Gateway là dịch vụ quản lý cổng giao tiếp API, đóng vai
 | Thành phần | Nguyên lý hoạt động |
 | :--- | :--- |
 | **Phân loại API** | • **`HTTP API`:** Tối ưu cho kiến trúc Serverless hiện đại cần độ trễ thấp, chi phí rẻ và tích hợp trực tiếp với AWS Lambda.<br>• **`REST API`:** Cung cấp đầy đủ tính năng quản trị nâng cao như chuyển đổi dữ liệu, giới hạn lưu lượng, API Keys và bộ nhớ đệm. |
-| **Lambda Proxy Integration** | Đóng gói toàn bộ thông tin của yêu cầu HTTP từ người dùng (Method, Headers, Path, Query , Request Body) thành một đối tượng JSON chuẩn (`event`) và chuyển thẳng sang hàm Lambda xử lý. |
+| **Lambda Proxy Integration** | Đóng gói toàn bộ thông tin của yêu cầu HTTP từ người dùng (Method, Headers, Path, Query String, Request Body) thành một đối tượng JSON chuẩn (`event`) và chuyển thẳng sang hàm Lambda xử lý. |
 | **Tiếp nhận Request Body & Query Parameters** | • **`Request Body`:** Tiếp nhận dữ liệu đầu vào ở dạng chuỗi JSON đối với các yêu cầu gửi dữ liệu như phương thức `POST`.<br>• **`queryStringParameters`:** Tự động phân tích các tham số truyền trực tiếp trên đường dẫn URL sau dấu `?` (ví dụ: `?key1=value1&key2=value2`) thành từ điển bên trong đối tượng `event`. |
 
 #### 1.3.3. Lựa chọn áp dụng
@@ -121,7 +121,7 @@ AWS Step Functions là dịch vụ điều phối quy trình làm việc phi má
 Từ đặc thù nghiệp vụ phê duyệt đơn nghỉ phép và giới hạn của môi trường AWS Academy Learner Lab, nhóm phân tích và lựa chọn `Standard Workflow` vì:
 - **Thời gian thực thi dài (lên tới 1 năm):** Quy trình duyệt đơn phụ thuộc vào thời gian phản hồi thực tế của quản lý (có thể kéo dài nhiều giờ hoặc qua ngày), vượt quá giới hạn tối đa **5 phút** của `Express Workflow`.
 - **Hỗ trợ cơ chế chờ phản hồi từ con người (`.waitForTaskToken`):** Cho phép State Machine tạm dừng mà không tốn phí trong lúc chờ quản lý bấm liên kết duyệt qua email, đồng thời kết hợp với `Catch` (`States.Timeout`) để tự động chuyển hướng sang nhánh xử lý đơn quá hạn (**Overdue**) — tính năng mà `Express Workflow` không hỗ trợ.
-- **Đảm bảo thực thi chính xác một lần ở tầng điều phối:** Hạn chế rủi ro chạy lặp lại các bước chuyển trạng thái (so với cơ chế *At-least-once* của `Express Workflow`), kết hợp với việc kiểm tra trạng thái đơn trên DynamoDB giúp tránh cập nhật sai lệch dữ liệu hoặc gửi trùng email thông báo qua SNS.
+- **Hỗ trợ điều phối quy trình có lịch sử thực thi rõ ràng:** `Standard Workflow` đảm bảo thực thi trạng thái chính xác một lần ở tầng điều phối (khác với cơ chế *At-least-once* của `Express Workflow`). Tuy nhiên, để hạn chế cập nhật dữ liệu hoặc gửi thông báo trùng do các tác động bên ngoài khi thử lại (retry), hệ thống cần kết hợp kiểm tra trạng thái đơn trên DynamoDB, cập nhật có điều kiện và thiết kế xử lý lặp an toàn.
 - **Theo dõi lịch sử trực quan:** Lưu lại toàn bộ lịch sử chuyển trạng thái qua các nhánh (`Choice`, `Parallel`) giúp dễ dàng kiểm thử và gỡ lỗi.
 
 ---
@@ -141,10 +141,10 @@ Amazon SNS là dịch vụ truyền tin phi máy chủ hoạt động theo mô h
 | **Topic & Subscription** | • **`Topic`:** Kênh giao tiếp trung gian tiếp nhận thông điệp từ nguồn phát (Publisher).<br>• **`Subscription`:** Điểm đích (Subscriber) đăng ký lắng nghe Topic để nhận bản sao thông điệp ngay khi có sự kiện mới (với giao thức Email, người nhận cần xác nhận liên kết để chuyển sang trạng thái `Confirmed`). |
 | **Phân loại Topic** | • **`Standard Topic`:** Thông lượng gần như không giới hạn, đảm bảo gửi tin ít nhất một lần theo thứ tự tương đối.<br>• **`FIFO Topic`:** Đảm bảo thứ tự tuyệt đối (First-In-First-Out) và chống trùng lặp dữ liệu, chỉ hỗ trợ điểm đích là Amazon SQS. |
 | **Message Filtering** | Thiết lập bộ lọc trên từng Subscription dựa theo thuộc tính tin nhắn, giúp mỗi điểm nhận chỉ tiếp nhận đúng các sự kiện liên quan thay vì phải xử lý toàn bộ tin từ Topic. |
-| **Retry Policy & DLQ** | Tự động thử lại khi điểm đích gặp sự cố kết nối và chuyển các tin nhắn lỗi sang hàng đợi Dead-Letter Queue (Amazon SQS) để lưu trữ, xử lý sau nhằm tránh mất mát dữ liệu. |
+| **Retry Policy & DLQ** | SNS có cơ chế thử lại khi việc phân phối thông điệp gặp lỗi theo chính sách áp dụng cho từng loại điểm nhận. Có thể cấu hình Dead-Letter Queue (DLQ — thường dùng Amazon SQS) để lưu các thông điệp không phân phối thành công, nếu mô hình tích hợp hỗ trợ. |
 
 #### 2.2.3. Phân tích và lựa chọn áp dụng cho đồ án
 Từ đặc thù nghiệp vụ thông báo phê duyệt đơn nghỉ phép, nhóm phân tích và lựa chọn `Standard Topic` (giao thức Email — luồng A2P) vì:
 - **Phù hợp với giao thức Email:** `FIFO Topic` chỉ hỗ trợ kết nối với hàng đợi SQS, trong khi đồ án cần gửi thông báo trực tiếp tới hộp thư của quản lý và nhân viên nên bắt buộc sử dụng `Standard Topic`.
-- **Tối ưu cho nội dung thông báo gọn nhẹ:** Kích thước email thông báo kèm liên kết phê duyệt (`Approve` / `Reject` gắn `TaskToken`) rất nhỏ, nằm gọn trong giới hạn tối đa 256 KB/thông điệp của SNS.
+- **Tối ưu cho nội dung thông báo gọn nhẹ:** Kích thước email thông báo kèm liên kết phê duyệt (`Approve` / `Reject` gắn `taskToken`) rất nhỏ, nằm gọn trong giới hạn tối đa 256 KB/thông điệp của SNS.
 - **Tích hợp bất đồng bộ với Step Functions:** Khi kết hợp cùng cơ chế `.waitForTaskToken`, SNS đóng vai trò cầu nối chuyển tiếp mã `TaskToken` từ luồng điều phối sang email quản lý, tách rời hoàn toàn bước gửi thông báo khỏi logic xử lý nghiệp vụ.
