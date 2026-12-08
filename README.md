@@ -14,14 +14,14 @@ Mỗi tuần có thư mục riêng ở cấp repository để giảng viên theo
 | Thư mục / Tệp | Nội dung chính | Trạng thái |
 | :--- | :--- | :---: |
 | [`docs/`](docs/) | Quy ước môi trường (`us-east-1`, `LabRole`, `Tags`) và lược đồ dữ liệu dùng chung (`data-schema.md`). | Đang thực hiện |
-| [`week_1/`](./week_1/) | **Tuần 1:** Nghiên cứu các dịch vụ, thiết kế kiến trúc, vẽ sơ đồ, thiết lập nền tảng (IAM `LabRole`, S3, DynamoDB, SNS), và áp dụng thẻ (`Project`, `Owner`), kèm worklog và ảnh Learner Lab tuần 1. | Đang thực hiện |
+| [`week_1/`](./week_1/) | **Tuần 1:** Nghiên cứu các dịch vụ, thiết kế kiến trúc, vẽ sơ đồ, thiết lập nền tảng (IAM `LabRole`, DynamoDB, SNS), và áp dụng thẻ (`Project`, `Owner`), kèm worklog và ảnh Learner Lab tuần 1. | Đang thực hiện |
 | `week_2/` | **Tuần 2:** Triển khai các tính năng cốt lõi trên AWS (Step Functions ASL, Lambda, API Gateway, DynamoDB, SNS) và kiểm tra từng thành phần, kèm mã nguồn và worklog tuần 2. | Kế hoạch |
 | `week_3/` | **Tuần 3:** Tích hợp, bảo mật, giám sát (CloudWatch), và tự động hóa/IaC (nếu có), kèm kết quả kiểm thử luồng End-to-End và worklog tuần 3. | Kế hoạch |
 | `week_4/` | **Tuần 4:** Kiểm tra tổng thể (đủ 3 kịch bản `Approve`, `Reject`, `Overdue`), tối ưu hóa chi phí, dọn dẹp tài nguyên, viết báo cáo và bản demo (≤ 10 phút), kèm worklog tuần 4. | Kế hoạch |
 
 ## Tiến độ đã xác minh
 
-- **Tuần 1:** *[Cập nhật khi hoàn tất]* Thiết kế kiến trúc Serverless và luồng xử lý 3 nhánh (`Approve`, `Reject`, `Overdue`); kiểm tra quyền `LabRole` tại `us-east-1`; khởi tạo bảng DynamoDB (`LeaveRequests`), S3 Bucket và 2 SNS Topics kèm đầy đủ tag `Project` và `Owner`. Xem chi tiết tại [`week_1/worklog-week-1.md`](./week_1/worklog-week-1.md).
+- **Tuần 1:** *[Cập nhật khi hoàn tất]* Thiết kế kiến trúc Serverless và luồng xử lý 3 nhánh (`Approve`, `Reject`, `Overdue`); kiểm tra quyền `LabRole` tại `us-east-1`; khởi tạo bảng DynamoDB (`LeaveRequests`) và 2 SNS Topics kèm đầy đủ tag `Project` và `Owner`. Xem chi tiết tại [`week_1/worklog-week-1.md`](./week_1/worklog-week-1.md).
 - **Tuần 2:** *Chưa triển khai.*
 - **Tuần 3:** *Chưa triển khai.*
 - **Tuần 4:** *Chưa triển khai.*
@@ -33,5 +33,5 @@ Mỗi tuần có thư mục riêng ở cấp repository để giảng viên theo
 
 ## Lưu ý bảo mật & Quyền riêng tư
 
-- Tuyệt đối không đưa `aws_access_key_id`, `aws_secret_access_key`, `aws_session_token`, mã `taskToken` thật, URL presigned hoặc thông tin đăng nhập lên repository (đã chặn qua `.gitignore`).
+- Tuyệt đối không đưa `aws_access_key_id`, `aws_secret_access_key`, `aws_session_token`, mã `taskToken` thật hoặc thông tin đăng nhập lên repository (đã chặn qua `.gitignore`).
 - Ảnh chụp minh chứng từ AWS Console phải hiển thị rõ **Account ID, Region (`us-east-1`) và thời gian**, đồng thời **che địa chỉ email người nhận** trên các ảnh chụp SNS công khai.
