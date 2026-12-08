@@ -65,7 +65,7 @@ Amazon API Gateway là dịch vụ quản lý cổng giao tiếp API, đóng vai
 | Thành phần | Nguyên lý hoạt động |
 | :--- | :--- |
 | **Phân loại API** | • **`HTTP API`:** Tối ưu cho kiến trúc Serverless hiện đại cần độ trễ thấp, chi phí rẻ và tích hợp trực tiếp với AWS Lambda.<br>• **`REST API`:** Cung cấp đầy đủ tính năng quản trị nâng cao như chuyển đổi dữ liệu, giới hạn lưu lượng, API Keys và bộ nhớ đệm. |
-| **Lambda Proxy Integration** | Đóng gói toàn bộ thông tin của yêu cầu HTTP từ người dùng (Method, Headers, Path, Query Strin*, Request Body) thành một đối tượng JSON chuẩn (`event`) và chuyển thẳng sang hàm Lambda xử lý. |
+| **Lambda Proxy Integration** | Đóng gói toàn bộ thông tin của yêu cầu HTTP từ người dùng (Method, Headers, Path, Query , Request Body) thành một đối tượng JSON chuẩn (`event`) và chuyển thẳng sang hàm Lambda xử lý. |
 | **Tiếp nhận Request Body & Query Parameters** | • **`Request Body`:** Tiếp nhận dữ liệu đầu vào ở dạng chuỗi JSON đối với các yêu cầu gửi dữ liệu như phương thức `POST`.<br>• **`queryStringParameters`:** Tự động phân tích các tham số truyền trực tiếp trên đường dẫn URL sau dấu `?` (ví dụ: `?key1=value1&key2=value2`) thành từ điển bên trong đối tượng `event`. |
 
 #### 1.3.3. Lựa chọn áp dụng
@@ -76,7 +76,28 @@ Amazon API Gateway là dịch vụ quản lý cổng giao tiếp API, đóng vai
 
 ### 1.4. Dịch vụ quản lý phân quyền (AWS IAM)
 
-AWS Identity and Access Management (IAM) quản lý định danh và phân quyền truy cập giữa các dịch vụ AWS theo nguyên tắc đặc quyền tối thiểu (Least Privilege). Thay vì lưu Access Key trong mã nguồn, các dịch vụ như Lambda và Step Functions giao tiếp an toàn với DynamoDB và SNS thông qua IAM Role — trong môi trường AWS Academy Learner Lab, nhóm sử dụng vai trò chuẩn được cấp sẵn là `LabRole`.
+AWS Identity and Access Management (IAM) quản lý định danh và phân quyền truy cập giữa các dịch vụ AWS theo nguyên tắc đặc quyền tối thiểu (*Least Privilege*). Thay vì lưu khóa truy cập tĩnh (Access Key) trong mã nguồn, các dịch vụ như Lambda và Step Functions giao tiếp với DynamoDB và SNS thông qua IAM Role. Trong môi trường AWS Academy Learner Lab, nhóm sử dụng vai trò chuẩn được cấp sẵn là `LabRole`.
+
+---
+
+### 1.5. Amazon S3
+
+#### 1.5.1. Tổng quan
+Amazon Simple Storage Service (Amazon S3) là dịch vụ lưu trữ đối tượng (Object Storage) trên AWS. Dữ liệu được lưu dưới dạng các đối tượng (Object) bên trong thùng chứa (Bucket); mỗi Object bao gồm dữ liệu gốc, khóa định danh (Key) và có thể đi kèm siêu dữ liệu (Metadata). S3 phù hợp để lưu trữ tệp tin và tài liệu, không thay thế cơ sở dữ liệu dùng để truy vấn trạng thái nghiệp vụ.
+
+#### 1.5.2. Thành phần và cơ chế cốt lõi
+
+| Thành phần | Nguyên lý hoạt động |
+| :--- | :--- |
+| **Bucket và Object** | Bucket là vùng chứa cấp cao nhất; Object là tệp dữ liệu được lưu kèm một khóa định danh duy nhất bên trong Bucket. Tên Bucket phải tuân theo quy tắc đặt tên duy nhất trên toàn cầu của S3. |
+| **Key và Metadata** | Key là tên hoặc đường dẫn định danh Object trong Bucket; Metadata lưu thông tin mô tả đi kèm. Cấu trúc thư mục hiển thị trên giao diện thực chất được mô phỏng thông qua tiền tố (Prefix) của Key. |
+| **Quyền truy cập** | Quyền truy xuất được kiểm soát thông qua IAM Policy, Bucket Policy và cấu hình chặn truy cập công khai (`Block all public access`). Hệ thống nên tắt hoàn toàn truy cập công khai nếu bài toán không yêu cầu chia sẻ tệp ra bên ngoài. |
+| **Versioning và Mã hóa** | S3 hỗ trợ bật Versioning để lưu giữ nhiều phiên bản của cùng một Object và tự động mã hóa dữ liệu khi lưu trữ (*Server-Side Encryption*). Việc kích hoạt các tùy chọn này cần cân nhắc dựa trên yêu cầu bảo mật và ngân sách dự án. |
+
+#### 1.5.3. Lựa chọn áp dụng cho đồ án
+* **Lưu trữ gói triển khai và tài liệu dự án:** Nhóm khởi tạo bucket riêng tư `leave-approval-artifacts-24110041` tại vùng `us-east-1` (gắn thẻ `Project = LeaveWorkflow` và `Owner = 24110041_24110042`) theo kế hoạch Tuần 1 để lưu trữ gói mã nguồn Lambda và các tệp cấu hình hệ thống.
+* **Phân tách vai trò với DynamoDB:** DynamoDB đảm nhận lưu trữ dữ liệu có cấu trúc phục vụ truy vấn trạng thái đơn nghỉ phép (`requestId`, `employeeId`, `status`, `taskToken`), còn S3 lưu các tệp tin nhị phân hoặc tài liệu tĩnh. Vì quy trình duyệt đơn hiện tại không yêu cầu nhân viên tải lên tệp đính kèm, S3 không nằm trong luồng xử lý giao dịch chính.
+* **Kiểm soát bảo mật và chi phí:** Giữ Bucket ở chế độ riêng tư (`Block all public access`), chỉ cấp quyền truy cập thông qua `LabRole` và không tải lên các ảnh chụp chứa thông tin nhạy cảm.
 
 ## 2. Nhóm dịch vụ điều phối và thông báo
 
@@ -100,7 +121,7 @@ AWS Step Functions là dịch vụ điều phối quy trình làm việc phi má
 Từ đặc thù nghiệp vụ phê duyệt đơn nghỉ phép và giới hạn của môi trường AWS Academy Learner Lab, nhóm phân tích và lựa chọn `Standard Workflow` vì:
 - **Thời gian thực thi dài (lên tới 1 năm):** Quy trình duyệt đơn phụ thuộc vào thời gian phản hồi thực tế của quản lý (có thể kéo dài nhiều giờ hoặc qua ngày), vượt quá giới hạn tối đa **5 phút** của `Express Workflow`.
 - **Hỗ trợ cơ chế chờ phản hồi từ con người (`.waitForTaskToken`):** Cho phép State Machine tạm dừng mà không tốn phí trong lúc chờ quản lý bấm liên kết duyệt qua email, đồng thời kết hợp với `Catch` (`States.Timeout`) để tự động chuyển hướng sang nhánh xử lý đơn quá hạn (**Overdue**) — tính năng mà `Express Workflow` không hỗ trợ.
-- **Đảm bảo thực thi chính xác một lần:** Ngăn chặn rủi ro chạy lặp lại các bước xử lý (như cơ chế At-least-once của `Express Workflow`), đảm bảo không cập nhật sai lệch dữ liệu trên DynamoDB hay gửi trùng email thông báo qua SNS.
+- **Đảm bảo thực thi chính xác một lần ở tầng điều phối:** Hạn chế rủi ro chạy lặp lại các bước chuyển trạng thái (so với cơ chế *At-least-once* của `Express Workflow`), kết hợp với việc kiểm tra trạng thái đơn trên DynamoDB giúp tránh cập nhật sai lệch dữ liệu hoặc gửi trùng email thông báo qua SNS.
 - **Theo dõi lịch sử trực quan:** Lưu lại toàn bộ lịch sử chuyển trạng thái qua các nhánh (`Choice`, `Parallel`) giúp dễ dàng kiểm thử và gỡ lỗi.
 
 ---
@@ -113,7 +134,7 @@ Amazon SNS là dịch vụ truyền tin phi máy chủ hoạt động theo mô h
 - A2P (Application-to-Person — gửi thông báo trực tiếp tới người dùng qua Email, SMS hoặc Mobile Push).
 
 ---
-#### 2.2.2. Thành phần và cơ chế cốt lỗi
+#### 2.2.2. Thành phần và cơ chế cốt 
 
 | Thành phần | Chức năng |
 |:---|:---|
