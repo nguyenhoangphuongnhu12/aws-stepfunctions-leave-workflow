@@ -40,9 +40,11 @@
 
 - [x] **Tài liệu nghiên cứu dịch vụ ([docs/1-services-research.md](./docs/1-services-research.md)):** Hoàn thiện lý thuyết và phân tích lựa chọn áp dụng cho DynamoDB (`On-demand`), Lambda (`Python/boto3`), API Gateway (`REST API`), IAM (`LabRole`), Step Functions (`Standard Workflow` + `.waitForTaskToken`) và SNS (`Standard Topic` + A2P Email).
 - [x] **Tài liệu kiến trúc & dữ liệu ([docs/2-architecture-and-data.md](./docs/2-architecture-and-data.md)):** Hoàn thiện sơ đồ luồng xử lý, định nghĩa trạng thái đơn nghỉ phép và cấu trúc bảng DynamoDB.
-- [x] **Khảo sát IAM ([evidence/01-iam-labrole.png](./evidence/01-iam-labrole.png)):** Xác nhận `LabRole` hoạt động hợp lệ và lưu trữ ARN phục vụ cấu hình Tuần 2.
-- [x] **Khởi tạo SNS Topics ([evidence/02-sns-topics-tags.png](./evidence/02-sns-topics-tags.png)):** Tạo thành công `ManagerApprovalTopic` và `EmployeeNotificationTopic` kèm đầy đủ 2 thẻ `Project: LeaveWorkflow` và `Owner: 24110041_24110042`.
-- [x] **Xác nhận Subscriptions ([evidence/03-sns-subscriptions-confirmed.png](./evidence/03-sns-subscriptions-confirmed.png)):** Hoàn tất đăng ký và xác nhận trạng thái `Confirmed` cho cả 2 email thật của nhóm.
+- [x] **Khảo sát IAM ([evidence/iam-labrole.png](./evidence/iam-labrole.png)):** Xác nhận `LabRole` hoạt động hợp lệ và lưu trữ ARN phục vụ cấu hình Tuần 2.
+- [x] **Khởi tạo SNS Topics ([evidence/sns-topics.png](./evidence/sns-topics.png)):** Tạo thành công `ManagerApprovalTopic` và `EmployeeNotificationTopic`.
+- [x] **Gắn thẻ `ManagerApprovalTopic` ([evidence/manager-topic-tags.png](./evidence/manager-topic-tags.png)):** Xác nhận đủ 2 thẻ `Project: LeaveWorkflow` và `Owner: 24110041_24110042` trong tab Tags.
+- [x] **Gắn thẻ `EmployeeNotificationTopic` ([evidence/employee-topic-tags.png](./evidence/sns-employee-topic-tags.png)):** Xác nhận đủ 2 thẻ `Project: LeaveWorkflow` và `Owner: 24110041_24110042` trong tab Tags.
+- [x] **Xác nhận Subscriptions ([evidence/03-sns-subscriptions-confirmed.png](./evidence/sns-subscriptions-confirmed.png)):** Hoàn tất đăng ký và xác nhận trạng thái `Confirmed` cho cả 2 email thật của nhóm.
 
 ---
 
