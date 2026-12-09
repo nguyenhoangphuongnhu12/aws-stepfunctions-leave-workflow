@@ -68,7 +68,7 @@ Khi triển khai mã nguồn Python (`boto3`) ở Tuần 2, các hàm Lambda đ�
 | `startDate` | `String` | Có | Ngày bắt đầu nghỉ theo chuẩn `YYYY-MM-DD`. |
 | `endDate` | `String` | Có | Ngày kết thúc nghỉ theo chuẩn `YYYY-MM-DD`. |
 | `reason` | `String` | Có | Lý do xin nghỉ phép của nhân viên. |
-| `status` | `String` | Có | Trạng thái xử lý của đơn: `PENDING` (chờ duyệt), `APPROVED` (đã duyệt), `REJECTED` (từ chối), `OVERDUE` (quá hạn duyệt). |
+| `status` | `String` | Có | Trạng thái xử lý của đơn: `PENDING` (chờ duyệt), `APPROVED` (đã duyệt), `REJECTED` (từ chối), `OVERDUE` (quá hạn duyệt), `ERROR` (lỗi kỹ thuật hệ thống). |
 | `taskToken` | `String` | Không | Mã token tạm thời do Step Functions cấp ở bước `.waitForTaskToken`. Được xóa rỗng (`""`) ngay sau khi đơn kết thúc để chống duyệt trùng. |
 | `executionArn` | `String` | Có | ARN phiên thực thi của Step Functions để đối soát nhật ký chạy *(dữ liệu thực tế sinh ra khi chạy ở Tuần 2)*. |
 | `reviewerNote` | `String` | Không | Ghi chú phản hồi của quản lý hoặc lý do quá hạn do hệ thống tự động điền. |
@@ -106,7 +106,7 @@ Chẳng hạn, nhân viên Huỳnh Trương Tuyết Như chọn nghỉ phép nă
 
 Hàm `SubmitLeaveFunction` tiếp nhận gói JSON 1 và kiểm tra tính hợp lệ của dữ liệu. Sau khi xác nhận đạt yêu cầu, hàm tự sinh mã `requestId`, gán trạng thái khởi đầu `status` là `PENDING` cùng mốc thời gian `createdAt`, đồng thời tự ghép trước chuỗi `executionArn` (`arn:aws:states:us-east-1:<AccountID>:execution:LeaveApprovalWorkflow:<requestId>`) bằng cách truyền tham số `name = requestId` khi khởi chạy State Machine. Hàm ghi bản ghi xuống bảng `LeaveRequests` trước qua `PutItem` (kèm điều kiện `attribute_not_exists(requestId)` để chống trùng mã), sau đó mới gọi `StartExecution` kích hoạt `LeaveApprovalWorkflow`.
 
-Gói JSON dưới đây là đầu vào truyền trực tiếp cho State Machine (khi bắt đầu chạy, luồng đi qua bước `WaitBeforeNotify` chờ 5 giây làm khoảng đệm nghiệp vụ ngắn trước khi phát email và minh họa trạng thái `Wait`). Điểm khác biệt so với gói 1 là đơn đã có mã định danh và trạng thái chờ duyệt. Khi lập trình mã nguồn ở Tuần 2, danh sách trường lưu vào DynamoDB phải khớp hoàn toàn với bảng thuộc tính ở mục 3:
+Gói JSON dưới đây là đầu vào truyền trực tiếp cho State Machine (bổ sung tham số điều phối `timeoutSeconds` phục vụ cấu hình `TimeoutSecondsPath` tại bước `SendApprovalEmail`; trường này chỉ dùng trong luồng Step Functions, không lưu thành cột trong DynamoDB). Khi bắt đầu chạy, luồng đi qua bước `WaitBeforeNotify` chờ 5 giây làm khoảng đệm nghiệp vụ ngắn trước khi phát email và minh họa trạng thái `Wait`:
 
 ```json
 {
@@ -120,7 +120,8 @@ Gói JSON dưới đây là đầu vào truyền trực tiếp cho State Machine
   "endDate": "2026-12-16",
   "reason": "Giai quyet cong viec gia dinh",
   "status": "PENDING",
-  "createdAt": "2026-12-08T08:00:00Z"
+  "createdAt": "2026-12-08T08:00:00Z",
+  "timeoutSeconds": 300
 }
 ```
 
@@ -128,7 +129,7 @@ Gói JSON dưới đây là đầu vào truyền trực tiếp cho State Machine
 
 **Gói JSON 3: Hệ thống tạm dừng và gửi yêu cầu duyệt cho quản lý**
 
-Tại trạng thái `SendApprovalEmail` áp dụng mẫu `.waitForTaskToken`, Step Functions tạm dừng tiến trình để chờ phản hồi của quản lý và giới hạn thời gian bằng `TimeoutSeconds`. Dịch vụ tự cấp một chuỗi `taskToken` (`$$.Task.Token`) rồi gửi kèm thông tin đơn sang `SendApprovalEmailFunction`. Hàm Lambda này cập nhật tạm `taskToken` vào bản ghi trong `LeaveRequests` và phát nội dung qua `ManagerApprovalTopic` để gửi email chứa hai liên kết `Approve` và `Reject`.
+Tại trạng thái `SendApprovalEmail` áp dụng mẫu `.waitForTaskToken`, Step Functions tạm dừng tiến trình để chờ phản hồi của quản lý và giới hạn thời gian bằng `TimeoutSecondsPath` (đọc từ `$.timeoutSeconds`). Dịch vụ tự cấp một chuỗi `taskToken` (`$$.Task.Token`) rồi gửi kèm thông tin đơn sang `SendApprovalEmailFunction`. Hàm Lambda này cập nhật tạm `taskToken` vào bản ghi trong `LeaveRequests` và phát nội dung qua `ManagerApprovalTopic` để gửi email chứa hai liên kết `Approve` và `Reject`.
 
 Gói dữ liệu dưới đây gom đúng các trường cần hiển thị trong email duyệt kèm `taskToken`. Hai mã này đảm nhiệm hai chức năng riêng: `requestId` định danh bản ghi đơn nghỉ phép trong cơ sở dữ liệu, còn `taskToken` giúp Step Functions nhận diện chính xác lượt thực thi đang tạm dừng để chạy tiếp khi có phản hồi. Token thật phải được giữ bí mật, tuyệt đối không đưa lên GitHub hoặc để lộ trên ảnh chụp minh chứng:
 
@@ -193,7 +194,7 @@ Sau khi tiếp nhận gói JSON 4, khối `CheckDecision` (`Choice`) kiểm tra 
 }
 ```
 
-* **Trường hợp quá hạn `OVERDUE` (`States.Timeout`):** Khi vượt quá `TimeoutSeconds` mà không có phản hồi từ quản lý, Step Functions phát sinh ngoại lệ `States.Timeout`. Khối `Catch` bắt lỗi này ở vị trí ưu tiên đầu tiên, lưu chi tiết lỗi vào `$.errorInfo` để giữ lại toàn bộ thông tin đơn gốc rồi chuyển sang `PrepareOverdue`. Tại đây, hệ thống gán `status` là `OVERDUE`, điền ghi chú quá hạn vào `reviewerNote` và lấy mốc thời gian hệ thống `$$.State.EnteredTime` cho `updatedAt`. Gói dữ liệu minh họa cho đơn quá hạn của thành viên Nguyễn Hoàng Phương Như:
+* **Trường hợp quá hạn `OVERDUE` (`States.Timeout`):** Khi vượt quá thời hạn `$.timeoutSeconds` mà không có phản hồi từ quản lý, Step Functions phát sinh ngoại lệ `States.Timeout`. Khối `Catch` bắt lỗi này ở vị trí ưu tiên đầu tiên, lưu chi tiết lỗi vào `$.errorInfo` để giữ lại toàn bộ thông tin đơn gốc rồi chuyển sang `PrepareOverdue`. Tại đây, hệ thống gán `status` là `OVERDUE`, điền ghi chú quá hạn vào `reviewerNote` và lấy mốc thời gian hệ thống `$$.State.EnteredTime` cho `updatedAt`. Gói dữ liệu minh họa cho đơn quá hạn của thành viên Nguyễn Hoàng Phương Như:
 
 ```json
 {
