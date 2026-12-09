@@ -20,7 +20,7 @@
 - Phân tích và chốt phương án thiết kế kiến trúc tổng thể, luồng điều phối phê duyệt đơn nghỉ phép (hỗ trợ cơ chế `.waitForTaskToken` và xử lý quá hạn) cùng mô hình dữ liệu NoSQL.
 - Khảo sát quyền hạn vai trò chuẩn `LabRole` và kiểm tra hạn mức thực thi thực tế trên tài khoản AWS Academy Learner Lab.
 - Khởi tạo hạ tầng thông báo bất đồng bộ Amazon SNS (`ManagerApprovalTopic` và `EmployeeNotificationTopic`), gắn đầy đủ thẻ định danh và xác nhận đăng ký email thật của nhóm.
-
+- Khởi tạo bảng cơ sở dữ liệu Amazon DynamoDB (`LeaveRequests`, khóa chính `requestId`, chế độ `On-demand`), gắn đầy đủ thẻ định danh và xác minh môi trường qua AWS CloudShell.
 ---
 
 ## 2. Danh sách tài nguyên & thông số đã khởi tạo trên AWS
@@ -33,6 +33,8 @@
 | **SNS Topic (Nhân viên)** | `EmployeeNotificationTopic` | `arn:aws:sns:us-east-1:170159391325:EmployeeNotificationTopic` | Loại `Standard`, gửi thông báo kết quả duyệt đơn qua email |
 | **SNS Subscriptions** | Email nhóm (2 địa chỉ) | Trạng thái: `Confirmed` | Đã xác nhận qua liên kết `AWS Notifications` cho cả 2 Topic |
 | **AWS Lambda Quota** | `Concurrent executions` | `400` lượt thực thi đồng thời | Kiểm tra thực tế tại Service Quotas (mức mặc định AWS là `1,000`) |
+| **AWS Account (Tuyết Như)** | Learner Lab (`24110041`) | Account ID: `590183819064` \| Region: `us-east-1` | Môi trường thực hành song song & khởi tạo DynamoDB |
+| **DynamoDB Table** | `LeaveRequests` | `arn:aws:dynamodb:us-east-1:590183819064:table/LeaveRequests` | Partition key: `requestId` (`String`), chế độ `On-demand`, trạng thái `Active` |
 
 ---
 
@@ -45,7 +47,9 @@
 - [x] **Gắn thẻ `ManagerApprovalTopic` ([evidence/manager-approval-topics-tags.png](./evidence/manager-approval-topics-tags.png)):** Xác nhận đủ 2 thẻ `Project: LeaveWorkflow` và `Owner: 24110041_24110042` trong tab Tags.
 - [x] **Gắn thẻ `EmployeeNotificationTopic` ([evidence/employee-notification-topic-tags.png](./evidence/employee-notification-topic-tags.png)):** Xác nhận đủ 2 thẻ `Project: LeaveWorkflow` và `Owner: 24110041_24110042` trong tab Tags.
 - [x] **Xác nhận Subscriptions ([evidence/sns-subscriptions-confirmed.png](./evidence/sns-subscriptions-confirmed.png)):** Hoàn tất đăng ký và xác nhận trạng thái `Confirmed` cho cả 2 email thật của nhóm.
-
+- [x] **Khởi tạo bảng DynamoDB `LeaveRequests` ([evidence/dynamodb-leaverequests-overview.png](./evidence/dynamodb-leaverequests-overview.png)):** Tạo thành công bảng `LeaveRequests` trạng thái `Active`, khóa chính `requestId` (`String`), chế độ `On-demand`.
+- [x] **Gắn thẻ `LeaveRequests` ([evidence/dynamodb-leaverequests-tags.png](./evidence/dynamodb-leaverequests-tags.png)):** Xác nhận đủ 2 thẻ `Project: LeaveWorkflow` và `Owner: 24110041_24110042` trong tab Tags.
+- [x] **Xác minh môi trường qua AWS CloudShell ([evidence/cloudshell-verification.png](./evidence/cloudshell-verification.png)):** Đối chiếu Account ID `590183819064`, vùng `us-east-1` và thông số bảng `LeaveRequests` bằng AWS CLI.
 ---
 
 ## 4. Nhật ký công việc & Kế hoạch Tuần 2
