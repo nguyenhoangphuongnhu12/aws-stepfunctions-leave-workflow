@@ -226,64 +226,69 @@ Trong mục 2.1.3 tại [1-services-research.md](./1-services-research.md), nhó
 | **Hình chữ nhật nét liền** | `Wait`, `Task`, `Pass` | Các bước xử lý tuần tự: tạm dừng chờ, gọi dịch vụ bên ngoài hoặc chuẩn hóa gói tin JSON. |
 | **Khung chữ nhật nét đứt** | `Parallel` | Khối chạy song song nhiều nhánh độc lập (`UpdateDatabaseTask` và `NotifyEmployeeTask`). |
 | **Hình thoi** | `Choice` | Điểm kiểm tra điều kiện và rẽ nhánh dựa trên quyết định phê duyệt (`APPROVED` hoặc `REJECTED`). |
-| **Đường nối nét liền** | `Next` (Luồng chính) | Chuyển tiếp trạng thái bình thường khi các bước thực thi thành công. |
+| **Đường nối nét liền (Đen / Đỏ)** | `Next` (Luồng chuyển tiếp) | Chuyển tiếp trạng thái bình thường khi thực thi xong bước hiện tại (màu đen cho luồng chính, màu đỏ từ `MarkErrorStatus` sang `SystemErrorFail`). |
 | **Đường nối nét đứt (Cam)** | `Catch` (`States.Timeout`) | Bắt ngoại lệ khi hết thời gian chờ phản hồi từ quản lý, chuyển sang nhánh `PrepareOverdue`. |
-| **Đường nối nét đứt (Đỏ)** | `Catch` (`States.ALL`), `Default` | Chuyển hướng về `SystemErrorFail` khi gặp lỗi kỹ thuật hoặc dữ liệu không khớp điều kiện. |
+| **Đường nối nét đứt (Đỏ)** | `Catch` (`States.ALL`), `Default` | Chuyển hướng về nhánh xử lý lỗi (`MarkErrorStatus` → `SystemErrorFail`) khi gặp lỗi kỹ thuật hoặc dữ liệu không khớp điều kiện. |
+
 
 Chi tiết cấu hình và điều hướng của từng khối trạng thái được đặc tả trong bảng sau:
 
-| STT | Tên State | Loại khối ASL | Thành phần tương tác | Chức năng và điều hướng tiếp theo |
+| STT | Tên State | Loại State (ASL) | Thành phần tương tác | Chức năng và điều hướng tiếp theo |
 | :--- | :--- | :--- | :--- | :--- |
-| **1** | `WaitBeforeNotify` | `Wait` | Bộ đếm Step Functions | Tạm dừng 5s (`Seconds: 5`) để đảm bảo bản ghi `PENDING` do `SubmitLeaveFunction` ghi vào DynamoDB đã nhất quán → Chuyển sang `SendApprovalEmail`. |
-| **2** | `SendApprovalEmail` | `Task` (`.waitForTaskToken` + `TimeoutSeconds`, `Retry`, `Catch`) | `SendApprovalEmailFunction` → SNS `ManagerApprovalTopic` | Truyền `$$.Task.Token` và thông tin đơn sang Lambda để lưu token và gửi email cho quản lý, sau đó tạm dừng tiến trình:<br>• **Retry:** Chỉ thử lại với lỗi tạm thời của Lambda (không áp dụng cho `States.Timeout`).<br>• Nhận `SendTaskSuccess` (lưu vào `$.approvalResult`) → Sang `CheckDecision`.<br>• Quá hạn (`States.Timeout`) → `Catch` bắt lỗi đầu tiên, lưu vào `$.errorInfo` → Sang `PrepareOverdue`.<br>• Lỗi kỹ thuật khác (`States.ALL`) → `Catch` bắt lỗi cuối cùng → Sang `SystemErrorFail`. |
-| **3** | `CheckDecision` | `Choice` | Biến `$.approvalResult.decision` | Kiểm tra quyết định của quản lý:<br>• Nếu `== "APPROVED"` → Sang `PrepareApproved`.<br>• Nếu `== "REJECTED"` → Sang `PrepareRejected`.<br>• Giá trị khác → Sang `SystemErrorFail`. |
+| **1** | `WaitBeforeNotify` | `Wait` | Bộ đếm Step Functions | Tạm dừng 5s (`Seconds: 5`) sau khi tiếp nhận đơn, tạo khoảng nghỉ ngắn trước khi gửi email phê duyệt cho quản lý → Chuyển sang `SendApprovalEmail`. |
+| **2** | `SendApprovalEmail` | `Task` (`.waitForTaskToken`, `TimeoutSecondsPath`, `Retry`, `Catch`) | `SendApprovalEmailFunction` → SNS `ManagerApprovalTopic` | Truyền `$$.Task.Token` và thông tin đơn sang Lambda để lưu token và gửi email cho quản lý, sau đó tạm dừng tiến trình với thời gian chờ đọc từ `$.timeoutSeconds` (`300s` demo duyệt/từ chối; `60s` demo quá hạn; `86400s` thiết kế thực tế):<br>• **Retry:** Tối đa 3 lần với các lỗi tạm thời của Lambda (`Lambda.ServiceException`, `Lambda.AWSLambdaException`, `Lambda.SdkClientException`, `Lambda.TooManyRequestsException` — không áp dụng cho `States.Timeout`).<br>• **Phản hồi hợp lệ:** Nhận `SendTaskSuccess` (lưu vào `$.approvalResult`) → Sang `CheckDecision`.<br>• **Catch #1 (`States.Timeout`):** Bắt riêng lỗi quá hạn duyệt, lưu vào `$.errorInfo` → Sang `PrepareOverdue`.<br>• **Catch #2 (`States.ALL`):** Bắt mọi lỗi hệ thống/hạ tầng còn lại sau khi `Retry` thất bại, lưu vào `$.errorInfo` → Sang `MarkErrorStatus`. |
+| **3** | `CheckDecision` | `Choice` | Dữ liệu `$.approvalResult.decision` | Kiểm tra quyết định phê duyệt:<br>• `== "APPROVED"` → Sang `PrepareApproved`.<br>• `== "REJECTED"` → Sang `PrepareRejected`.<br>• `Default` (giá trị không hợp lệ) → Sang `MarkErrorStatus`. |
 | **4a** | `PrepareApproved` | `Pass` | Dữ liệu JSON nội bộ | Chuẩn hóa gói tin đầu ra với `status = "APPROVED"`, giữ nguyên `reviewerNote` và `updatedAt` từ `$.approvalResult` → Sang `FinalizeRequest`. |
 | **4b** | `PrepareRejected` | `Pass` | Dữ liệu JSON nội bộ | Chuẩn hóa gói tin đầu ra với `status = "REJECTED"`, giữ nguyên `reviewerNote` và `updatedAt` từ `$.approvalResult` → Sang `FinalizeRequest`. |
 | **4c** | `PrepareOverdue` | `Pass` | Dữ liệu JSON nội bộ | Chuẩn hóa gói tin đầu ra với `status = "OVERDUE"`, gán `reviewerNote = "Don nghi phep qua han phe duyet theo quy dinh"` và `updatedAt = $$.State.EnteredTime` → Sang `FinalizeRequest`. |
-| **5** | `FinalizeRequest` | `Parallel` (kèm `Retry`, `Catch`) | • **Nhánh 1:** `UpdateLeaveStatusFunction`<br>• **Nhánh 2:** SNS `sns:publish` (sử dụng quyền từ `LabRole`) → `EmployeeNotificationTopic` | Chạy song song 2 nhánh độc lập:<br>• **Nhánh 1 (`UpdateDatabaseTask`):** Cập nhật `status`, `reviewerNote`, `updatedAt` lên bảng `LeaveRequests` và xóa rỗng `taskToken = ""`.<br>• **Nhánh 2 (`NotifyEmployeeTask`):** Phát thông báo kết quả cuối cùng tới `EmployeeNotificationTopic`.<br>• Hoàn tất cả 2 nhánh → Sang `WorkflowSucceeded`.<br>• Gặp lỗi (`States.ALL`) → Sang `SystemErrorFail`. |
-| **6** | `WorkflowSucceeded` | `Succeed` | — | Đánh dấu phiên thực thi hoàn thành thành công. |
-| **7** | `SystemErrorFail` | `Fail` | — | Dừng phiên thực thi và ghi nhận thất bại khi xảy ra lỗi hệ thống sau khi đã thử lại (`Retry`). |
+| **5** | `FinalizeRequest` | `Parallel` (`Retry`, `Catch`) | `UpdateLeaveStatusFunction` & SNS `EmployeeNotificationTopic` | Chạy đồng thời 2 nhánh độc lập:<br>• Nhánh 1 (`UpdateDatabaseTask`): Gọi `UpdateLeaveStatusFunction` cập nhật `status`, `reviewerNote`, `updatedAt`, xóa rỗng `taskToken`.<br>• Nhánh 2 (`NotifyEmployeeTask`): Gọi `sns:publish` gửi kết quả tới `EmployeeNotificationTopic` (quyền `LabRole`).<br>• Hoàn tất cả 2 nhánh → Sang `WorkflowSucceeded`.<br>• Lỗi `States.ALL` (sau khi `Retry` tối đa 3 lần) → Sang `MarkErrorStatus`. |
+| **6** | `WorkflowSucceeded` | `Succeed` | State Machine nội bộ | Đánh dấu phiên thực thi hoàn tất thành công. |
+| **7** | `MarkErrorStatus` | `Task` (`Catch`) | `UpdateLeaveStatusFunction` → DynamoDB `LeaveRequests` | Gọi `UpdateLeaveStatusFunction` đặt `status = ERROR`, xóa rỗng `taskToken`, ghi `reviewerNote` (chỉ cập nhật khi đơn còn `PENDING`, không gửi email) → Sang `SystemErrorFail`.<br>• Nếu chính bước này gặp lỗi (`Catch States.ALL`) → Chuyển thẳng sang `SystemErrorFail`. |
+| **8** | `SystemErrorFail` | `Fail` | State Machine nội bộ | Dừng phiên thực thi và ghi nhận thất bại (`Error`, `Cause`) sau khi trạng thái `ERROR` đã được cập nhật. |
 
 ---
 ### 2.2. Kịch bản luân chuyển chi tiết (3 kịch bản)
 
-Mọi phiên thực thi đều bắt đầu từ bước `WaitBeforeNotify` (chờ 5 giây để đảm bảo nhất quán dữ liệu trên DynamoDB) → `SendApprovalEmail` (lưu `$$.Task.Token`, gửi email cho quản lý và tạm dừng chờ phản hồi). Tùy theo hành động của quản lý, gói tin JSON sẽ rẽ nhánh theo 1 trong 3 kịch bản sau:
+Mọi phiên thực thi đều đi qua `WaitBeforeNotify` (tạm dừng 5s) → `SendApprovalEmail` (lưu `$$.Task.Token`, gửi email quản lý và chờ phản hồi), sau đó rẽ nhánh theo 1 trong 3 kịch bản chính dưới đây (nếu phát sinh lỗi kỹ thuật sẽ chuyển sang `MarkErrorStatus` → `SystemErrorFail`):
 
 1. **Kịch bản 1 — Phê duyệt thành công (`Approve`):**
 
-**Điều kiện kích hoạt:** Trong thời hạn `TimeoutSeconds`, quản lý bấm liên kết Approve trên email, API Gateway gọi `ProcessApprovalCallbackFunction` và gửi `SendTaskSuccess` kèm `{ "decision": "APPROVED", "reviewerNote": "...", "updatedAt": "..." }` về Step Functions.
+**Điều kiện kích hoạt:** Trong thời hạn chờ cấu hình tại `$.timeoutSeconds`, quản lý bấm liên kết Approve trên email, API Gateway gọi `ProcessApprovalCallbackFunction` và gửi `SendTaskSuccess` kèm `{ "decision": "APPROVED", "reviewerNote": "...", "updatedAt": "..." }` về Step Functions.
 
 **Luồng đi qua các State:** `SendApprovalEmail` (lưu kết quả vào `$.approvalResult`) → `CheckDecision` (khớp nhánh `== "APPROVED"`) → `PrepareApproved` (chuẩn hóa `status = "APPROVED"`) → `FinalizeRequest` (chạy song song `UpdateDatabaseTask` cập nhật DynamoDB + xóa rỗng `taskToken`, và `NotifyEmployeeTask` gửi SNS báo kết quả) → `WorkflowSucceeded`.
 
 2. **Kịch bản 2 — Từ chối đơn (`Reject`):**
 
-**Điều kiện kích hoạt:** Trong thời hạn `TimeoutSeconds`, quản lý bấm liên kết Reject trên email, hệ thống gửi `SendTaskSuccess` kèm `{ "decision": "REJECTED", "reviewerNote": "...", "updatedAt": "..." }` về Step Functions.
+**Điều kiện kích hoạt:** Trong thời hạn chờ cấu hình tại `$.timeoutSeconds`, quản lý bấm liên kết Reject trên email, hệ thống gửi `SendTaskSuccess` kèm `{ "decision": "REJECTED", "reviewerNote": "...", "updatedAt": "..." }` về Step Functions.
 
-**Luồng đi qua các State:** `SendApprovalEmail` (lưu kết quả vào `$.approvalResult`) → `CheckDecision` (khớp nhánh `== "REJECTED"`) → `PrepareRejected` (chuẩn hóa `status = "REJECTED"`) → `FinalizeRequest` (cập nhật DynamoDB + xóa `taskToken` và gửi SNS thông báo từ chối) → `WorkflowSucceeded`.
+**Luồng đi qua các State:** `SendApprovalEmail` (lưu kết quả vào `$.approvalResult`) → `CheckDecision` (khớp nhánh `== "REJECTED"`) → `PrepareRejected` (chuẩn hóa `status = "REJECTED"`) → `FinalizeRequest` (cập nhật DynamoDB + xóa rỗng `taskToken` và gửi SNS thông báo từ chối) → `WorkflowSucceeded`.
 
 3. **Kịch bản 3 — Quá hạn phê duyệt (`Overdue`):**
 
-**Điều kiện kích hoạt:** Hết thời gian `TimeoutSeconds` cấu hình trên `SendApprovalEmail` nhưng quản lý chưa phản hồi, Step Functions tự động phát sinh ngoại lệ `States.Timeout`.
+**Điều kiện kích hoạt:** Hết thời gian chờ đọc từ `$.timeoutSeconds` (cấu hình qua `TimeoutSecondsPath` trên `SendApprovalEmail`) nhưng quản lý chưa phản hồi, Step Functions tự động phát sinh ngoại lệ `States.Timeout`.
 
-**Luồng đi qua các State:** `SendApprovalEmail` (khối `Catch` bắt `States.Timeout` ở vị trí ưu tiên đầu tiên, lưu chi tiết vào `$.errorInfo`) → `PrepareOverdue` (gán `status = "OVERDUE"`, `reviewerNote = "Don nghi phep qua han phe duyet theo quy dinh"`, `updatedAt = $$.State.EnteredTime`) → `FinalizeRequest` (cập nhật trạng thái quá hạn lên DynamoDB + vô hiệu hóa `taskToken` và gửi SNS thông báo cho nhân viên) → `WorkflowSucceeded`.
+**Luồng đi qua các State:** `SendApprovalEmail` (khối `Catch` bắt `States.Timeout` ở vị trí ưu tiên đầu tiên, lưu chi tiết vào `$.errorInfo`) → `PrepareOverdue` (gán `status = "OVERDUE"`, `reviewerNote = "Don nghi phep qua han phe duyet theo quy dinh"`, `updatedAt = $$.State.EnteredTime`) → `FinalizeRequest` (cập nhật trạng thái quá hạn lên DynamoDB + xóa rỗng `taskToken` và gửi SNS thông báo cho nhân viên) → `WorkflowSucceeded`.
 
 ---
 
 ### 2.3. Chính sách xử lý lỗi (`Retry` và `Catch`)
 
-#### 2.3.1. Cấu hình `Retry` (Thử lại tự động)
+#### 2.3.1. Cấu hình `Retry`
 
-Áp dụng tại `SendApprovalEmail` (với các lỗi hạ tầng `Lambda.ServiceException`, `Lambda.AWSLambdaException`, `Lambda.SdkClientException`) và tại `FinalizeRequest` (bao gồm thêm `States.TaskFailed`) với cấu hình thử lại tối đa 3 lần (`MaxAttempts: 3`), giãn cách tăng dần (`IntervalSeconds: 2`, `BackoffRate: 2.0`). Tuyệt đối không đưa `States.Timeout` vào khối `Retry` của `SendApprovalEmail` để tránh gửi lặp email nhắc duyệt sau khi đơn đã hết hạn.
+Áp dụng tại `SendApprovalEmail` (lỗi `Lambda.ServiceException`, `Lambda.AWSLambdaException`, `Lambda.SdkClientException`, `Lambda.TooManyRequestsException`) và tại `FinalizeRequest` (các lỗi trên cùng `States.TaskFailed`) với cấu hình thử lại tối đa 3 lần (`MaxAttempts: 3`), giãn cách tăng dần (`IntervalSeconds: 2`, `BackoffRate: 2.0`). Tuyệt đối không đưa `States.Timeout` vào khối `Retry` của `SendApprovalEmail` để tránh gửi lặp email nhắc duyệt sau khi đơn đã hết hạn. Khi `FinalizeRequest` được thử lại, cả hai nhánh song song chạy lại; vì vậy `UpdateLeaveStatusFunction` phải ghi lặp an toàn, và nhóm chấp nhận khả năng nhân viên nhận email thông báo trùng.
 
-#### 2.3.2. Thứ tự bắt lỗi trong `Catch`:
+**Chống duyệt trùng:** `ProcessApprovalCallbackFunction` dùng `ConditionExpression` (`status = PENDING AND taskToken = :token`) ngay tại `UpdateItem` để khóa đơn ngay lần bấm đầu tiên, lượt bấm sau nhận mã `409` (xem bảng mã HTTP ở mục 1.2).
 
-Tại state `SendApprovalEmail`, mảng `Catch` được sắp xếp theo thứ tự ưu tiên từ trên xuống dưới:
+#### 2.3.2. Cấu hình `Catch`
 
-1. Bắt `States.Timeout` ở vị trí đầu tiên → lưu thông tin vào `$.errorInfo` và chuyển hướng sang `PrepareOverdue`.
+Tại `SendApprovalEmail`, mảng `Catch` sắp xếp theo thứ tự ưu tiên: 
 
-2. Bắt `States.ALL` ở vị trí cuối cùng → lưu thông tin vào `$.errorInfo` và chuyển hướng sang `SystemErrorFail` đối với mọi lỗi kỹ thuật khác.
+1. `States.Timeout` → lưu `$.errorInfo`, chuyển sang `PrepareOverdue`.
+2. `States.ALL` → lưu `$.errorInfo`, chuyển sang `MarkErrorStatus`. 
 
-Tại state `FinalizeRequest`, khối `Catch` bắt `States.ALL` để chuyển hướng sang `SystemErrorFail` nếu một trong hai nhánh song song gặp lỗi không thể phục hồi sau khi đã `Retry`.
+Tại `FinalizeRequest`, `Catch States.ALL` chuyển sang `MarkErrorStatus` khi một trong hai nhánh song song lỗi không thể phục hồi sau `Retry`. Tại `MarkErrorStatus`, `Catch States.ALL` chuyển thẳng sang `SystemErrorFail`.
+
+**Quyết định thiết kế:** Nhánh lỗi hệ thống chỉ cập nhật `status = ERROR` trên DynamoDB (khi đơn còn `PENDING`) để tránh đơn kẹt ở `PENDING`, không gửi email thông báo kết quả cho nhân viên.
 
 #### 2.3.3. Lưu ý quyền thực thi (`LabRole`)
 
@@ -320,8 +325,8 @@ Tham số `Subject` và `Message` khi gọi `sns:Publish` được chuẩn hóa 
   - Ly do: <reason>
 
   Vui long chon mot trong hai lien ket ben duoi de xu ly (hieu luc trong thoi han quy dinh):
-  - PHE DUYET (Approve): https://<api-id>[.execute-api.us-east-1.amazonaws.com/prod/decision?requestId=](https://.execute-api.us-east-1.amazonaws.com/prod/decision?requestId=)<requestId>&decision=APPROVED&taskToken=<urlEncodedTaskToken>
-  - TU CHOI (Reject): https://<api-id>[.execute-api.us-east-1.amazonaws.com/prod/decision?requestId=](https://.execute-api.us-east-1.amazonaws.com/prod/decision?requestId=)<requestId>&decision=REJECTED&taskToken=<urlEncodedTaskToken>
+  - PHE DUYET (Approve): https://<api-id>.execute-api.us-east-1.amazonaws.com/prod/decision?requestId=<requestId>&decision=APPROVED&taskToken=<urlEncodedTaskToken>
+  - TU CHOI (Reject): https://<api-id>.execute-api.us-east-1.amazonaws.com/prod/decision?requestId=<requestId>&decision=REJECTED&taskToken=<urlEncodedTaskToken>
   ```
 
 ---
@@ -351,3 +356,223 @@ Tham số `Subject` và `Message` khi gọi `sns:Publish` được chuẩn hóa 
 
 **Xác nhận đăng ký (Subscription Confirmation):** Khi đăng ký địa chỉ email của Quản lý và Nhân viên vào Topic, người nhận cần mở hộp thư và bấm vào liên kết xác nhận từ AWS để chuyển trạng thái từ Pending confirmation sang Confirmed trước khi hệ thống có thể gửi thông báo.
 
+---
+
+## 4. Phụ lục: Đặc tả mã định nghĩa State Machine (ASL)
+
+Dưới đây là cấu trúc định nghĩa trạng thái chuẩn Amazon States Language (`.asl.json`) được thiết kế đồng bộ với sơ đồ luồng `LeaveApprovalWorkflow` (các giá trị placeholder `<..._ARN>` sẽ được gắn ARN thực tế và kiểm thử triển khai ở Tuần 2 tại thư mục `week_2/`):
+
+```json
+{
+  "Comment": "Leave Request Approval Workflow - ASL Specification",
+  "StartAt": "WaitBeforeNotify",
+  "States": {
+    "WaitBeforeNotify": {
+      "Type": "Wait",
+      "Seconds": 5,
+      "Next": "SendApprovalEmail"
+    },
+    "SendApprovalEmail": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke.waitForTaskToken",
+      "TimeoutSecondsPath": "$.timeoutSeconds",
+      "Parameters": {
+        "FunctionName": "<SendApprovalEmailFunction_ARN>",
+        "Payload": {
+          "requestId.$": "$.requestId",
+          "employeeName.$": "$.employeeName",
+          "leaveType.$": "$.leaveType",
+          "startDate.$": "$.startDate",
+          "endDate.$": "$.endDate",
+          "reason.$": "$.reason",
+          "managerEmail.$": "$.managerEmail",
+          "taskToken.$": "$$.Task.Token"
+        }
+      },
+      "ResultPath": "$.approvalResult",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 3,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.Timeout"
+          ],
+          "ResultPath": "$.errorInfo",
+          "Next": "PrepareOverdue"
+        },
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.errorInfo",
+          "Next": "MarkErrorStatus"
+        }
+      ],
+      "Next": "CheckDecision"
+    },
+    "CheckDecision": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.approvalResult.decision",
+          "StringEquals": "APPROVED",
+          "Next": "PrepareApproved"
+        },
+        {
+          "Variable": "$.approvalResult.decision",
+          "StringEquals": "REJECTED",
+          "Next": "PrepareRejected"
+        }
+      ],
+      "Default": "MarkErrorStatus"
+    },
+    "PrepareApproved": {
+      "Type": "Pass",
+      "Parameters": {
+        "requestId.$": "$.requestId",
+        "employeeId.$": "$.employeeId",
+        "employeeName.$": "$.employeeName",
+        "employeeEmail.$": "$.employeeEmail",
+        "status": "APPROVED",
+        "reviewerNote.$": "$.approvalResult.reviewerNote",
+        "updatedAt.$": "$.approvalResult.updatedAt"
+      },
+      "Next": "FinalizeRequest"
+    },
+    "PrepareRejected": {
+      "Type": "Pass",
+      "Parameters": {
+        "requestId.$": "$.requestId",
+        "employeeId.$": "$.employeeId",
+        "employeeName.$": "$.employeeName",
+        "employeeEmail.$": "$.employeeEmail",
+        "status": "REJECTED",
+        "reviewerNote.$": "$.approvalResult.reviewerNote",
+        "updatedAt.$": "$.approvalResult.updatedAt"
+      },
+      "Next": "FinalizeRequest"
+    },
+    "PrepareOverdue": {
+      "Type": "Pass",
+      "Parameters": {
+        "requestId.$": "$.requestId",
+        "employeeId.$": "$.employeeId",
+        "employeeName.$": "$.employeeName",
+        "employeeEmail.$": "$.employeeEmail",
+        "status": "OVERDUE",
+        "reviewerNote": "Don nghi phep qua han phe duyet theo quy dinh",
+        "updatedAt.$": "$$.State.EnteredTime"
+      },
+      "Next": "FinalizeRequest"
+    },
+    "FinalizeRequest": {
+      "Type": "Parallel",
+      "Branches": [
+        {
+          "StartAt": "UpdateDatabaseTask",
+          "States": {
+            "UpdateDatabaseTask": {
+              "Type": "Task",
+              "Resource": "arn:aws:states:::lambda:invoke",
+              "Parameters": {
+                "FunctionName": "<UpdateLeaveStatusFunction_ARN>",
+                "Payload.$": "$"
+              },
+              "ResultPath": null,
+              "End": true
+            }
+          }
+        },
+        {
+          "StartAt": "NotifyEmployeeTask",
+          "States": {
+            "NotifyEmployeeTask": {
+              "Type": "Task",
+              "Resource": "arn:aws:states:::sns:publish",
+              "Parameters": {
+                "TopicArn": "<EmployeeNotificationTopic_ARN>",
+                "Subject.$": "States.Format('[Leave Result] Ket qua don nghi phep {}: {}', $.requestId, $.status)",
+                "Message.$": "States.Format('Xin chao {},\n\nDon nghi phep cua ban da duoc cap nhat trang thai:\n- Ma don: {}\n- Trang thai cuoi cung: {}\n- Ghi chu: {}\n- Thoi gian cap nhat: {}', $.employeeName, $.requestId, $.status, $.reviewerNote, $.updatedAt)"
+              },
+              "ResultPath": null,
+              "End": true
+            }
+          }
+        }
+      ],
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException",
+            "States.TaskFailed"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 3,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.errorInfo",
+          "Next": "MarkErrorStatus"
+        }
+      ],
+      "Next": "WorkflowSucceeded"
+    },
+    "MarkErrorStatus": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "<UpdateLeaveStatusFunction_ARN>",
+        "Payload": {
+          "requestId.$": "$.requestId",
+          "status": "ERROR",
+          "reviewerNote": "He thong gap su co ky thuat khi xu ly don",
+          "updatedAt.$": "$$.State.EnteredTime"
+        }
+      },
+      "ResultPath": null,
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "Next": "SystemErrorFail"
+        }
+      ],
+      "Next": "SystemErrorFail"
+    },
+    "WorkflowSucceeded": {
+      "Type": "Succeed"
+    },
+    "SystemErrorFail": {
+      "Type": "Fail",
+      "Error": "SystemExecutionError",
+      "Cause": "Unrecoverable error during leave approval workflow"
+    }
+  }
+}
+```
+
+**Ghi chú phụ lục:**
+
+1. **Dữ liệu đầu vào:** State Machine tiếp nhận đầu vào là Gói JSON 2 (bao gồm trường `timeoutSeconds` phục vụ cấu hình `TimeoutSecondsPath` tại trạng thái `SendApprovalEmail`).
+2. **Định dạng thông điệp SNS:** Trường Message trong nhánh NotifyEmployeeTask sử dụng hàm dựng sẵn States.Format kèm ký tự xuống dòng (\n). Trường hợp trình nhận email không hiển thị đúng định dạng xuống dòng khi triển khai thực tế, hệ thống sẽ chuyển sang tuần tự hóa trực tiếp gói tin bằng States.JsonToString($) (và cập nhật tương ứng mẫu thông điệp ở Mục 3.2).
+3. **Phân tách trách nhiệm cập nhật lỗi:** Tại trạng thái `MarkErrorStatus`, ràng buộc nghiệp vụ "chỉ cập nhật trạng thái `ERROR` khi bản ghi hiện tại đang ở trạng thái `PENDING`" được thực thi thông qua điều kiện cập nhật trong mã nguồn của `UpdateLeaveStatusFunction` (DynamoDB `ConditionExpression`), không cấu hình trực tiếp trong định nghĩa ASL.
