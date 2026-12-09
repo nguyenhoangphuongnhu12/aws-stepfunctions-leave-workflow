@@ -104,9 +104,9 @@ Chẳng hạn, nhân viên Huỳnh Trương Tuyết Như chọn nghỉ phép nă
 
 **Gói JSON 2: Hệ thống tiếp nhận đơn và khởi chạy quy trình**
 
-Hàm `SubmitLeaveFunction` tiếp nhận gói JSON 1 và kiểm tra tính hợp lệ của dữ liệu. Sau khi xác nhận đạt yêu cầu, hàm tự sinh mã `requestId`, gán trạng thái khởi đầu `status` là `PENDING` và ghi mốc thời gian `createdAt`. Hàm đồng thời gọi `StartExecution` để kích hoạt `LeaveApprovalWorkflow`, thu về `executionArn` phục vụ đối soát rồi ghi bản ghi xuống bảng `LeaveRequests`.
+Hàm `SubmitLeaveFunction` tiếp nhận gói JSON 1 và kiểm tra tính hợp lệ của dữ liệu. Sau khi xác nhận đạt yêu cầu, hàm tự sinh mã `requestId`, gán trạng thái khởi đầu `status` là `PENDING` cùng mốc thời gian `createdAt`, đồng thời tự ghép trước chuỗi `executionArn` (`arn:aws:states:us-east-1:<AccountID>:execution:LeaveApprovalWorkflow:<requestId>`) bằng cách truyền tham số `name = requestId` khi khởi chạy State Machine. Hàm ghi bản ghi xuống bảng `LeaveRequests` trước qua `PutItem` (kèm điều kiện `attribute_not_exists(requestId)` để chống trùng mã), sau đó mới gọi `StartExecution` kích hoạt `LeaveApprovalWorkflow`.
 
-Gói JSON dưới đây là đầu vào truyền trực tiếp cho State Machine (khi bắt đầu chạy, luồng đi qua bước `WaitBeforeNotify` chờ 5 giây để bản ghi vừa lưu trên DynamoDB ổn định trước khi đọc lại). Điểm khác biệt so với gói 1 là đơn đã có mã định danh và trạng thái chờ duyệt. Khi lập trình mã nguồn ở Tuần 2, danh sách trường lưu vào DynamoDB phải khớp hoàn toàn với bảng thuộc tính ở mục 3:
+Gói JSON dưới đây là đầu vào truyền trực tiếp cho State Machine (khi bắt đầu chạy, luồng đi qua bước `WaitBeforeNotify` chờ 5 giây làm khoảng đệm nghiệp vụ ngắn trước khi phát email và minh họa trạng thái `Wait`). Điểm khác biệt so với gói 1 là đơn đã có mã định danh và trạng thái chờ duyệt. Khi lập trình mã nguồn ở Tuần 2, danh sách trường lưu vào DynamoDB phải khớp hoàn toàn với bảng thuộc tính ở mục 3:
 
 ```json
 {
