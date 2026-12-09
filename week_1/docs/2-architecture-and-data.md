@@ -35,7 +35,7 @@ Các ký hiệu hình học và đường nối trên sơ đồ `architecture-di
 Luồng tương tác tổng thể giữa người dùng và năm dịch vụ AWS diễn ra qua sáu bước đánh số tương ứng trên sơ đồ:
 
 1. **Bước `(1)` — Nộp đơn (`POST /leaves`):** Nhân viên (`Employee`) gửi dữ liệu đơn nghỉ phép dạng JSON tới `LeaveApprovalAPI`. API Gateway chuyển qua chế độ `Lambda Proxy` tới `SubmitLeaveFunction` để kiểm tra dữ liệu, sinh mã `requestId`, lưu bản ghi `PENDING` xuống bảng `LeaveRequests` và gọi `StartExecution` khởi chạy `LeaveApprovalWorkflow`.
-2. **Bước `(2)` — Điều phối hai chiều (`StartExecution / Callback & Update trạng thái`):** `LeaveApprovalWorkflow` chờ 5 giây (`WaitBeforeNotify`) làm khoảng đệm nghiệp vụ ngắn trước khi phát email và minh họa trạng thái `Wait`, rồi bước vào trạng thái `SendApprovalEmail` áp dụng cơ chế `.waitForTaskToken` kèm `TimeoutSeconds` (`120s` khi demo trên Learner Lab, `86400s` trong thực tế). Step Functions cấp chuỗi `$$.Task.Token` gọi sang `SendApprovalEmailFunction` và tạm dừng tiến trình chờ phản hồi.
+2. **Bước `(2)` — Điều phối hai chiều (`StartExecution / Callback & Update trạng thái`):** `LeaveApprovalWorkflow` chờ 5 giây (`WaitBeforeNotify`) làm khoảng đệm nghiệp vụ ngắn trước khi phát email và minh họa trạng thái `Wait`, rồi bước vào trạng thái `SendApprovalEmail` áp dụng cơ chế `.waitForTaskToken` kèm `TimeoutSecondsPath` đọc từ `$.timeoutSeconds` (`300s` demo duyệt/từ chối, `60–120s` demo quá hạn, `86400s` thực tế). Step Functions cấp chuỗi `$$.Task.Token` gọi sang `SendApprovalEmailFunction` và tạm dừng tiến trình chờ phản hồi.
 3. **Bước `(3)` — Phát mail duyệt:** Hàm `SendApprovalEmailFunction` ghi tạm `taskToken` vào bảng `LeaveRequests` rồi phát nội dung qua `ManagerApprovalTopic` (Amazon SNS). Quản lý (`Manager`) nhận email có gắn sẵn hai liên kết `Approve` và `Reject` kèm `requestId` và `taskToken`.
 4. **Bước `(4)` — Bấm duyệt (`GET /decision`):** Khi quản lý bấm liên kết trong email, `LeaveApprovalAPI` kích hoạt `ProcessApprovalCallbackFunction`. Hàm đọc bảng `LeaveRequests` qua kết nối hai chiều để xác minh đơn đang ở trạng thái `PENDING` và khớp `taskToken`, sau đó gọi `SendTaskSuccess` trả quyết định về `LeaveApprovalWorkflow`.
 5. **Bước `(5)` — Phân nhánh kết quả (`CheckDecision / Catch`):** Khối `CheckDecision` bên trong `LeaveApprovalWorkflow` rẽ nhánh theo quyết định `APPROVED` hoặc `REJECTED`. Nếu hết thời hạn chờ mà không có phản hồi, khối `Catch` bắt lỗi `States.Timeout` (lưu thông tin lỗi vào `$.errorInfo` để giữ nguyên dữ liệu đơn gốc) rồi chuyển sang nhánh `OVERDUE`.
@@ -48,7 +48,7 @@ Bốn hàm AWS Lambda dự kiến lập trình bằng Python (`boto3`), tách bi
 | `SubmitLeaveFunction` | Kiểm tra hợp lệ, sinh `requestId`, ghi bản ghi `PENDING` vào DynamoDB và gọi `StartExecution`. | `TABLE_NAME`, `STATE_MACHINE_ARN` |
 | `SendApprovalEmailFunction` | Lưu tạm `taskToken` vào bảng `LeaveRequests`, tạo liên kết duyệt và gửi thông báo tới `ManagerApprovalTopic`. | `TABLE_NAME`, `MANAGER_TOPIC_ARN`, `API_BASE_URL` |
 | `ProcessApprovalCallbackFunction` | Đọc tham số URL, đối chiếu trạng thái `PENDING` cùng `taskToken` hợp lệ rồi gọi `SendTaskSuccess`. | `TABLE_NAME` |
-| `UpdateLeaveStatusFunction` | Cập nhật `status` cuối (`APPROVED`, `REJECTED`, `OVERDUE`), ghi `reviewerNote`, `updatedAt` và xóa rỗng `taskToken`. | `TABLE_NAME` |
+| `UpdateLeaveStatusFunction` | Cập nhật `status` cuối (`APPROVED`, `REJECTED`, `OVERDUE`, `ERROR`), ghi `reviewerNote`, `updatedAt` và xóa rỗng `taskToken`. | `TABLE_NAME` |
 
 Kênh thông báo cho nhân viên không đi qua hàm Lambda mà được nhánh `NotifyEmployeeTask` trong Step Functions gọi trực tiếp qua tích hợp `sns:publish`, do đó chuỗi ARN của `EmployeeNotificationTopic` sẽ khai báo thẳng tại tham số `TopicArn` trong định nghĩa ASL.
 
@@ -129,14 +129,14 @@ Bảng `LeaveRequests` trên Amazon DynamoDB dùng một khóa chính đơn (`Pa
 Cấu trúc đầy đủ 15 thuộc tính của bảng cùng năm mẫu gói tin JSON đã được quy định chi tiết tại [docs/data-schema.md](../../docs/data-schema.md), gồm hai nhóm:
 
 * **Nhóm thông tin nghiệp vụ (9 thuộc tính):** `requestId`, `employeeId`, `employeeName`, `employeeEmail`, `managerEmail`, `leaveType` (`ANNUAL`, `SICK`, `PERSONAL`), `startDate`, `endDate`, `reason`.
-* **Nhóm điều khiển quy trình và đối soát (6 thuộc tính):** `status` (`PENDING`, `APPROVED`, `REJECTED`, `OVERDUE`), `taskToken`, `executionArn`, `reviewerNote`, `createdAt`, `updatedAt`.
+* **Nhóm điều khiển quy trình và đối soát (6 thuộc tính):** `status` (`PENDING`, `APPROVED`, `REJECTED`, `OVERDUE`, `ERROR`), `taskToken`, `executionArn`, `reviewerNote`, `createdAt`, `updatedAt`.
 
 Sự biến đổi của dữ liệu qua năm chặng luân chuyển JSON:
 
 | Gói tin JSON | Chặng truyền dữ liệu | Thông tin bổ sung hoặc chuyển hóa |
 | :--- | :--- | :--- |
 | Gói 1 | Client → API Gateway (`POST /leaves`) → `SubmitLeaveFunction` | Dữ liệu đơn thô do nhân viên nhập (chưa có mã đơn và trạng thái). |
-| Gói 2 | `SubmitLeaveFunction` → DynamoDB & Step Functions (`StartExecution`) | Gán thêm `requestId`, `status: "PENDING"` và `createdAt`. |
+| Gói 2 | `SubmitLeaveFunction` → DynamoDB & Step Functions (`StartExecution`) | Gán thêm `requestId`, `status: "PENDING"`, `createdAt` (và truyền kèm `timeoutSeconds` cho Step Functions). |
 | Gói 3 | Step Functions (`.waitForTaskToken`) → `SendApprovalEmailFunction` | Đính kèm chuỗi `taskToken` (`$$.Task.Token`) để nhúng vào liên kết duyệt. |
 | Gói 4 | API Gateway (`GET /decision`) → `ProcessApprovalCallbackFunction` → Step Functions | Trích `requestId`, `decision`, `taskToken`; gọi `SendTaskSuccess` lưu kết quả vào `$.approvalResult`. |
 | Gói 5 | Step Functions (`FinalizeRequest`) → `UpdateLeaveStatusFunction` & SNS | Tổng hợp dữ liệu gốc với `status` cuối (`APPROVED`, `REJECTED`, `OVERDUE`), `reviewerNote` và `updatedAt`. |
@@ -187,7 +187,7 @@ Sự biến đổi của dữ liệu qua năm chặng luân chuyển JSON:
 }
 ```
 
-**Giai đoạn tự động đóng đơn do quá hạn (`OVERDUE`):** Minh họa với đơn của Nguyễn Hoàng Phương Như khi vượt quá `TimeoutSeconds` mà không có phản hồi từ quản lý:
+**Giai đoạn tự động đóng đơn do quá hạn (`OVERDUE`):** Minh họa với đơn của Nguyễn Hoàng Phương Như khi vượt quá thời hạn `$.timeoutSeconds` mà không có phản hồi từ quản lý:
 
 ```json
 {
