@@ -31,7 +31,7 @@ Amazon DynamoDB là dịch vụ cơ sở dữ liệu NoSQL phi máy chủ (Serve
 #### 1.1.3. Lựa chọn áp dụng
 - **Khóa chính đơn (`Partition Key` là `requestId`):** Mỗi đơn nghỉ phép được định danh duy nhất bằng `requestId`, giúp truy xuất và cập nhật trực tiếp từng bản ghi qua `GetItem` và `UpdateItem` ở mức mili-giây mà không cần dùng thao tác `Scan`.
 - **Chế độ `On-demand Mode`:** Hệ thống duyệt đơn nội bộ có lưu lượng phát sinh rời rạc theo từng lượt nộp hoặc duyệt đơn; chế độ này giúp đáp ứng tức thời mà không tốn chi phí duy trì `RCU`/`WCU` khi nhàn rỗi.
-- **Mô hình `Schemaless` & `UpdateItem`:** Cho phép bổ sung linh hoạt các thuộc tính phát sinh theo từng bước xử lý (như `taskToken`, `decision`, `updatedAt`) mà không cần thay đổi cấu trúc bảng.
+- **Mô hình `Schemaless` & `UpdateItem`:** Cho phép bổ sung và cập nhật linh hoạt các thuộc tính phát sinh theo từng bước xử lý (như `taskToken`, `status`, `reviewerNote`, `updatedAt`) mà không cần thay đổi cấu trúc bảng.
 
 ---
 
@@ -52,7 +52,7 @@ AWS Lambda là dịch vụ điện toán hướng sự kiện cho phép thực t
 
 #### 1.2.3. Lựa chọn áp dụng
 - **Tách hàm theo nguyên tắc đơn nhiệm (*Single Responsibility*):** Mỗi tác vụ nghiệp vụ (tiếp nhận đơn mới, gửi thông báo kèm `TaskToken`, nhận phản hồi duyệt từ quản lý, cập nhật kết quả) được tách thành một Lambda Function riêng để dễ kiểm thử và bảo trì.
-- **Runtime Python cùng thư viện `boto3`:** Tận dụng cú pháp gọn nhẹ, thời gian khởi chạy nhanh và bộ SDK `boto3` tích hợp sẵn để gọi các API `put_item`, `update_item`, `sns.publish`, `send_task_success` và `send_task_failure`.
+- **Runtime Python cùng thư viện `boto3`:** Tận dụng cú pháp gọn nhẹ, thời gian khởi chạy nhanh và bộ SDK `boto3` tích hợp sẵn để gọi các API `put_item`, `update_item`, `sns.publish` và `send_task_success`.
 - **Cấu hình qua `Environment Variables`:** Lưu trữ tên bảng DynamoDB và ARN của SNS Topic, State Machine trong biến môi trường để tách biệt cấu hình khỏi mã nguồn.
 
 ---
@@ -71,8 +71,8 @@ Amazon API Gateway là dịch vụ quản lý cổng giao tiếp API, đóng vai
 | **Tiếp nhận Request Body & Query Parameters** | • **`Request Body`:** Tiếp nhận dữ liệu đầu vào ở dạng chuỗi JSON đối với các yêu cầu gửi dữ liệu như phương thức `POST`.<br>• **`queryStringParameters`:** Tự động phân tích các tham số truyền trực tiếp trên đường dẫn URL sau dấu `?` (ví dụ: `?key1=value1&key2=value2`) thành từ điển bên trong đối tượng `event`. |
 
 #### 1.3.3. Lựa chọn áp dụng
-- **Chọn `REST API` kết hợp hai phương thức `POST` và `GET`:** Sử dụng `REST API` (tương thích hoàn toàn với AWS Academy Learner Lab) để mở hai điểm cuối tách biệt: phương thức `POST` (đọc `Request Body`) nhận dữ liệu tạo đơn mới và phương thức `GET` (đọc `queryStringParameters`) xử lý liên kết `Approve` / `Reject` gắn sẵn `taskToken` từ email.
-- **Bật chế độ `Lambda Proxy Integration`:** Giúp hàm Lambda nhận trọn vẹn đối tượng `event` và chủ động trả về mã trạng thái HTTP (`200`, `400`) kèm thông báo phản hồi trực tiếp cho người dùng mà không cần cấu hình lớp ánh xạ trung gian.
+- **Chọn `REST API` kết hợp hai phương thức `POST` và `GET`:** Sử dụng `REST API` (tương thích với AWS Academy Learner Lab) để mở hai điểm cuối tách biệt: phương thức `POST` (đọc `Request Body`) nhận dữ liệu tạo đơn mới và phương thức `GET` (đọc `queryStringParameters`) xử lý liên kết `Approve` / `Reject` gắn sẵn `taskToken` từ email.
+- **Bật chế độ `Lambda Proxy Integration`:** Giúp hàm Lambda nhận trọn vẹn đối tượng `event` và chủ động trả về mã trạng thái HTTP (`201`, `200`, `400`, `409`) kèm thông báo phản hồi trực tiếp cho người dùng mà không cần cấu hình lớp ánh xạ trung gian.
 
 ---
 
