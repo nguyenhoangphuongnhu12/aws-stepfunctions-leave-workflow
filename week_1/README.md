@@ -42,7 +42,7 @@
 - [x] **Tài liệu kiến trúc & dữ liệu ([docs/2-architecture-and-data.md](./docs/2-architecture-and-data.md)):** Hoàn thiện sơ đồ luồng xử lý, định nghĩa trạng thái đơn nghỉ phép và cấu trúc bảng DynamoDB.
 - [x] **Khảo sát IAM ([evidence/iam-labrole.png](./evidence/iam-labrole.png)):** Xác nhận `LabRole` hoạt động hợp lệ và lưu trữ ARN phục vụ cấu hình Tuần 2.
 - [x] **Khởi tạo SNS Topics ([evidence/sns-topics.png](./evidence/sns-topics.png)):** Tạo thành công `ManagerApprovalTopic` và `EmployeeNotificationTopic`.
-- [x] **Gắn thẻ `ManagerApprovalTopic` ([evidence/manager-topic-tags.png](./evidence/manager-topic-tags.png)):** Xác nhận đủ 2 thẻ `Project: LeaveWorkflow` và `Owner: 24110041_24110042` trong tab Tags.
+- [x] **Gắn thẻ `ManagerApprovalTopic` ([evidence/manager-approval-topic-tags.png](./evidence/manager-approval-topic-tags.png)):** Xác nhận đủ 2 thẻ `Project: LeaveWorkflow` và `Owner: 24110041_24110042` trong tab Tags.
 - [x] **Gắn thẻ `EmployeeNotificationTopic` ([evidence/employee-topic-tags.png](./evidence/employee-topic-tags.png)):** Xác nhận đủ 2 thẻ `Project: LeaveWorkflow` và `Owner: 24110041_24110042` trong tab Tags.
 - [x] **Xác nhận Subscriptions ([evidence/sns-subscriptions-confirmed.png](./evidence/sns-subscriptions-confirmed.png)):** Hoàn tất đăng ký và xác nhận trạng thái `Confirmed` cho cả 2 email thật của nhóm.
 
