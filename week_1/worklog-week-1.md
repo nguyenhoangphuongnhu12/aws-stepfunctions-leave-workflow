@@ -1,12 +1,12 @@
-# Phân công và nhật ký công việc — Tuần 1
+# Phân công và nhật ký công việc - Tuần 1
 
 **Đề tài:** Hệ thống phê duyệt đơn nghỉ phép tự động theo kiến trúc Serverless trên AWS (`LeaveWorkflow`)  
 **Thành viên nhóm:**
-- **Huỳnh Trương Tuyết Như** — MSSV: `24110041` (GitHub: `tuyetnhu0701`)
-- **Nguyễn Hoàng Phương Như** — MSSV: `24110042` (GitHub: `nguyenhoangphuongnhu12`)
+- **Huỳnh Trương Tuyết Như** - MSSV: `24110041` 
+- **Nguyễn Hoàng Phương Như** - MSSV: `24110042` 
 
-**Thời gian thực hiện:** 04/12/2026 – 10/12/2026 (Múi giờ Việt Nam `UTC+07:00`).  
-**Môi trường triển khai:** AWS Academy Learner Lab — Region `us-east-1` (US East, N. Virginia).  
+**Thời gian thực hiện:** 04/12/2026 - 10/12/2026 (Múi giờ Việt Nam `UTC+07:00`).  
+**Môi trường triển khai:** AWS Academy Learner Lab - Region `us-east-1` (US East, N. Virginia).  
 **Thẻ quản lý (Tags):** `Project = LeaveWorkflow` | `Owner = 24110041_24110042`.
 
 ---
