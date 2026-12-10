@@ -14,7 +14,7 @@ Mỗi tuần có thư mục riêng ở cấp repository để giảng viên theo
 | Thư mục / Tệp | Nội dung chính | Trạng thái |
 | :--- | :--- | :---: |
 | [`docs/`](docs/) | Quy ước môi trường (`us-east-1`, `LabRole`, `Tags`) và lược đồ dữ liệu dùng chung (`data-schema.md`). | Đang thực hiện |
-| [`week_1/`](./week_1/) | **Tuần 1:** Nghiên cứu các dịch vụ, thiết kế kiến trúc, vẽ sơ đồ, thiết lập nền tảng (IAM `LabRole`, DynamoDB, SNS), và áp dụng thẻ (`Project`, `Owner`), kèm worklog và ảnh Learner Lab tuần 1. | Đang thực hiện |
+| [`week_1/`](./week_1/) | **Tuần 1:** Nghiên cứu các dịch vụ, thiết kế kiến trúc, vẽ sơ đồ, thiết lập nền tảng (IAM `LabRole`, DynamoDB, SNS) và áp dụng thẻ (`Project`, `Owner`), kèm worklog và ảnh Learner Lab tuần 1. | Đang thực hiện |
 | `week_2/` | **Tuần 2:** Triển khai các tính năng cốt lõi trên AWS (Step Functions ASL, Lambda, API Gateway, DynamoDB, SNS) và kiểm tra từng thành phần, kèm mã nguồn và worklog tuần 2. | Kế hoạch |
 | `week_3/` | **Tuần 3:** Tích hợp, bảo mật, giám sát (CloudWatch), và tự động hóa/IaC (nếu có), kèm kết quả kiểm thử luồng End-to-End và worklog tuần 3. | Kế hoạch |
 | `week_4/` | **Tuần 4:** Kiểm tra tổng thể (đủ 3 kịch bản `Approve`, `Reject`, `Overdue`), tối ưu hóa chi phí, dọn dẹp tài nguyên, viết báo cáo và bản demo (≤ 10 phút), kèm worklog tuần 4. | Kế hoạch |
@@ -26,12 +26,3 @@ Mỗi tuần có thư mục riêng ở cấp repository để giảng viên theo
 - **Tuần 3:** *Chưa triển khai.*
 - **Tuần 4:** *Chưa triển khai.*
 
-## Quy tắc ghi nhận Worklog & Sử dụng AI
-
-- **Phân công & thời lượng:** Mỗi thành viên đảm bảo tối thiểu **8 giờ/tuần**, ghi nhận trung thực thời gian tự nghiên cứu, cấu hình và kiểm thử trên AWS Learner Lab; không tính thời gian thao tác của AI vào giờ làm việc của sinh viên.
-- **Minh bạch công cụ AI:** Nhóm sử dụng AI (ChatGPT / Gemini) để tham khảo cấu trúc dự án, cú pháp AWS Step Functions (ASL) và khung mã nguồn Python Boto3. Toàn bộ hạ tầng, cấu hình dịch vụ và kịch bản kiểm thử đều do nhóm trực tiếp triển khai, chạy thực tế trên AWS Learner Lab và nắm rõ để giải trình khi vấn đáp.
-
-## Lưu ý bảo mật & Quyền riêng tư
-
-- Tuyệt đối không đưa `aws_access_key_id`, `aws_secret_access_key`, `aws_session_token`, mã `taskToken` thật hoặc thông tin đăng nhập lên repository (đã chặn qua `.gitignore`).
-- Ảnh chụp minh chứng từ AWS Console phải hiển thị rõ **Account ID, Region (`us-east-1`) và thời gian**, đồng thời **che địa chỉ email người nhận** trên các ảnh chụp SNS công khai.
