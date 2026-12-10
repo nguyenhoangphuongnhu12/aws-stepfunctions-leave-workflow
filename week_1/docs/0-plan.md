@@ -17,4 +17,4 @@
 
 ---
 
-Tài liệu Kế hoạch tuần 2 gồm thứ tự triển khai dịch vụ Lambda, Step Functions, API Gateway, nội dung kiểm thử từng thành phần và bảng phân công thực hiện sẽ được cập nhật tại thư mục `week_2/` khi nhóm bắt đầu giai đoạn triển khai tiếp theo.
+Tài liệu Kế hoạch tuần 2 gồm thứ tự triển khai dịch vụ Lambda, Step Functions, API Gateway, nội dung kiểm thử từng thành phần và bảng phân công thực hiện được cập nhật tại [thư mục `week_2/`](../../week_2/) (xem trực tiếp tại [`week_2/0-plan.md`](../../week_2/0-plan.md)).
