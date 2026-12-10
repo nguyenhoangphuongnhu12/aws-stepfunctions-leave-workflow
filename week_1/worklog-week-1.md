@@ -62,14 +62,14 @@ Toàn bộ mốc thời gian dưới đây được ghi nhận chính xác theo 
 | 3. Vẽ sơ đồ kiến trúc & luồng xử lý (08/12) | `2 giờ` | `2 giờ` |
 | 4. Thiết lập nền tảng AWS & chụp minh chứng (09/12) | `2 giờ` | `2 giờ` |
 | 5. Rà soát tài liệu, đẩy Git & hoàn thiện báo cáo (10/12) | `1 giờ` | `1 giờ` |
-| **Tổng thời lượng Tuần 1** *(yêu cầu $\ge$ 8 giờ/người)* | **`10 giờ`** | **`10 giờ`** |
+| **Tổng thời lượng Tuần 1** *(yêu cầu ≥ 8 giờ/người)* | **`10 giờ`** | **`10 giờ`** |
 
 ---
 
 ## 5. Ghi chú phối hợp môi trường & Phần có LLM/AI hỗ trợ
 
 * **Phối hợp 2 tài khoản Learner Lab:** Hai thành viên triển khai song song trên 2 tài khoản Lab cá nhân (`590183819064` và `170159391325`) tại vùng `us-east-1` để cùng nắm vững quy trình và sẵn sàng trình bày độc lập khi vấn đáp; khi sang Tuần 2 ghép nối Lambda/Step Functions sẽ đồng bộ đầy đủ tài nguyên trên cùng một tài khoản tích hợp để tránh lỗi phân quyền chéo tài khoản.
-* **Phạm vi LLM/AI hỗ trợ:** Nhóm có sử dụng công cụ AI (Gemini) để tra cứu nhanh đặc tính dịch vụ AWS, gợi ý cấu trúc tài liệu kiến trúc và rà soát định dạng Markdown. Toàn bộ thao tác tạo tài nguyên trên AWS Console (`DynamoDB`, `CloudShell`, `IAM`, `SNS`), gắn thẻ, xác nhận email, chụp ảnh minh chứng và kiểm chứng thông số đều do hai thành viên trực tiếp thực hiện.
+* **Phạm vi LLM/AI hỗ trợ:** Nhóm có sử dụng các công cụ AI gồm **Claude Sonnet 5.5**, **Gemini 4 Hydrogen** và **Gemini 4 Neon** (phiên bản Web) để tra cứu nhanh đặc tính dịch vụ AWS, gợi ý cấu trúc tài liệu kiến trúc. Toàn bộ thao tác tạo tài nguyên trên AWS Console (`DynamoDB`, `CloudShell`, `IAM`, `SNS`), gắn thẻ, xác nhận email, chụp ảnh minh chứng và kiểm chứng thông số đều do hai thành viên trực tiếp thực hiện.
 
 ---
 
