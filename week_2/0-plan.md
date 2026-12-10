@@ -1,4 +1,4 @@
-# Kế hoạch & Phân công công việc Tuần 2
+# Kế hoạch & Phân công công việc - Tuần 2
 
 - **Đề tài:** Leave Request Approval Workflow with AWS Step Functions (Group: Serverless)
 - **Thời gian thực hiện:** 12/12/2026 – 17/12/2026
@@ -20,4 +20,4 @@
 
 ---
 
-Tài liệu Kế hoạch tuần 3 gồm tích hợp, bảo mật, giám sát (CloudWatch) và bảng phân công thực hiện sẽ được cập nhật tại thư mục `week_3/` khi nhóm bắt đầu giai đoạn triển khai tiếp theo.
+Tài liệu Kế hoạch tuần 3 gồm tích hợp, bảo mật, giám sát (CloudWatch) và bảng phân công thực hiện sẽ được cập nhật tại `week_3` khi nhóm bắt đầu giai đoạn triển khai tiếp theo.
