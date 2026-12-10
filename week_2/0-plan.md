@@ -1,11 +1,12 @@
 # Kế hoạch & Phân công công việc Tuần 2
 
-* **Sinh viên thực hiện:**
-  * **Huỳnh Trương Tuyết Như** — MSSV: `24110041`
-  * **Nguyễn Hoàng Phương Như** — MSSV: `24110042`
-* **Chủ đề:** Triển khai các tính năng cốt lõi trên AWS & Kiểm tra từng thành phần
-* **Thời gian thực hiện:** 12/12/2026 – 17/12/2026 (Tổng: **10 giờ/sinh viên**, đáp ứng yêu cầu tối thiểu 8 giờ/tuần)
-* **Quy chuẩn hạ tầng:** Vùng `us-east-1` (N. Virginia), sử dụng vai trò thực thi `LabRole`, gắn đủ 2 thẻ quản lý (`Project = LeaveWorkflow`, `Owner = 24110041_24110042`) cho mọi tài nguyên mới khởi tạo.
+- **Đề tài:** Leave Request Approval Workflow with AWS Step Functions (Group: Serverless)
+- **Thời gian thực hiện:** 12/12/2026 – 17/12/2026
+- **Sinh viên thực hiện:**
+1. Huỳnh Trương Tuyết Như — MSSV: `24110041`
+2. Nguyễn Hoàng Phương Như — MSSV: `24110042`
+- **Mục tiêu:** Triển khai các tính năng cốt lõi trên AWS & Kiểm tra từng thành phần
+- **Định mức thời gian:** Tối thiểu 8 giờ / thành viên (Dự kiến phân bổ: 10 giờ / thành viên).
 
 ---
 
@@ -19,20 +20,4 @@
 
 ---
 
-## 2. Danh sách minh chứng bắt buộc cuối Tuần 2
-
-Mọi ảnh chụp màn hình trên AWS Console phải hiển thị rõ **Account ID**, **Region (`us-east-1`)** và **đồng hồ ngày giờ trên thanh taskbar máy tính** (tuyệt đối **che mờ `taskToken`** thật và địa chỉ email cá nhân nếu xuất hiện):
-
-* Ảnh danh sách **4 hàm AWS Lambda** đã triển khai (hiển thị vai trò `LabRole`, biến môi trường `TABLE_NAME`, `MANAGER_TOPIC_ARN`, `STATE_MACHINE_ARN`, `API_BASE_URL` và tab **Tags**).
-* Ảnh kết quả **Unit Test** từng hàm Lambda (trạng thái `Succeeded` kèm gói JSON đầu ra khớp `docs/data-schema.md`).
-* Ảnh cấu hình **API Gateway** hiển thị rõ 2 tuyến `POST /leaves`, `GET /decision` và ảnh gọi thử thành công bằng **Postman / curl**.
-* Ảnh giao diện **Step Functions `LeaveApprovalWorkflow`** (sơ đồ Workflow Studio, vai trò `LabRole`, tab **Tags**) và ảnh kết quả chạy thử nghiệm 3 kịch bản (`APPROVED`, `REJECTED`, `OVERDUE`).
-* Ảnh minh chứng kiểm thử **End-to-End** trên hộp thư thật và bản ghi cập nhật tương ứng trong bảng DynamoDB `LeaveRequests` (đã xóa rỗng `taskToken`).
-* Mã nguồn 4 hàm Lambda, file định nghĩa ASL (`.asl.json`), bảng tài nguyên cập nhật trong `docs/data-schema.md` và tệp `worklog-week-2.md` đã đẩy lên GitHub.
-
----
-
-## 3. Ghi chú sử dụng công cụ AI hỗ trợ
-
-* **Phạm vi hỗ trợ:** Nhóm sử dụng công cụ AI để tham khảo cú pháp Python `boto3` cho các hàm Lambda, cấu trúc JSON của Amazon States Language (ASL) và hỗ trợ gỡ lỗi tích hợp giữa API Gateway với Step Functions.
-* **Cam kết triển khai:** Toàn bộ tài nguyên, mã nguồn và kịch bản kiểm thử đều được hai thành viên trực tiếp triển khai, chạy thử trên AWS Academy Learner Lab và nắm vững cơ chế hoạt động để giải thích trong buổi vấn đáp.
+Tài liệu Kế hoạch tuần 3 gồm tích hợp, bảo mật, giám sát (CloudWatch) và bảng phân công thực hiện sẽ được cập nhật tại thư mục `week_3/` khi nhóm bắt đầu giai đoạn triển khai tiếp theo.
