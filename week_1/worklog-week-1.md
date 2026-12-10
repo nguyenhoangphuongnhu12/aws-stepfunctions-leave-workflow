@@ -2,61 +2,83 @@
 
 **Đề tài:** Hệ thống phê duyệt đơn nghỉ phép tự động theo kiến trúc Serverless trên AWS (`LeaveWorkflow`)  
 **Thành viên nhóm:**
-- **Huỳnh Trương Tuyết Như** — MSSV: `24110041`
-- **Nguyễn Hoàng Phương Như** — MSSV: `24110042`
+- **Huỳnh Trương Tuyết Như** — MSSV: `24110041` (GitHub: `tuyetnhu0701`)
+- **Nguyễn Hoàng Phương Như** — MSSV: `24110042` (GitHub: `nguyenhoangphuongnhu12`)
 
-**Thời gian thực hiện:** 07/12/2026 – 09/12/2026 (Múi giờ Việt Nam `UTC+07:00`).  
-Tài liệu tổng hợp phân công nhiệm vụ, các mốc thực hiện thực tế trên AWS/Git và thời lượng nhóm đã ghi nhận trong Tuần 1.
+**Thời gian thực hiện:** 04/12/2026 – 10/12/2026 (Múi giờ Việt Nam `UTC+07:00`).  
+**Môi trường triển khai:** AWS Academy Learner Lab — Region `us-east-1` (US East, N. Virginia).  
+**Thẻ quản lý (Tags):** `Project = LeaveWorkflow` | `Owner = 24110041_24110042`.
 
 ---
 
-## 1. Phân công nhiệm vụ
+## 1. Phân công nhiệm vụ Tuần 1
 
-| Nhóm việc | Người phụ trách | Nội dung thực hiện và xác nhận | Sản phẩm đối chiếu |
+| Nhóm công việc | Người phụ trách | Nội dung thực hiện & xác nhận | Sản phẩm đối chiếu |
 | :--- | :--- | :--- | :--- |
-| **Nghiên cứu dịch vụ tiếp nhận, lưu trữ & phân quyền** | Huỳnh Trương Tuyết Như (`24110041`) | Đọc tài liệu AWS; phân tích đặc tính kỹ thuật và thông số áp dụng cho **DynamoDB, Lambda, API Gateway, IAM**. | [Nghiên cứu dịch vụ — Mục 1](./docs/1-services-research.md) |
-| **Nghiên cứu dịch vụ điều phối & thông báo** | Nguyễn Hoàng Phương Như (`24110042`) | Tìm hiểu cơ chế hoạt động của **Step Functions** (`.waitForTaskToken`) và **Amazon SNS** (`Standard Topic`, A2P Email). | [Nghiên cứu dịch vụ — Mục 2](./docs/1-services-research.md) |
-| **Thiết kế kiến trúc tổng thể & mô hình dữ liệu** | Nguyễn Hoàng Phương Như (`24110042`) | Xây dựng luồng xử lý phê duyệt/từ chối/quá hạn, định nghĩa trạng thái đơn và thiết kế lược đồ bảng DynamoDB. | [Thiết kế kiến trúc & dữ liệu](./docs/2-architecture-and-data.md) |
-| **Khảo sát môi trường Lab & IAM `LabRole`** | Huỳnh Trương Tuyết Như (`24110041`) | Kiểm tra quyền hạn vai trò chuẩn `LabRole` trên AWS Academy Learner Lab, lưu trữ ARN và kiểm tra hạn mức Lambda (`400` concurrent executions). | [Ảnh kiểm tra LabRole](./evidence/01-iam-labrole.png) |
-| **Khởi tạo hạ tầng thông báo Amazon SNS** | Cả nhóm (`24110041` & `24110042`) | Tạo 2 SNS Standard Topic (`ManagerApprovalTopic`, `EmployeeNotificationTopic`), gắn thẻ `Project`/`Owner` và xác nhận đăng ký 2 email thật của nhóm. | [Danh sách SNS Topics](./evidence/02-sns-topics.png), [Tag Topic Quản lý](./evidence/03-sns-manager-topic-tags.png), [Tag Topic Nhân viên](./evidence/04-sns-employee-topic-tags.png), [Subscriptions Confirmed](./evidence/05-sns-subscriptions-confirmed.png) |
-| **Rà soát tài liệu & chuẩn hóa báo cáo Tuần 1** | Huỳnh Trương Tuyết Như (`24110041`) | Kiểm tra chéo nội dung tài liệu kỹ thuật, đối chiếu ảnh minh chứng, chuẩn hóa cấu trúc thư mục và hoàn thiện báo cáo tuần. | [Báo cáo tổng hợp Tuần 1](./README.md) |
+| **Nghiên cứu dịch vụ tiếp nhận, lưu trữ & phân quyền** | Huỳnh Trương Tuyết Như (`24110041`) | Phân tích lý thuyết và thông số áp dụng cho **DynamoDB** (`On-demand`), **Lambda**, **API Gateway** (`REST API`) và **IAM** (`LabRole`). | [Nghiên cứu dịch vụ — Mục 1](./docs/1-services-research.md) |
+| **Nghiên cứu dịch vụ điều phối & thông báo** | Nguyễn Hoàng Phương Như (`24110042`) | Phân tích cơ chế **Step Functions** (`Standard Workflow`, `.waitForTaskToken`, `Choice`, `Wait`, `Parallel`, `Retry/Catch`) và **Amazon SNS** (`Standard Topic`). | [Nghiên cứu dịch vụ — Mục 2](./docs/1-services-research.md) |
+| **Thiết kế kiến trúc, lược đồ dữ liệu & vẽ sơ đồ** | Cả nhóm (`24110041` & `24110042`) | Thống nhất quy ước `us-east-1`, Tags; Tuyết Như thiết kế lược đồ `LeaveRequests`, API/JSON (`docs/data-schema.md`) và vẽ `architecture-diagram.png`; Phương Như đặc tả luồng ASL, 2 kênh SNS và vẽ `workflow-diagram.png`. | [Kiến trúc & dữ liệu](./docs/2-architecture-and-data.md), [Lược đồ dữ liệu](../docs/data-schema.md), [Architecture Diagram](./diagrams/architecture-diagram.png), [Workflow Diagram](./diagrams/workflow-diagram.png) |
+| **Khởi tạo cơ sở dữ liệu DynamoDB & xác minh CloudShell** | Huỳnh Trương Tuyết Như (`24110041`) | Tạo bảng DynamoDB `LeaveRequests` (`requestId` String, `On-demand`), gắn đủ 2 thẻ quản lý và chạy lệnh AWS CLI trên CloudShell xác minh tài khoản `590183819064`, vùng `us-east-1` và cấu hình bảng. | [DynamoDB Overview](./evidence/dynamodb-leaverequests-overview.png), [DynamoDB Tags](./evidence/dynamodb-leaverequests-tags.png), [CloudShell Verification](./evidence/cloudshell-verification.png) |
+| **Khảo sát IAM `LabRole` & khởi tạo Amazon SNS** | Nguyễn Hoàng Phương Như (`24110042`) | Kiểm tra quyền `LabRole` trên tài khoản `170159391325`, tạo 2 SNS Standard Topic (`ManagerApprovalTopic`, `EmployeeNotificationTopic`), gắn thẻ và xác nhận trạng thái `Confirmed` cho 2 email thật của nhóm. | [IAM LabRole](./evidence/iam-labrole.png), [SNS Topics](./evidence/sns-topics.png), [Tag Manager Topic](./evidence/manager-approval-topics-tags.png), [Tag Employee Topic](./evidence/employee-notification-topic-tags.png), [Subscriptions Confirmed](./evidence/sns-subscriptions-confirmed.png) |
+| **Chuẩn hóa tài liệu, Git & báo cáo Tuần 1** | Cả nhóm (`24110041` & `24110042`) | Thiết lập cấu trúc repository, đẩy toàn bộ sơ đồ, tài liệu, 8 ảnh minh chứng và hoàn thiện báo cáo tổng hợp Tuần 1, kế hoạch Tuần 2. | [Báo cáo Tuần 1](./README.md), [Kế hoạch Tuần 2](../week_2/0-plan.md) |
 
 ---
 
-## 2. Các mốc triển khai và lưu trữ tài liệu
+## 2. Nhật ký chi tiết xây dựng nền tảng AWS (đối chiếu từ ảnh minh chứng ngày 09/12/2026)
 
-Các mốc dưới đây được ghi nhận theo ngày thực hiện thực tế trên AWS Console (`us-east-1`) và lịch sử lưu trữ trên GitHub:
+Toàn bộ mốc thời gian dưới đây được ghi nhận chính xác theo **đồng hồ hệ thống (`UTC+07:00`)** và **mốc cập nhật/UTC trên AWS Console** hiển thị trực tiếp trong từng ảnh chụp tại `week_1/evidence/`:
 
-| Ngày | Hạng mục ghi nhận | Chi tiết thực hiện & nguồn đối chiếu |
+| Thời gian (`UTC+07:00`) | Thành viên & Account ID | Dịch vụ / Tài nguyên | Chi tiết thao tác & thông số xác nhận trên AWS Console | Ảnh minh chứng |
+| :--- | :--- | :--- | :--- | :--- |
+| **09/12/2026**<br>`20:57 – 20:58` | Tuyết Như (`24110041`)<br>Account: `590183819064` | **Amazon DynamoDB**<br>`LeaveRequests` | Khởi tạo bảng `LeaveRequests` tại `us-east-1` (`Last updated: 20:57 UTC+07:00`, ảnh chụp lúc `20:58`): Partition key `requestId (String)`, Capacity mode `On-demand`, trạng thái `Active`, ARN `arn:aws:dynamodb:us-east-1:590183819064:table/LeaveRequests`. | [dynamodb-leaverequests-overview.png](./evidence/dynamodb-leaverequests-overview.png) |
+| **09/12/2026**<br>`20:57 – 21:00` | Tuyết Như (`24110041`)<br>Account: `590183819064` | **Amazon DynamoDB**<br>`LeaveRequests` (Tags) | Kiểm tra tab cấu hình và xác nhận gắn đủ 2 thẻ (`Tags (2)`, `Last updated: 20:57`, ảnh chụp lúc `21:00`): `Project = LeaveWorkflow` và `Owner = 24110041_24110042`; Encryption mặc định `AWS-owned key`. | [dynamodb-leaverequests-tags.png](./evidence/dynamodb-leaverequests-tags.png) |
+| **09/12/2026**<br>`21:02 – 21:03` | Tuyết Như (`24110041`)<br>Account: `590183819064` | **AWS CloudShell**<br>CLI Verification | Chạy bộ lệnh kiểm chứng lúc `14:02:09 UTC` (`21:02:09 UTC+07:00`, ảnh chụp lúc `21:03`): `date -u`, `aws sts get-caller-identity` (`Account: 590183819064`), `echo $AWS_REGION` (`us-east-1`), `aws dynamodb describe-table` (`ACTIVE`, `PAY_PER_REQUEST`, khóa `requestId` kiểu `HASH`). | [cloudshell-verification.png](./evidence/cloudshell-verification.png) |
+| **09/12/2026**<br>`21:43` | Phương Như (`24110042`)<br>Account: `170159391325` | **AWS IAM**<br>`LabRole` | Kiểm tra vai trò có sẵn `LabRole` (`Creation date: 19:53 UTC+07:00`, ảnh chụp lúc `21:43`), xác nhận ARN `arn:aws:iam::170159391325:role/LabRole` và danh sách `Permissions policies (7)` (không tự tạo Role mới). | [iam-labrole.png](./evidence/iam-labrole.png) |
+| **09/12/2026**<br>`21:52` | Phương Như (`24110042`)<br>Account: `170159391325` | **Amazon SNS**<br>Danh sách Topics | Khởi tạo thành công 2 kênh thông báo loại `Standard` tại `us-east-1` (ảnh chụp lúc `21:52`): `ManagerApprovalTopic` và `EmployeeNotificationTopic`. | [sns-topics.png](./evidence/sns-topics.png) |
+| **09/12/2026**<br>`21:52` | Phương Như (`24110042`)<br>Account: `170159391325` | **Amazon SNS**<br>`ManagerApprovalTopic` (Tags) | Xác nhận thông số ARN `arn:aws:sns:us-east-1:170159391325:ManagerApprovalTopic` và tab `Tags (2)` (ảnh chụp lúc `21:52`). | [manager-approval-topics-tags.png](./evidence/manager-approval-topics-tags.png) |
+| **09/12/2026**<br>`21:52` | Phương Như (`24110042`)<br>Account: `170159391325` | **Amazon SNS**<br>`EmployeeNotificationTopic` (Tags) | Xác nhận thông số ARN `arn:aws:sns:us-east-1:170159391325:EmployeeNotificationTopic` và tab `Tags (2)`: `Project = LeaveWorkflow`, `Owner = 24110041_24110042` (ảnh chụp lúc `21:52`). | [employee-notification-topic-tags.png](./evidence/employee-notification-topic-tags.png) |
+| **09/12/2026**<br>`22:10` | Phương Như (`24110042`)<br>Account: `170159391325` | **Amazon SNS**<br>Subscriptions | Hoàn tất đăng ký giao thức `EMAIL` cho cả 2 địa chỉ email thật của nhóm vào `ManagerApprovalTopic` và `EmployeeNotificationTopic`, xác nhận liên kết kích hoạt chuyển trạng thái `Confirmed` (ảnh chụp lúc `22:10`). | [sns-subscriptions-confirmed.png](./evidence/sns-subscriptions-confirmed.png) |
+
+---
+
+## 3. Các mốc tiến độ tổng thể trong Tuần 1
+
+| Ngày | Hạng mục công việc | Kết quả ghi nhận |
 | :--- | :--- | :--- |
-| **07/12/2026** | Nghiên cứu lý thuyết 6 dịch vụ AWS | Hoàn thiện phân tích dịch vụ và chốt phương án chọn `Standard Workflow`, `Standard Topic`, `On-demand` trong [docs/1-services-research.md](./docs/1-services-research.md). |
-| **08/12/2026** | Thiết kế kiến trúc & khảo sát tài khoản Lab | Chốt sơ đồ luồng xử lý và bảng dữ liệu trong [docs/2-architecture-and-data.md](./docs/2-architecture-and-data.md); kiểm tra `LabRole` và Service Quotas trên Learner Lab. |
-| **09/12/2026** | Khởi tạo SNS Topics, gắn thẻ & xác nhận Email | Tạo thành công 2 Topic trên vùng `us-east-1` (Account `170159391325`), gắn đủ 2 cặp thẻ `Project: LeaveWorkflow` và `Owner: 24110041_24110042`; hoàn tất xác nhận trạng thái `Confirmed` cho cả 2 địa chỉ email của nhóm. |
-| **09/12/2026** | Hoàn thiện hồ sơ & đẩy mã nguồn Tuần 1 lên Git | Rà soát toàn bộ ảnh chụp minh chứng trong thư mục `week_1/evidence/`, cập nhật [README.md](./README.md) và đẩy lên repository nhóm. |
+| **04 – 05/12/2026** | Nghiên cứu lý thuyết 6 dịch vụ AWS | Hoàn thiện phân tích dịch vụ và chốt phương án `On-demand`, `REST API`, `Standard Workflow`, `Standard Topic` tại [1-services-research.md](./docs/1-services-research.md). |
+| **06 – 07/12/2026** | Thiết kế kiến trúc & lược đồ dữ liệu | Chốt quy ước vùng `us-east-1`, Tags, bảng 15 thuộc tính `LeaveRequests`, 5 gói tin JSON và đặc tả ASL trong [docs/data-schema.md](../docs/data-schema.md) và [2-architecture-and-data.md](./docs/2-architecture-and-data.md). |
+| **08/12/2026** | Vẽ sơ đồ kiến trúc & sơ đồ luồng | Hoàn thiện 2 sơ đồ `architecture-diagram.png` và `workflow-diagram.png` lưu tại `week_1/diagrams/`. |
+| **09/12/2026** | Thiết lập hạ tầng nền tảng trên AWS | Hoàn tất khởi tạo DynamoDB `LeaveRequests` + CloudShell (`20:57 – 21:03`), khảo sát `LabRole` + khởi tạo 2 SNS Topics & xác nhận Subscriptions (`21:43 – 22:10`). |
+| **10/12/2026** | Hoàn thiện hồ sơ & đồng bộ GitHub | Đối chiếu đủ 8 ảnh minh chứng, cập nhật [week_1/README.md](./README.md), hoàn thiện `worklog-week-1.md` và chốt kế hoạch Tuần 2 tại [week_2/0-plan.md](../week_2/0-plan.md). |
 
 ---
 
-## 3. Tổng hợp thời lượng thực hiện
+## 4. Tổng hợp thời lượng thực hiện
 
-| Thành viên | Tổng thời lượng Tuần 1 | Ghi chú phân bổ |
-| :--- | :---: | :--- |
-| **Huỳnh Trương Tuyết Như** — `24110041` | `10 giờ` | Không tách giờ chi tiết từng đầu việc nhỏ; tổng hợp theo thời gian làm việc thực tế trong tuần. |
-| **Nguyễn Hoàng Phương Như** — `24110042` | `10 giờ` | Không tách giờ chi tiết từng đầu việc nhỏ; tổng hợp theo thời gian làm việc thực tế trong tuần. |
-
----
-
-## 4. Phần có LLM/AI hỗ trợ
-
-Trong quá trình thực hiện Tuần 1, nhóm có sử dụng công cụ AI (Gemini) để hỗ trợ tra cứu nhanh đặc tính kỹ thuật dịch vụ AWS, gợi ý cấu trúc tài liệu kiến trúc và rà soát định dạng Markdown cho báo cáo. Toàn bộ các thao tác khởi tạo tài nguyên trên AWS Console (`IAM`, `Amazon SNS`), gắn thẻ, xác nhận email đăng ký, chụp ảnh minh chứng và kiểm tra đối chiếu thông số thực tế đều do hai thành viên trong nhóm trực tiếp thực hiện và kiểm chứng.
+| Giai đoạn công việc | Huỳnh Trương Tuyết Như (`24110041`) | Nguyễn Hoàng Phương Như (`24110042`) |
+| :--- | :---: | :---: |
+| 1. Nghiên cứu dịch vụ AWS (04 – 05/12) | `3 giờ` | `3 giờ` |
+| 2. Thiết kế kiến trúc & dữ liệu (06 – 07/12) | `2 giờ` | `2 giờ` |
+| 3. Vẽ sơ đồ kiến trúc & luồng xử lý (08/12) | `2 giờ` | `2 giờ` |
+| 4. Thiết lập nền tảng AWS & chụp minh chứng (09/12) | `2 giờ` | `2 giờ` |
+| 5. Rà soát tài liệu, đẩy Git & hoàn thiện báo cáo (10/12) | `1 giờ` | `1 giờ` |
+| **Tổng thời lượng Tuần 1** *(yêu cầu $\ge$ 8 giờ/người)* | **`10 giờ`** | **`10 giờ`** |
 
 ---
 
-## 5. Kế hoạch dự kiến cho Tuần 2
+## 5. Ghi chú phối hợp môi trường & Phần có LLM/AI hỗ trợ
 
-- Khởi tạo bảng **Amazon DynamoDB** (`LeaveRequests`) với khóa chính `requestId` ở chế độ `On-demand`.
-- Triển khai bộ hàm **AWS Lambda** (Python `boto3`) xử lý tạo đơn, gửi email kèm `TaskToken`, tiếp nhận phản hồi duyệt và cập nhật trạng thái đơn.
-- Xây dựng State Machine trên **AWS Step Functions** (ASL JSON) tích hợp `.waitForTaskToken` và nhánh xử lý quá hạn (`States.Timeout`).
-- Cấu hình cổng **Amazon API Gateway** (`REST API` với `Lambda Proxy Integration`) và kiểm thử luồng hoạt động đầu-cuối (End-to-End).
+* **Phối hợp 2 tài khoản Learner Lab:** Hai thành viên triển khai song song trên 2 tài khoản Lab cá nhân (`590183819064` và `170159391325`) tại vùng `us-east-1` để cùng nắm vững quy trình và sẵn sàng trình bày độc lập khi vấn đáp; khi sang Tuần 2 ghép nối Lambda/Step Functions sẽ đồng bộ đầy đủ tài nguyên trên cùng một tài khoản tích hợp để tránh lỗi phân quyền chéo tài khoản.
+* **Phạm vi LLM/AI hỗ trợ:** Nhóm có sử dụng công cụ AI (Gemini) để tra cứu nhanh đặc tính dịch vụ AWS, gợi ý cấu trúc tài liệu kiến trúc và rà soát định dạng Markdown. Toàn bộ thao tác tạo tài nguyên trên AWS Console (`DynamoDB`, `CloudShell`, `IAM`, `SNS`), gắn thẻ, xác nhận email, chụp ảnh minh chứng và kiểm chứng thông số đều do hai thành viên trực tiếp thực hiện.
+
+---
+
+## 6. Kế hoạch triển khai Tuần 2
+
+Chi tiết lộ trình và phân công thực hiện được lưu tại [week_2/0-plan.md](../week_2/0-plan.md), tập trung vào 3 trọng tâm:
+- Lập trình và triển khai 4 hàm **AWS Lambda** (Python `boto3`): `SubmitLeaveFunction`, `ProcessApprovalCallbackFunction`, `SendApprovalEmailFunction`, `UpdateLeaveStatusFunction`.
+- Khởi tạo **Amazon API Gateway** (`POST /leaves`, `GET /decision`) và **AWS Step Functions** (`LeaveApprovalWorkflow`) tích hợp `.waitForTaskToken`, `Choice`, `Wait`, `Parallel`, `Retry/Catch`.
+- Kiểm thử thành phần (Unit Test) và kiểm thử tích hợp đầu-cuối (End-to-End) cho cả 3 kịch bản (`APPROVED`, `REJECTED`, `OVERDUE`).
 
 ---
 
