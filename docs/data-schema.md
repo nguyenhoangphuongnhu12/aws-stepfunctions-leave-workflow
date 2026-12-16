@@ -38,7 +38,6 @@ Bảng dưới đây chốt tên chính thức của 9 tài nguyên. Ba tài ngu
 | **AWS Lambda** | `UpdateLeaveStatusFunction` | Triển khai Tuần 2 | Cập nhật trạng thái cuối cùng lên DynamoDB và xóa rỗng `taskToken` |
 | **Amazon API Gateway** | `LeaveApprovalAPI` | Triển khai Tuần 2 | REST API mở 2 tuyến giao tiếp: `POST /leaves` và `GET /decision` |
 
-
 ### 2.2. Quy ước biến môi trường (Environment Variables) cho AWS Lambda
 
 Khi triển khai mã nguồn Python (`boto3`) ở Tuần 2, các hàm Lambda đọc cấu hình thông qua tên biến môi trường thống nhất dưới đây thay vì gán cứng chuỗi ARN trong mã nguồn. `<AccountID>` và `{api-id}` khác nhau theo từng tài khoản, mỗi thành viên thay bằng giá trị của mình khi cấu hình Lambda:
@@ -191,7 +190,7 @@ Sau khi tiếp nhận gói JSON 4, khối `CheckDecision` (`Choice`) kiểm tra 
   "employeeName": "Huynh Truong Tuyet Nhu",
   "employeeEmail": "tuyetnhu.employee@example.com",
   "status": "APPROVED",
-  "reviewerNote": "Nguyen Hoang Phuong Nhu da phe duyet qua email",
+  "reviewerNote": "Quan ly phuongnhu.manager@example.com da phe duyet qua email",
   "updatedAt": "2026-12-08T09:15:00Z"
 }
 ```
