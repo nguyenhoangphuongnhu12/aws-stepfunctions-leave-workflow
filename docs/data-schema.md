@@ -24,7 +24,7 @@ Toàn bộ tài nguyên của đồ án được khởi tạo thống nhất tr�
 
 ### 2.1. Danh sách tài nguyên trên AWS
 
-Bảng dưới đây chốt tên chính thức của 9 tài nguyên. Ba tài nguyên Tuần 1 đã hoàn thành; sáu tài nguyên còn lại triển khai ở Tuần 2. Cả hai tài khoản Learner Lab dùng chung bộ tên này.
+Bảng dưới đây chốt tên chính thức của 9 tài nguyên cốt lõi dùng chung cho cả hai tài khoản Learner Lab (3 tài nguyên Tuần 1 đã hoàn thành và 6 tài nguyên triển khai ở Tuần 2). Các tài nguyên giám sát và tự động hóa của Tuần 3 (CloudWatch, IaC nếu có) sẽ được bổ sung khi triển khai Tuần 3. Tuần 4 không tạo tài nguyên mới mà dùng bảng này để kiểm tra và dọn dẹp.
 
 | Dịch vụ AWS | Tên tài nguyên | Trạng thái | Chức năng chính |
 | :--- | :--- | :---: | :--- |
@@ -223,4 +223,4 @@ Sau khi tiếp nhận gói JSON 4, khối `CheckDecision` (`Choice`) kiểm tra 
 ## 5. Quy tắc minh chứng và bảo mật kho lưu trữ
 
 * **Tiêu chuẩn ảnh minh chứng (`evidence/`):** Mọi ảnh chụp màn hình từ AWS Console phải hiển thị rõ **Account ID**, **Region (`us-east-1`)**, **đồng hồ ngày giờ trên thanh công cụ máy tính**. Mỗi tài nguyên của Tuần 2 có thêm một ảnh **tab Tags** đã gắn đủ 2 thẻ `Project = LeaveWorkflow` và `Owner = 24110041_24110042`.
-* **Bảo mật thông tin:** Tuyệt đối không đưa khóa truy cập (`aws_access_key_id`, `aws_secret_access_key`, `aws_session_token`), mã `taskToken` thật hoặc thông tin đăng nhập lên GitHub; che mờ địa chỉ email cá nhân trên các ảnh chụp SNS công khai.
+* **Bảo mật thông tin:** Tuyệt đối không đưa khóa truy cập (`aws_access_key_id`, `aws_secret_access_key`, `aws_session_token`), mã `taskToken` thật hoặc thông tin đăng nhập lên GitHub.
