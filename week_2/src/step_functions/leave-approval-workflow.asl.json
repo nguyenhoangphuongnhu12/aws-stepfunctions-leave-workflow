@@ -1,1 +1,206 @@
-{}
+{
+    "Comment": "Leave Request Approval Workflow - ASL Specification",
+    "StartAt": "WaitBeforeNotify",
+    "States": {
+        "WaitBeforeNotify": {
+            "Type": "Wait",
+            "Seconds": 5,
+            "Next": "SendApprovalEmail"
+        },
+        "SendApprovalEmail": {
+            "Type": "Task",
+            "Resource": "arn:aws:states:::lambda:invoke.waitForTaskToken",
+            "TimeoutSecondsPath": "$.timeoutSeconds",
+            "Parameters": {
+                "FunctionName": "arn:aws:lambda:us-east-1:170159391325:function:SendApprovalEmailFunction",
+                "Payload": {
+                    "requestId.$": "$.requestId",
+                    "employeeName.$": "$.employeeName",
+                    "leaveType.$": "$.leaveType",
+                    "startDate.$": "$.startDate",
+                    "endDate.$": "$.endDate",
+                    "reason.$": "$.reason",
+                    "managerEmail.$": "$.managerEmail",
+                    "taskToken.$": "$$.Task.Token"
+                }
+            },
+            "ResultPath": "$.approvalResult",
+            "Retry": [
+                {
+                    "ErrorEquals": [
+                        "Lambda.ServiceException",
+                        "Lambda.AWSLambdaException",
+                        "Lambda.SdkClientException",
+                        "Lambda.TooManyRequestsException"
+                    ],
+                    "IntervalSeconds": 2,
+                    "MaxAttempts": 3,
+                    "BackoffRate": 2
+                }
+            ],
+            "Catch": [
+                {
+                    "ErrorEquals": [
+                        "States.Timeout"
+                    ],
+                    "ResultPath": "$.errorInfo",
+                    "Next": "PrepareOverdue"
+                },
+                {
+                    "ErrorEquals": [
+                        "States.ALL"
+                    ],
+                    "ResultPath": "$.errorInfo",
+                    "Next": "MarkErrorStatus"
+                }
+            ],
+            "Next": "CheckDecision"
+        },
+        "CheckDecision": {
+            "Type": "Choice",
+            "Choices": [
+                {
+                    "Variable": "$.approvalResult.decision",
+                    "StringEquals": "APPROVED",
+                    "Next": "PrepareApproved"
+                },
+                {
+                    "Variable": "$.approvalResult.decision",
+                    "StringEquals": "REJECTED",
+                    "Next": "PrepareRejected"
+                }
+            ],
+            "Default": "MarkErrorStatus"
+        },
+        "PrepareApproved": {
+            "Type": "Pass",
+            "Parameters": {
+                "requestId.$": "$.requestId",
+                "employeeId.$": "$.employeeId",
+                "employeeName.$": "$.employeeName",
+                "employeeEmail.$": "$.employeeEmail",
+                "status": "APPROVED",
+                "reviewerNote.$": "$.approvalResult.reviewerNote",
+                "updatedAt.$": "$.approvalResult.updatedAt"
+            },
+            "Next": "FinalizeRequest"
+        },
+        "PrepareRejected": {
+            "Type": "Pass",
+            "Parameters": {
+                "requestId.$": "$.requestId",
+                "employeeId.$": "$.employeeId",
+                "employeeName.$": "$.employeeName",
+                "employeeEmail.$": "$.employeeEmail",
+                "status": "REJECTED",
+                "reviewerNote.$": "$.approvalResult.reviewerNote",
+                "updatedAt.$": "$.approvalResult.updatedAt"
+            },
+            "Next": "FinalizeRequest"
+        },
+        "PrepareOverdue": {
+            "Type": "Pass",
+            "Parameters": {
+                "requestId.$": "$.requestId",
+                "employeeId.$": "$.employeeId",
+                "employeeName.$": "$.employeeName",
+                "employeeEmail.$": "$.employeeEmail",
+                "status": "OVERDUE",
+                "reviewerNote": "Don nghi phep qua han phe duyet theo quy dinh",
+                "updatedAt.$": "$$.State.EnteredTime"
+            },
+            "Next": "FinalizeRequest"
+        },
+        "FinalizeRequest": {
+            "Type": "Parallel",
+            "Branches": [
+                {
+                    "StartAt": "UpdateDatabaseTask",
+                    "States": {
+                        "UpdateDatabaseTask": {
+                            "Type": "Task",
+                            "Resource": "arn:aws:states:::lambda:invoke",
+                            "Parameters": {
+                                "FunctionName": "arn:aws:lambda:us-east-1:170159391325:function:UpdateLeaveStatusFunction",
+                                "Payload.$": "$"
+                            },
+                            "ResultPath": null,
+                            "End": true
+                        }
+                    }
+                },
+                {
+                    "StartAt": "NotifyEmployeeTask",
+                    "States": {
+                        "NotifyEmployeeTask": {
+                            "Type": "Task",
+                            "Resource": "arn:aws:states:::sns:publish",
+                            "Parameters": {
+                                "TopicArn": "arn:aws:sns:us-east-1:170159391325:EmployeeNotificationTopic",
+                                "Subject.$": "States.Format('[Leave Result] Ket qua don nghi phep {}: {}', $.requestId, $.status)",
+                                "Message.$": "States.Format('Xin chao {},\n\nDon nghi phep cua ban da duoc cap nhat trang thai:\n- Ma don: {}\n- Trang thai cuoi cung: {}\n- Ghi chu: {}\n- Thoi gian cap nhat: {}', $.employeeName, $.requestId, $.status, $.reviewerNote, $.updatedAt)"
+                            },
+                            "ResultPath": null,
+                            "End": true
+                        }
+                    }
+                }
+            ],
+            "Retry": [
+                {
+                    "ErrorEquals": [
+                        "Lambda.ServiceException",
+                        "Lambda.AWSLambdaException",
+                        "Lambda.SdkClientException",
+                        "Lambda.TooManyRequestsException",
+                        "States.TaskFailed"
+                    ],
+                    "IntervalSeconds": 2,
+                    "MaxAttempts": 3,
+                    "BackoffRate": 2
+                }
+            ],
+            "Catch": [
+                {
+                    "ErrorEquals": [
+                        "States.ALL"
+                    ],
+                    "ResultPath": "$.errorInfo",
+                    "Next": "MarkErrorStatus"
+                }
+            ],
+            "Next": "WorkflowSucceeded"
+        },
+        "MarkErrorStatus": {
+            "Type": "Task",
+            "Resource": "arn:aws:states:::lambda:invoke",
+            "Parameters": {
+                "FunctionName": "arn:aws:lambda:us-east-1:170159391325:function:UpdateLeaveStatusFunction",
+                "Payload": {
+                    "requestId.$": "$.requestId",
+                    "status": "ERROR",
+                    "reviewerNote": "He thong gap su co ky thuat khi xu ly don",
+                    "updatedAt.$": "$$.State.EnteredTime"
+                }
+            },
+            "ResultPath": null,
+            "Catch": [
+                {
+                    "ErrorEquals": [
+                        "States.ALL"
+                    ],
+                    "Next": "SystemErrorFail"
+                }
+            ],
+            "Next": "SystemErrorFail"
+        },
+        "WorkflowSucceeded": {
+            "Type": "Succeed"
+        },
+        "SystemErrorFail": {
+            "Type": "Fail",
+            "Error": "SystemExecutionError",
+            "Cause": "Unrecoverable error during leave approval workflow"
+        }
+    }
+}
