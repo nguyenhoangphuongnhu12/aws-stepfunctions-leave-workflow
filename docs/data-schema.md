@@ -18,36 +18,38 @@ Toàn bộ tài nguyên của đồ án được khởi tạo thống nhất tr�
 | **Môi trường triển khai** | AWS Academy Learner Lab | Tài khoản thực hành học phần Điện toán đám mây (`CLCO332779`) |
 | **Vùng triển khai (Region)** | `us-east-1` (N. Virginia) | Bắt buộc đồng nhất trên tất cả dịch vụ để tránh lỗi gọi chéo vùng |
 | **Vai trò thực thi (IAM Role)** | `LabRole` | Dùng chung cho toàn bộ hàm Lambda và Step Functions, không tự tạo Role mới |
-| **Thẻ quản lý (Tags)** | `Project = LeaveWorkflow`<br>`Owner = 24110041_24110042` | Gắn bắt buộc cho mọi tài nguyên khởi tạo (DynamoDB, SNS, Lambda, Step Functions) |
+| **Thẻ quản lý (Tags)** | `Project = LeaveWorkflow`<br>`Owner = 24110041_24110042` | Gắn bắt buộc cho mọi tài nguyên khởi tạo (DynamoDB, SNS, Lambda, Step Functions, API Gateway) |
 
 ## 2. Quy ước tài nguyên và biến môi trường (Tuần 1 đến Tuần 4)
 
 ### 2.1. Danh sách tài nguyên trên AWS
 
-Nhóm chốt tên trước cho 3 tài nguyên nền tảng triển khai ở Tuần 1; cột tên của các tài nguyên thuộc kế hoạch Tuần 2 được chừa trống và sẽ điền tên chính thức khi khởi tạo trên AWS Console.
+Bảng dưới đây chốt tên chính thức của 9 tài nguyên. Ba tài nguyên Tuần 1 đã hoàn thành; sáu tài nguyên còn lại triển khai ở Tuần 2. Cả hai tài khoản Learner Lab dùng chung bộ tên này.
 
 | Dịch vụ AWS | Tên tài nguyên | Trạng thái | Chức năng chính |
 | :--- | :--- | :---: | :--- |
-| **Amazon DynamoDB** | `LeaveRequests` | Triển khai Tuần 1 | Bảng lưu trữ thông tin và trạng thái đơn nghỉ phép |
-| **Amazon SNS** | `ManagerApprovalTopic` | Triển khai Tuần 1 | Kênh gửi email yêu cầu phê duyệt kèm liên kết chứa `taskToken` |
-| **Amazon SNS** | `EmployeeNotificationTopic` | Triển khai Tuần 1 | Kênh gửi email thông báo kết quả (`APPROVED` / `REJECTED` / `OVERDUE`) |
-| **AWS Step Functions** | | Kế hoạch Tuần 2 | State Machine (`Standard Workflow`) điều phối toàn bộ quy trình |
-| **AWS Lambda** | | Kế hoạch Tuần 2 | Nhận đơn từ API Gateway, lưu DynamoDB (`PENDING`) và gọi `StartExecution` |
-| **AWS Lambda** | | Kế hoạch Tuần 2 | Lưu tạm `taskToken` vào DynamoDB và phát thông báo tới quản lý qua SNS |
-| **AWS Lambda** | | Kế hoạch Tuần 2 | Kiểm tra hợp lệ phản hồi từ quản lý và gọi `SendTaskSuccess` |
-| **AWS Lambda** | | Kế hoạch Tuần 2 | Cập nhật trạng thái cuối cùng lên DynamoDB và xóa rỗng `taskToken` |
-| **Amazon API Gateway** | | Kế hoạch Tuần 2 | REST API mở 2 tuyến giao tiếp: `POST /leaves` và `GET /decision` |
+| **Amazon DynamoDB** | `LeaveRequests` | Hoàn thành | Bảng lưu trữ thông tin và trạng thái đơn nghỉ phép |
+| **Amazon SNS** | `ManagerApprovalTopic` | Hoàn thành | Kênh gửi email yêu cầu phê duyệt kèm liên kết chứa `taskToken` |
+| **Amazon SNS** | `EmployeeNotificationTopic` | Hoàn thành | Kênh gửi email thông báo kết quả (`APPROVED` / `REJECTED` / `OVERDUE`) |
+| **AWS Step Functions** | `LeaveApprovalWorkflow` | Triển khai Tuần 2 | State Machine (`Standard Workflow`) điều phối toàn bộ quy trình |
+| **AWS Lambda** | `SubmitLeaveFunction` | Triển khai Tuần 2 | Nhận đơn từ API Gateway, lưu DynamoDB (`PENDING`) và gọi `StartExecution` |
+| **AWS Lambda** | `SendApprovalEmailFunction` | Triển khai Tuần 2 | Lưu tạm `taskToken` vào DynamoDB và phát thông báo tới quản lý qua SNS |
+| **AWS Lambda** | `ProcessApprovalCallbackFunction` | Triển khai Tuần 2 | Kiểm tra hợp lệ phản hồi từ quản lý và gọi `SendTaskSuccess` |
+| **AWS Lambda** | `UpdateLeaveStatusFunction` | Triển khai Tuần 2 | Cập nhật trạng thái cuối cùng lên DynamoDB và xóa rỗng `taskToken` |
+| **Amazon API Gateway** | `LeaveApprovalAPI` | Triển khai Tuần 2 | REST API mở 2 tuyến giao tiếp: `POST /leaves` và `GET /decision` |
+
 
 ### 2.2. Quy ước biến môi trường (Environment Variables) cho AWS Lambda
 
-Khi triển khai mã nguồn Python (`boto3`) ở Tuần 2, các hàm Lambda đọc cấu hình thông qua tên biến môi trường thống nhất dưới đây thay vì gán cứng chuỗi ARN trong mã nguồn. Các giá trị thuộc tài nguyên Tuần 2 được chừa trống để cập nhật sau khi khởi tạo:
+Khi triển khai mã nguồn Python (`boto3`) ở Tuần 2, các hàm Lambda đọc cấu hình thông qua tên biến môi trường thống nhất dưới đây thay vì gán cứng chuỗi ARN trong mã nguồn. `<AccountID>` và `{api-id}` khác nhau theo từng tài khoản, mỗi thành viên thay bằng giá trị của mình khi cấu hình Lambda:
 
 | Tên biến môi trường | Giá trị cấu hình | Hàm Lambda sử dụng |
 | :--- | :--- | :--- |
-| `TABLE_NAME` | `LeaveRequests` | Toàn bộ 4 hàm Lambda truy cập DynamoDB |
-| `MANAGER_TOPIC_ARN` | ARN của `ManagerApprovalTopic` *(tạo ở Tuần 1)* | Hàm Lambda gửi email yêu cầu phê duyệt |
-| `STATE_MACHINE_ARN` | | Hàm Lambda tiếp nhận đơn và khởi chạy luồng |
-| `API_BASE_URL` | | Hàm Lambda gửi email yêu cầu phê duyệt |
+| `TABLE_NAME` | `LeaveRequests` | Cả 4 hàm Lambda |
+| `MANAGER_TOPIC_ARN` | `arn:aws:sns:us-east-1:<AccountID>:ManagerApprovalTopic` | `SendApprovalEmailFunction` |
+| `STATE_MACHINE_ARN` | `arn:aws:states:us-east-1:<AccountID>:stateMachine:LeaveApprovalWorkflow` | `SubmitLeaveFunction` |
+| `API_BASE_URL` | `https://{api-id}.execute-api.us-east-1.amazonaws.com/prod` (không có `/` ở cuối) | `SendApprovalEmailFunction` |
+| `TIMEOUT_SECONDS` | `300` (demo duyệt/từ chối), `60` (demo quá hạn), `86400` (thực tế) | `SubmitLeaveFunction` |
 
 *Lưu ý về kênh thông báo nhân viên:* Vì AWS Step Functions không dùng cơ chế Environment Variables như Lambda, chuỗi ARN của `EmployeeNotificationTopic` *(tạo ở Tuần 1)* sẽ được khai báo trực tiếp vào tham số `TopicArn` trong nhánh `NotifyEmployeeTask` (`sns:publish`) của định nghĩa ASL ở Tuần 2.
 
@@ -69,15 +71,15 @@ Khi triển khai mã nguồn Python (`boto3`) ở Tuần 2, các hàm Lambda đ�
 | `endDate` | `String` | Có | Ngày kết thúc nghỉ theo chuẩn `YYYY-MM-DD`. |
 | `reason` | `String` | Có | Lý do xin nghỉ phép của nhân viên. |
 | `status` | `String` | Có | Trạng thái xử lý của đơn: `PENDING` (chờ duyệt), `APPROVED` (đã duyệt), `REJECTED` (từ chối), `OVERDUE` (quá hạn duyệt), `ERROR` (lỗi kỹ thuật hệ thống). |
-| `taskToken` | `String` | Không | Mã token tạm thời do Step Functions cấp ở bước `.waitForTaskToken`. Được xóa rỗng (`""`) ngay sau khi đơn kết thúc để chống duyệt trùng. |
+| `taskToken` | `String` | Không | Mã token tạm thời do Step Functions cấp ở bước `.waitForTaskToken`. Được xóa rỗng (`""`) ngay khi quản lý bấm duyệt lần đầu hoặc khi đơn kết thúc để chống duyệt trùng. |
 | `executionArn` | `String` | Có | ARN phiên thực thi của Step Functions để đối soát nhật ký chạy *(dữ liệu thực tế sinh ra khi chạy ở Tuần 2)*. |
-| `reviewerNote` | `String` | Không | Ghi chú phản hồi của quản lý hoặc lý do quá hạn do hệ thống tự động điền. |
+| `reviewerNote` | `String` | Không | Ghi chú do hệ thống tự động điền: kết quả duyệt kèm `managerEmail`, lý do quá hạn hoặc lỗi kỹ thuật. |
 | `createdAt` | `String` | Có | Thời điểm khởi tạo đơn theo chuẩn ISO 8601 UTC (ví dụ: `2026-12-08T08:00:00Z`). |
 | `updatedAt` | `String` | Có | Thời điểm cập nhật trạng thái gần nhất theo chuẩn ISO 8601 UTC. |
 
 ## 4. Cấu trúc gói tin JSON luân chuyển giữa các thành phần
 
-*Lưu ý: Tên gọi các hàm Lambda và State Machine trong mục này là tên thiết kế tạm thời nhằm minh họa rõ đường đi dữ liệu và đồng bộ với đặc tả ASL; tên tài nguyên chính thức sẽ được cập nhật vào bảng 2.1 khi triển khai ở Tuần 2.*
+*Lưu ý: Tên các hàm Lambda và State Machine trong mục này là tên chính thức đã chốt tại bảng 2.1.*
 
 ### 4.1. Gửi đơn mới: Client → API Gateway (`POST /leaves`) → `SubmitLeaveFunction`
 
@@ -104,9 +106,9 @@ Chẳng hạn, nhân viên Huỳnh Trương Tuyết Như chọn nghỉ phép nă
 
 **Gói JSON 2: Hệ thống tiếp nhận đơn và khởi chạy quy trình**
 
-Hàm `SubmitLeaveFunction` tiếp nhận gói JSON 1 và kiểm tra tính hợp lệ của dữ liệu. Sau khi xác nhận đạt yêu cầu, hàm tự sinh mã `requestId`, gán trạng thái khởi đầu `status` là `PENDING` cùng mốc thời gian `createdAt`, đồng thời tự ghép trước chuỗi `executionArn` (`arn:aws:states:us-east-1:<AccountID>:execution:LeaveApprovalWorkflow:<requestId>`) bằng cách truyền tham số `name = requestId` khi khởi chạy State Machine. Hàm ghi bản ghi xuống bảng `LeaveRequests` trước qua `PutItem` (kèm điều kiện `attribute_not_exists(requestId)` để chống trùng mã), sau đó mới gọi `StartExecution` kích hoạt `LeaveApprovalWorkflow`.
+Hàm `SubmitLeaveFunction` tiếp nhận gói JSON 1 và kiểm tra tính hợp lệ của dữ liệu. Sau khi xác nhận đạt yêu cầu, hàm tự sinh mã `requestId`, gán trạng thái khởi đầu `status` là `PENDING` cùng mốc thời gian `createdAt`, đồng thời tự ghép trước chuỗi `executionArn` (`arn:aws:states:us-east-1:<AccountID>:execution:LeaveApprovalWorkflow:<requestId>`) bằng cách truyền tham số `name = requestId` khi khởi chạy State Machine. Hàm ghi bản ghi xuống bảng `LeaveRequests` trước qua `PutItem` (kèm điều kiện `attribute_not_exists(requestId)` để chống trùng mã), sau đó mới gọi `StartExecution` kích hoạt `LeaveApprovalWorkflow`. Nếu `StartExecution` lỗi, hàm cập nhật đơn sang `ERROR` và trả mã `500`.
 
-Gói JSON dưới đây là đầu vào truyền trực tiếp cho State Machine (bổ sung tham số điều phối `timeoutSeconds` phục vụ cấu hình `TimeoutSecondsPath` tại bước `SendApprovalEmail`; trường này chỉ dùng trong luồng Step Functions, không lưu thành cột trong DynamoDB). Khi bắt đầu chạy, luồng đi qua bước `WaitBeforeNotify` chờ 5 giây làm khoảng đệm nghiệp vụ ngắn trước khi phát email và minh họa trạng thái `Wait`:
+Gói JSON dưới đây là đầu vào truyền trực tiếp cho State Machine (bổ sung tham số điều phối `timeoutSeconds` kiểu số nguyên, đọc từ biến môi trường `TIMEOUT_SECONDS`, phục vụ cấu hình `TimeoutSecondsPath` tại bước `SendApprovalEmail`; trường này chỉ dùng trong luồng Step Functions, không lưu thành cột trong DynamoDB). Khi bắt đầu chạy, luồng đi qua bước `WaitBeforeNotify` chờ 5 giây làm khoảng đệm nghiệp vụ ngắn trước khi phát email và minh họa trạng thái `Wait`:
 
 ```json
 {
@@ -162,14 +164,14 @@ Gói JSON dưới đây minh họa bộ tham số tách ra từ liên kết. Gi�
 }
 ```
 
-Trước khi chấp nhận phản hồi, `ProcessApprovalCallbackFunction` đọc bảng `LeaveRequests` để xác minh đơn có tồn tại, vẫn đang mang trạng thái `PENDING` và khớp đúng `taskToken` đã lưu. Bước kiểm tra này ngăn lỗi khi quản lý bấm nhầm liên kết hai lần. Nếu dữ liệu hợp lệ, hàm gọi API `SendTaskSuccess` trả kết quả về Step Functions.
+Trước khi chấp nhận phản hồi, `ProcessApprovalCallbackFunction` gọi `UpdateItem` có điều kiện trên bảng `LeaveRequests`: đơn phải còn `PENDING` và khớp đúng `taskToken` đã lưu. Lệnh này xóa rỗng `taskToken` và giữ nguyên `PENDING`, nên lượt bấm thứ hai nhận mã `409`. Nếu khóa thành công, hàm gọi API `SendTaskSuccess` trả kết quả về Step Functions.
 
 Gói JSON tiếp theo chỉ chứa phần kết quả phê duyệt gửi về Step Functions thay vì lặp lại toàn bộ nội dung đơn. Nhờ cấu hình `ResultPath: "$.approvalResult"`, phần kết quả này được lưu vào nhánh con `approvalResult` trong gói dữ liệu đang chạy. Các thông tin đơn gốc như `requestId` hay `employeeEmail` vẫn được giữ nguyên cho các bước sau, trong khi khối `CheckDecision` đọc quyết định từ `$.approvalResult.decision`:
 
 ```json
 {
   "decision": "APPROVED",
-  "reviewerNote": "Nguyen Hoang Phuong Nhu da phe duyet qua email",
+  "reviewerNote": "Quan ly phuongnhu.manager@example.com da phe duyet qua email",
   "updatedAt": "2026-12-08T09:15:00Z"
 }
 ```
@@ -180,7 +182,7 @@ Gói JSON tiếp theo chỉ chứa phần kết quả phê duyệt gửi về St
 
 Sau khi tiếp nhận gói JSON 4, khối `CheckDecision` (`Choice`) kiểm tra giá trị quyết định và rẽ sang trạng thái chuẩn hóa dữ liệu tương ứng (`PrepareApproved` hoặc `PrepareRejected`). Nếu quá hạn chờ, luồng chuyển qua `PrepareOverdue`. Cả ba kịch bản cuối cùng đều đi vào khối `FinalizeRequest` (`Parallel`) để thực hiện đồng thời hai nhánh: gọi `UpdateLeaveStatusFunction` cập nhật bảng `LeaveRequests` kèm xóa rỗng `taskToken`, và gọi `sns:publish` gửi email thông báo qua `EmployeeNotificationTopic`.
 
-* **Trường hợp `APPROVED` hoặc `REJECTED`:** Gói dữ liệu bên dưới minh họa kết quả cuối cùng khi đơn được phê duyệt. Nếu quản lý từ chối, trường `status` chuyển thành `REJECTED` kèm lý do ghi trong `reviewerNote`.
+* **Trường hợp `APPROVED` hoặc `REJECTED`:** Gói dữ liệu bên dưới minh họa kết quả cuối cùng khi đơn được phê duyệt. Nếu quản lý từ chối, trường `status` chuyển thành `REJECTED` và `reviewerNote` là `Quan ly <managerEmail> da tu choi qua email`.
 
 ```json
 {
@@ -208,7 +210,18 @@ Sau khi tiếp nhận gói JSON 4, khối `CheckDecision` (`Choice`) kiểm tra 
 }
 ```
 
+* **Trường hợp lỗi kỹ thuật `ERROR`:** Luồng chuyển sang `MarkErrorStatus` và gọi `UpdateLeaveStatusFunction` với gói dữ liệu dưới đây. Hàm chỉ ghi `ERROR` khi đơn còn `PENDING`, xóa rỗng `taskToken` và không gửi email cho nhân viên:
+
+```json
+{
+  "requestId": "REQ-20261208-A1B2",
+  "status": "ERROR",
+  "reviewerNote": "He thong gap su co ky thuat khi xu ly don",
+  "updatedAt": "2026-12-08T08:00:30Z"
+}
+```
+
 ## 5. Quy tắc minh chứng và bảo mật kho lưu trữ
 
-* **Tiêu chuẩn ảnh minh chứng (`evidence/`):** Mọi ảnh chụp màn hình từ AWS Console phải hiển thị rõ **Account ID**, **Region (`us-east-1`)**, **đồng hồ ngày giờ trên thanh công cụ máy tính** và **tab Tags** đã gắn đủ 2 thẻ `Project = LeaveWorkflow` và `Owner = 24110041_24110042`.
+* **Tiêu chuẩn ảnh minh chứng (`evidence/`):** Mọi ảnh chụp màn hình từ AWS Console phải hiển thị rõ **Account ID**, **Region (`us-east-1`)**, **đồng hồ ngày giờ trên thanh công cụ máy tính**. Mỗi tài nguyên của Tuần 2 có thêm một ảnh **tab Tags** đã gắn đủ 2 thẻ `Project = LeaveWorkflow` và `Owner = 24110041_24110042`.
 * **Bảo mật thông tin:** Tuyệt đối không đưa khóa truy cập (`aws_access_key_id`, `aws_secret_access_key`, `aws_session_token`), mã `taskToken` thật hoặc thông tin đăng nhập lên GitHub; che mờ địa chỉ email cá nhân trên các ảnh chụp SNS công khai.
