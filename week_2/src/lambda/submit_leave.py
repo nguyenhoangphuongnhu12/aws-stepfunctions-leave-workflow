@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple
 
 import boto3
-from botocore.exceptions import ClientError
+from botocore.exceptions import BotoCoreError, ClientError
 
 REGION = "us-east-1"
 ALLOWED_LEAVE_TYPES = {"ANNUAL", "SICK", "PERSONAL"}
@@ -288,8 +288,12 @@ def lambda_handler(event: Dict[str, Any], context: Any) -> Dict[str, Any]:
                 )
             except ClientError:
                 pass
-    except ClientError as exc:
-        err_code = exc.response.get("Error", {}).get("Code", "StepFunctionsError")
+    except (ClientError, BotoCoreError) as exc:
+        # BotoCoreError: loi mang, timeout, ARN rong (khong co exc.response)
+        if isinstance(exc, ClientError):
+            err_code = exc.response.get("Error", {}).get("Code", "StepFunctionsError")
+        else:
+            err_code = type(exc).__name__
         _mark_request_error(
             table=table,
             request_id=request_id,
