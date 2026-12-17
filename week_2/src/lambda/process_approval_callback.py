@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 from typing import Any, Dict, Optional, Tuple
 
 import boto3
-from botocore.exceptions import ClientError
+from botocore.exceptions import BotoCoreError, ClientError
 
 REGION = "us-east-1"
 ALLOWED_DECISIONS = {"APPROVED", "REJECTED"}
@@ -133,8 +133,11 @@ def lambda_handler(event: Dict[str, Any], context: Any) -> Dict[str, Any]:
             taskToken=task_token,
             output=json.dumps(task_output, ensure_ascii=False),
         )
-    except ClientError as exc:
-        err_code = exc.response.get("Error", {}).get("Code", "")
+    except (ClientError, BotoCoreError) as exc:
+        # BotoCoreError: loi mang, timeout (khong co exc.response)
+        err_code = ""
+        if isinstance(exc, ClientError):
+            err_code = exc.response.get("Error", {}).get("Code", "")
         if err_code in NON_RETRYABLE_SFN_ERRORS:
             return _json_response(
                 409,
