@@ -47,13 +47,13 @@ Tên tài nguyên và biến môi trường thống nhất theo [lược đồ d
 
 ## 4. Kết quả hoàn thành & Minh chứng
 
-Tổng cộng **41 ảnh minh chứng** tại [`evidence/`](./evidence/): 19 ảnh của Tuyết Như (tài khoản `590183819064`) và 22 ảnh của Phương Như (tài khoản `170159391325`).
+Tổng cộng **42 ảnh minh chứng** tại [`evidence/`](./evidence/): 19 ảnh của Tuyết Như (tài khoản `590183819064`) và 23 ảnh của Phương Như (tài khoản `170159391325`).
 
 **Lambda (cấu hình & chạy thử)**
-- [x] **`SubmitLeaveFunction`:** `LabRole`, đủ 2 Tags, biến môi trường `STATE_MACHINE_ARN` / `TABLE_NAME` / `TIMEOUT_SECONDS = 300`; test trả `201`, `REQ-20261216-GDSG` ([role](./evidence/lambda-submit-leave-role.png), [tags](./evidence/lambda-submit-leave-tags.png), [env](./evidence/lambda-submit-leave-env.png), [test](./evidence/lambda-submit-leave-test.png)).
-- [x] **`ProcessApprovalCallbackFunction`:** `LabRole`, đủ 2 Tags, `TABLE_NAME`; test sai token trả `409` ([role](./evidence/lambda-process-callback-role.png), [tags](./evidence/lambda-process-callback-tags.png), [env](./evidence/lambda-process-callback-env.png), [test](./evidence/lambda-process-callback-test.png)).
-- [x] **`SendApprovalEmailFunction`:** `LabRole`, đủ 2 Tags, 3 biến môi trường; test lưu token và gửi email thành công ([role](./evidence/lambda-send-approval-email-role.png), [tags](./evidence/lambda-send-approval-email-tags.png), [env](./evidence/lambda-send-approval-email-env.png), [test](./evidence/lambda-send-approval-email-test.png), [email nhận được](./evidence/email-approval-request-test.png)).
-- [x] **`UpdateLeaveStatusFunction`:** `LabRole`, đủ 2 Tags, `TABLE_NAME`; test cập nhật `APPROVED` và xóa rỗng `taskToken` ([role](./evidence/lambda-update-leave-status-role.png), [tags](./evidence/lambda-update-leave-status-tags.png), [env](./evidence/lambda-update-leave-status-env.png), [test](./evidence/lambda-update-leave-status-test.png)).
+- [x] **`SubmitLeaveFunction`:** `LabRole`, đủ 2 Tags, biến môi trường `STATE_MACHINE_ARN` / `TABLE_NAME` / `TIMEOUT_SECONDS = 300`, test trả `201`, `REQ-20261216-GDSG` ([role](./evidence/lambda-submit-leave-role.png), [tags](./evidence/lambda-submit-leave-tags.png), [env](./evidence/lambda-submit-leave-env.png), [test](./evidence/lambda-submit-leave-test.png)).
+- [x] **`ProcessApprovalCallbackFunction`:** `LabRole`, đủ 2 Tags, `TABLE_NAME`, test sai token trả `409` ([role](./evidence/lambda-process-callback-role.png), [tags](./evidence/lambda-process-callback-tags.png), [env](./evidence/lambda-process-callback-env.png), [test](./evidence/lambda-process-callback-test.png)).
+- [x] **`SendApprovalEmailFunction`:** `LabRole`, đủ 2 Tags, 3 biến môi trường, test lưu token và gửi email thành công ([role](./evidence/lambda-send-approval-email-role.png), [tags](./evidence/lambda-send-approval-email-tags.png), [env](./evidence/lambda-send-approval-email-env.png), [test](./evidence/lambda-send-approval-email-test.png), [email nhận được](./evidence/email-approval-request-test.png)).
+- [x] **`UpdateLeaveStatusFunction`:** `LabRole`, đủ 2 Tags, `TABLE_NAME`, test cập nhật `APPROVED` và xóa rỗng `taskToken` ([role](./evidence/lambda-update-leave-status-role.png), [tags](./evidence/lambda-update-leave-status-tags.png), [env](./evidence/lambda-update-leave-status-env.png), [test](./evidence/lambda-update-leave-status-test.png)).
 
 **API Gateway, Step Functions, DynamoDB, SNS**
 - [x] **`LeaveApprovalAPI`:** 2 tuyến `/decision GET` và `/leaves POST`, deploy stage `prod`, đủ 2 Tags ([resources](./evidence/api-gateway-resources.png), [stage prod](./evidence/api-gateway-stage-prod.png), [tags](./evidence/api-gateway-tags.png)).
@@ -62,7 +62,7 @@ Tổng cộng **41 ảnh minh chứng** tại [`evidence/`](./evidence/): 19 ả
 - [x] **SNS trên `590183819064`:** subscription email `Confirmed` cho 2 Topic ([subscriptions](./evidence/sns-subscriptions-tuyetnhu.png)).
 
 **Kiểm thử API**
-- [x] **`POST /leaves` thiếu dữ liệu → `400`** ([api-post-leaves-400.png](./evidence/api-post-leaves-400.png)); **đơn hợp lệ → `201`** ([api-post-leaves-201.png](./evidence/api-post-leaves-201.png)); **bấm lại link duyệt → `409`** ([api-decision-409.png](./evidence/api-decision-409.png)).
+- [x] **`POST /leaves` thiếu dữ liệu → `400`** ([api-post-leaves-400.png](./evidence/api-post-leaves-400.png)), **đơn hợp lệ → `201`** ([api-post-leaves-201.png](./evidence/api-post-leaves-201.png)), **bấm lại link duyệt → `409`** ([api-decision-409.png](./evidence/api-decision-409.png)).
 
 **Kiểm thử E2E**
 - [x] **`APPROVED` (`REQ-20261217-ZFFL`):** [email yêu cầu duyệt](./evidence/email-approval-request-approved.png), [bấm Approve](./evidence/e2e-approved-callback.png), [execution `Succeeded`](./evidence/stepfunctions-approved.png), [email kết quả](./evidence/email-result-approved.jpg), [DynamoDB](./evidence/dynamodb-approved.png).

@@ -25,7 +25,7 @@
 | `LeaveApprovalAPI` (`590183819064`) | — | Đạt | Stage `prod`, tuyến `/decision GET`, `/leaves POST`, Lambda Proxy | Hình 5, Hình 6, Hình 41 |
 | `LeaveApprovalWorkflow` (`170159391325`) | Đạt | Đạt | `Standard`, trạng thái `Active` | Hình 7, Hình 8, Hình 42 |
 | `LeaveRequests` (`170159391325`) | — | — | PK `requestId` (`String`), `On-demand`, `Active` | Hình 9 |
-| SNS Subscriptions (`590183819064`) | — | — | Email `Confirmed` trên `ManagerApprovalTopic` và `EmployeeNotificationTopic` | Hình 10 |
+| SNS Subscriptions (`590183819064`) | — | — | Email `Confirmed` trên `ManagerApprovalTopic` và `EmployeeNotificationTopic` (riêng 1 subscription thừa `24110042@...` còn `Pending confirmation`, xem mục 7) | Hình 10 |
 
 *Ghi chú:* Ảnh biến môi trường của `SendApprovalEmailFunction` (Hình 37) được chụp lúc `22:29` ngày 16/12, khi `API_BASE_URL` còn là `TEMP` đúng theo bước 1 của kế hoạch. Liên kết trong email E2E ngày 17/12 (Hình 19) đã trỏ tới URL thật của stage `prod`, chứng tỏ biến đã được cập nhật sau đó.
 
@@ -65,7 +65,7 @@
 *Hình 9. Bảng `LeaveRequests` trên `170159391325`: PK `requestId (String)`, `On-demand`, `Active` (16/12 `22:17`).*
 
 ![SNS - Subscriptions](../evidence/sns-subscriptions-tuyetnhu.png)
-*Hình 10. Subscription email trên `ManagerApprovalTopic` và `EmployeeNotificationTopic` ở trạng thái `Confirmed` (`590183819064`, 16/12 `23:10`).*
+*Hình 10. Subscription email trên `ManagerApprovalTopic` và `EmployeeNotificationTopic` ở trạng thái `Confirmed` (`590183819064`, 16/12 `23:10`). Riêng 1 subscription thừa `24110042@...` trên `ManagerApprovalTopic` còn `Pending confirmation` (xem mục 7).*
 
 ---
 
@@ -96,6 +96,8 @@ Chạy bằng tab **Test** trên Lambda Console, mỗi hàm một test event.
 | Đầu vào | Kết quả mong đợi | Kết quả thực tế | Đánh giá |
 | :--- | :--- | :--- | :---: |
 | `requestId = REQ-20261216-SKBY`, `taskToken = DUMMY-TOKEN-001` cùng thông tin đơn | Lưu token, gửi email qua SNS, trả `messageId` | Thành công, trả `messageId`, `Da luu taskToken va gui email yeu cau phe duyet`, thời gian chạy `530 ms` | Đạt |
+
+*Ghi chú:* `REQ-20261216-SKBY` là bản ghi dữ liệu thử, tạo khi `STATE_MACHINE_ARN` còn `TEMP` và được đặt về `PENDING` để test riêng từng hàm, không chạy qua Step Functions. Bản ghi này được dùng chung cho UT-03, UT-04 và UT-05.
 
 ![UT-03 SendApprovalEmailFunction test](../evidence/lambda-send-approval-email-test.png)
 *Hình 13. Kết quả test `SendApprovalEmailFunction`: trả `requestId`, `messageId` và thông báo đã lưu token.*
@@ -226,8 +228,8 @@ Gọi bằng `curl -i` trên Windows Command Prompt và trình duyệt, qua Invo
 | Bước | Thời điểm (`UTC+07:00`, 17/12) | Kết quả thực tế | Minh chứng |
 | :--- | :--- | :--- | :--- |
 | Nhân viên nhận email kết quả | `22:07` | `[Leave Result] ... REQ-20261217-GV3E: OVERDUE`, ghi chú `Don nghi phep qua han phe duyet theo quy dinh`, `updatedAt = 2026-12-17T15:07:42.363Z` | Hình 29 |
-| DynamoDB | quét lúc `22:27:17` | `status = OVERDUE`, `taskToken = <empty>` | Hình 30 |
 | Step Functions | chụp `22:12` | `SendApprovalEmail` ở trạng thái *Caught error*, đi theo `Catch #1` sang `PrepareOverdue` → `FinalizeRequest` (2 nhánh thành công) → `WorkflowSucceeded` | Hình 31 |
+| DynamoDB | quét lúc `22:27:17` | `status = OVERDUE`, `taskToken = <empty>` | Hình 30 |
 
 **Kết luận:** Đạt.
 

@@ -3,7 +3,7 @@
 
 **Ngày chuẩn bị:** 15/12/2026. Tài liệu trình bày chi tiết quá trình triển khai thiết kế Tuần 1 lên AWS. Bao gồm 4 hàm Lambda (Python boto3), State Machine `LeaveApprovalWorkflow` (ASL), REST API `LeaveApprovalAPI` và cách kết nối chúng với bảng DynamoDB `LeaveRequests` cùng 2 SNS Topic từ Tuần 1.
 
-**Ngày hoàn thành:** 18/12/2026 - : PM
+**Ngày hoàn thành:** 18/12/2026
 
 **Nhóm thực hiện:**
 - Huỳnh Trương Tuyết Như - 24110041 (dự kiến 10h/tuần)
