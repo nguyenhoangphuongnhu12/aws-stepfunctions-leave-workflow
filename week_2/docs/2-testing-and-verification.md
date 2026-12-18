@@ -1,6 +1,8 @@
 # Tuần 2 - Kiểm thử & Xác minh 
 
-**Ngày chuẩn bị:** 17/12/2026. Tài liệu tổng hợp các ca kiểm thử đã chạy thực tế trên hai tài khoản AWS Academy Learner Lab, kết quả quan sát được và ảnh minh chứng tương ứng tại [`week_2/evidence/`](../evidence/). Mọi kết quả dưới đây đều đối chiếu trực tiếp từ ảnh chụp (đồng hồ hệ thống `UTC+07:00`, Account ID và Region `us-east-1` hiển thị trên ảnh).
+**Ngày chuẩn bị:** 17/12/2026. **Ngày hoàn thành:** 18/12/2026.
+
+Tài liệu tổng hợp các ca kiểm thử đã chạy thực tế trên hai tài khoản AWS Academy Learner Lab, kết quả quan sát được và ảnh minh chứng tương ứng tại [`week_2/evidence/`](../evidence/). Mọi kết quả dưới đây đều đối chiếu trực tiếp từ ảnh chụp (đồng hồ hệ thống `UTC+07:00`, Account ID và Region `us-east-1` hiển thị trên ảnh).
 
 **Tài khoản `590183819064`** (Huỳnh Trương Tuyết Như): kiểm thử `SubmitLeaveFunction`, `ProcessApprovalCallbackFunction`, 2 tuyến API, E2E `OVERDUE` và nhánh lỗi `ERROR`.
 
@@ -97,7 +99,7 @@ Chạy bằng tab **Test** trên Lambda Console, mỗi hàm một test event.
 | :--- | :--- | :--- | :---: |
 | `requestId = REQ-20261216-SKBY`, `taskToken = DUMMY-TOKEN-001` cùng thông tin đơn | Lưu token, gửi email qua SNS, trả `messageId` | Thành công, trả `messageId`, `Da luu taskToken va gui email yeu cau phe duyet`, thời gian chạy `530 ms` | Đạt |
 
-*Ghi chú:* `REQ-20261216-SKBY` là bản ghi dữ liệu thử, tạo khi `STATE_MACHINE_ARN` còn `TEMP` và được đặt về `PENDING` để test riêng từng hàm, không chạy qua Step Functions. Bản ghi này được dùng chung cho UT-03, UT-04 và UT-05.
+*Ghi chú:* `REQ-20261216-SKBY` là bản ghi dữ liệu thử, tạo để test trước từng hàm Lambda trên tài khoản `170159391325` khi chưa dựng API Gateway và State Machine (dùng chung cho UT-03, UT-04 và UT-05). Vì vậy `API_BASE_URL` và `STATE_MACHINE_ARN` lúc đó còn là `TEMP`, liên kết trong email có dạng `TEMP/decision?...` (Hình 14) và `executionArn` có dạng `TEMP:execution:...` (Hình 23). Bản ghi không chạy qua Step Functions. Liên kết thật của stage `prod` được kiểm chứng ở email E2E (Hình 19, Hình 24).
 
 ![UT-03 SendApprovalEmailFunction test](../evidence/lambda-send-approval-email-test.png)
 *Hình 13. Kết quả test `SendApprovalEmailFunction`: trả `requestId`, `messageId` và thông báo đã lưu token.*
@@ -186,7 +188,7 @@ Gọi bằng `curl -i` trên Windows Command Prompt và trình duyệt, qua Invo
 *Hình 22. Nhân viên nhận email `[Leave Result] ... REQ-20261217-ZFFL: APPROVED` lúc `22:34`.*
 
 ![E2E APPROVED - DynamoDB](../evidence/dynamodb-approved.png)
-*Hình 23. Bảng `LeaveRequests` quét lúc `22:41:54`: `REQ-20261217-ZFFL` và `REQ-20261216-SKBY` (UT-05) đều `APPROVED`, `taskToken = <empty>`.*
+*Hình 23. Bảng `LeaveRequests` quét lúc `22:41:54`: `REQ-20261217-ZFFL` và `REQ-20261216-SKBY` (UT-05) đều `APPROVED`, `taskToken = <empty>`. `SKBY` là bản ghi dữ liệu thử của UT-03 đến UT-05 (xem ghi chú UT-03), không thuộc kịch bản E2E.*
 
 ### 4.2. Kịch bản `REJECTED` — `REQ-20261217-W3AB` (`170159391325`)
 
@@ -237,7 +239,7 @@ Gọi bằng `curl -i` trên Windows Command Prompt và trình duyệt, qua Invo
 *Hình 29. Nhân viên nhận email `[Leave Result] ... REQ-20261217-GV3E: OVERDUE` lúc `22:07`.*
 
 ![E2E OVERDUE và ERROR - DynamoDB](../evidence/dynamodb-overdue-error.png)
-*Hình 30. Bảng `LeaveRequests` trên `590183819064` quét lúc `22:27:17`: `GV3E = OVERDUE`, `RU7N = ERROR`, `M8ES = APPROVED` (API-03), `8FQA = TIMED_OUT` (xem mục 7), mọi `taskToken = <empty>`.*
+*Hình 30. Bảng `LeaveRequests` trên `590183819064` quét lúc `22:27:17`: `GV3E = OVERDUE`, `RU7N = ERROR`, `M8ES = APPROVED` (API-03), `8FQA = TIMED_OUT` (xem mục 7), mọi `taskToken = <empty>`. Bản ghi thử `REQ-20261216-GDSG` (UT-01) đã được dọn khỏi bảng trước lần quét này nên không xuất hiện.*
 
 ![E2E OVERDUE - Step Functions](../evidence/stepfunctions-overdue.png)
 *Hình 31. Execution `REQ-20261217-GV3E`: `SendApprovalEmail` *Caught error* → `PrepareOverdue` → `FinalizeRequest` → `WorkflowSucceeded` (`22:12`).*
@@ -322,7 +324,7 @@ Các ca chưa được kiểm thử trực tiếp ở Tuần 2: `400` của `GET
 
 | # | Vấn đề | Ảnh liên quan | Hướng xử lý |
 | :---: | :--- | :--- | :--- |
-| 1 | Bản ghi `REQ-20261216-8FQA` (đơn tạo ở ca API-02, không ai bấm duyệt) trên tài khoản `590183819064` có `status = TIMED_OUT`, không thuộc tập trạng thái hợp lệ (`PENDING` / `APPROVED` / `REJECTED` / `OVERDUE` / `ERROR`). Lần chạy `OVERDUE` ngày 17/12 (`REQ-20261217-GV3E`) đã ghi đúng `OVERDUE`, nên nhiều khả năng bản ghi này sinh ra từ một phiên bản ASL cũ trước khi đồng bộ. | Hình 30 | Đối chiếu lịch sử execution của `REQ-20261216-8FQA` và định nghĩa ASL đang chạy trên `590183819064`, xóa hoặc ghi chú bản ghi dữ liệu thử này. |
+| 1 | Bản ghi `REQ-20261216-8FQA` (đơn tạo ở ca API-02, không ai bấm duyệt) trên tài khoản `590183819064` có `status = TIMED_OUT`, không thuộc tập trạng thái hợp lệ (`PENDING` / `APPROVED` / `REJECTED` / `OVERDUE` / `ERROR`). Lần chạy `OVERDUE` ngày 17/12 (`REQ-20261217-GV3E`) đã ghi đúng `OVERDUE`, nên nhiều khả năng bản ghi này sinh ra từ một phiên bản ASL cũ trước khi đồng bộ. Hình 18 (16/12) cũng cho thấy email yêu cầu duyệt trên tài khoản này khi đó có tiêu đề `[LeaveWorkflow] Yeu cau phe duyet...`, khác tiêu đề `[Leave Approval] Yeu cau duyet don nghi phep - ...` của mã nguồn hiện tại, tức tài khoản đang chạy phiên bản Lambda cũ. | Hình 18, Hình 30 | Đối chiếu lịch sử execution của `REQ-20261216-8FQA` và định nghĩa ASL đang chạy trên `590183819064`, xóa hoặc ghi chú bản ghi dữ liệu thử này. |
 | 2 | Trên `590183819064`, một subscription email vào `ManagerApprovalTopic` còn ở trạng thái `Pending confirmation` (các subscription dùng cho kiểm thử đều đã `Confirmed`). | Hình 10 | Xác nhận email hoặc xóa subscription thừa. |
 | 3 | Tệp [`leave-approval-workflow.asl.json`](../src/step_functions/leave-approval-workflow.asl.json) chứa ARN thật của tài khoản `170159391325` thay vì placeholder `<..._ARN>` như kế hoạch đề ra. | — | Thay bằng placeholder, hoặc ghi rõ hướng dẫn thay Account ID khi triển khai. |
 

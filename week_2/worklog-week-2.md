@@ -79,9 +79,10 @@ Mốc thời gian dưới đây lấy từ **đồng hồ hệ thống (`UTC+07:
 | :--- | :--- | :--- |
 | **12 – 15/12/2026** | Chốt kế hoạch & phân công | Rà soát và cập nhật [0-plan.md](./0-plan.md), thống nhất tên tài nguyên và biến môi trường theo [docs/data-schema.md](../docs/data-schema.md), tạo khung `worklog-week-2.md` (15/12). |
 | **16/12/2026** | Đẩy mã nguồn & triển khai trên AWS | Đẩy mã lên `week_2/src/` (từ `15:17`). Tuyết Như triển khai 2 Lambda và API Gateway, deploy `prod` (`20:14 – 21:48`), chạy thử API (`22:31 – 22:35`). Phương Như bổ sung DynamoDB và triển khai 2 Lambda (`22:17 – 23:07`). |
-| **17/12/2026 (rạng sáng)** | Chạy thử Lambda & dựng Step Functions | Phương Như test 2 Lambda (`00:07 – 00:12`), tạo `LeaveApprovalWorkflow` (`00:35`), đẩy mã nguồn và ASL lên Git (`00:57 – 01:25`). |
-| **17/12/2026 (trưa)** | Hoàn thiện xử lý lỗi | Tuyết Như cập nhật `process_approval_callback.py` và xử lý ngoại lệ AWS (`12:41 – 12:42`). |
-| **17/12/2026 (tối)** | Kiểm thử E2E & tải minh chứng | Chạy `OVERDUE`, `ERROR` (`22:07 – 22:28`) và `APPROVED`, `REJECTED` (`22:31 – 22:49`), tải đủ 42 ảnh lên `week_2/evidence/` (`22:38 – 23:26`). |
+| **17/12/2026 (rạng sáng)** | Chạy thử Lambda & dựng Step Functions | Phương Như test 2 Lambda (`00:07 – 00:12`), tạo `LeaveApprovalWorkflow` (`00:35`), đẩy mã nguồn, ASL và 12 ảnh minh chứng phần Lambda, DynamoDB, Step Functions lên Git (`00:57 – 01:25`). |
+| **17/12/2026 (trưa)** | Hoàn thiện xử lý lỗi | Tuyết Như cập nhật xử lý ngoại lệ AWS trong `process_approval_callback.py` và `submit_leave.py` (`12:41 – 12:42`). |
+| **17/12/2026 (tối)** | Kiểm thử E2E & tải minh chứng | Chạy `OVERDUE`, `ERROR` (`22:07 – 22:28`) và `APPROVED`, `REJECTED` (`22:31 – 22:49`), tải tiếp 29 ảnh lên `week_2/evidence/` (`22:38 – 23:26`). |
+| **18/12/2026 (rạng sáng)** | Hoàn thiện báo cáo | Viết `README.md`, `worklog-week-2.md`, `docs/1-implementation-details.md`, `docs/2-testing-and-verification.md` và bổ sung ảnh sơ đồ `stepfunctions-workflow-graph.png`, đủ 42 ảnh (`23:58` ngày 17/12 – `01:00` ngày 18/12). |
 
 ---
 
