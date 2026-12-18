@@ -18,16 +18,16 @@
 | :--- | :--- | :--- | :--- |
 | **Nghiên cứu dịch vụ tiếp nhận, lưu trữ & phân quyền** | Huỳnh Trương Tuyết Như (`24110041`) | Phân tích lý thuyết và thông số áp dụng cho DynamoDB (`On-demand`), Lambda, API Gateway (`REST API`) và IAM (`LabRole`). | [Nghiên cứu dịch vụ — Mục 1](./docs/1-services-research.md) |
 | **Nghiên cứu dịch vụ điều phối & thông báo** | Nguyễn Hoàng Phương Như (`24110042`) | Phân tích cơ chế Step Functions (`Standard Workflow`, `.waitForTaskToken`, `Choice`, `Wait`, `Parallel`, `Retry/Catch`) và Amazon SNS (`Standard Topic`). | [Nghiên cứu dịch vụ — Mục 2](./docs/1-services-research.md) |
-| **Thiết kế kiến trúc, lược đồ dữ liệu & vẽ sơ đồ** | Cả nhóm (`24110041` & `24110042`) | Thống nhất quy ước `us-east-1`, Tags; Tuyết Như thiết kế lược đồ `LeaveRequests`, API/JSON (`docs/data-schema.md`) và vẽ `architecture-diagram.png`; Phương Như đặc tả luồng ASL, 2 kênh SNS và vẽ `workflow-diagram.png`. | [Kiến trúc & dữ liệu](./docs/2-architecture-and-data.md), [Lược đồ dữ liệu](../docs/data-schema.md), [Architecture Diagram](./diagrams/architecture-diagram.png), [Workflow Diagram](./diagrams/workflow-diagram.png) |
+| **Thiết kế kiến trúc, lược đồ dữ liệu & vẽ sơ đồ** | Cả nhóm (`24110041` & `24110042`) | Thống nhất quy ước `us-east-1`, Tags; Tuyết Như thiết kế lược đồ `LeaveRequests`, API/JSON ([`docs/data-schema.md`](../docs/data-schema.md)) và vẽ [`architecture-diagram.png`](./diagrams/architecture-diagram.png); Phương Như đặc tả luồng ASL, 2 kênh SNS và vẽ [`workflow-diagram.png`](./diagrams/workflow-diagram.png). | [Kiến trúc & dữ liệu](./docs/2-architecture-and-data.md), [Lược đồ dữ liệu](../docs/data-schema.md), [Architecture Diagram](./diagrams/architecture-diagram.png), [Workflow Diagram](./diagrams/workflow-diagram.png) |
 | **Khởi tạo cơ sở dữ liệu DynamoDB & xác minh CloudShell** | Huỳnh Trương Tuyết Như (`24110041`) | Tạo bảng DynamoDB `LeaveRequests` (`requestId` String, `On-demand`), gắn đủ 2 thẻ quản lý và chạy lệnh AWS CLI trên CloudShell xác minh tài khoản `590183819064`, vùng `us-east-1` và cấu hình bảng. | [DynamoDB Overview](./evidence/dynamodb-leaverequests-overview.png), [DynamoDB Tags](./evidence/dynamodb-leaverequests-tags.png), [CloudShell Verification](./evidence/cloudshell-verification.png) |
 | **Khảo sát IAM `LabRole` & khởi tạo Amazon SNS** | Nguyễn Hoàng Phương Như (`24110042`) | Kiểm tra quyền `LabRole` trên tài khoản `170159391325`, tạo 2 SNS Standard Topic (`ManagerApprovalTopic`, `EmployeeNotificationTopic`), gắn thẻ và xác nhận trạng thái `Confirmed` cho 2 email thật của nhóm. | [IAM LabRole](./evidence/iam-labrole.png), [SNS Topics](./evidence/sns-topics.png), [Tag Manager Topic](./evidence/manager-approval-topics-tags.png), [Tag Employee Topic](./evidence/employee-notification-topic-tags.png), [Subscriptions Confirmed](./evidence/sns-subscriptions-confirmed.png) |
-| **Chuẩn hóa tài liệu, Git & báo cáo Tuần 1** | Cả nhóm (`24110041` & `24110042`) | Thiết lập cấu trúc repository, đẩy toàn bộ sơ đồ, 8 ảnh minh chứng, hoàn thiện bộ 3 tệp báo cáo Tuần 1 (`docs/`), trang tổng quan `README.md` và kế hoạch Tuần 2. | [Báo cáo Tuần 1 (`docs/`)](./docs/), [Tổng quan Tuần 1](./README.md), [Kế hoạch Tuần 2](../week_2/0-plan.md) |
+| **Chuẩn hóa tài liệu, Git & báo cáo Tuần 1** | Cả nhóm (`24110041` & `24110042`) | Thiết lập cấu trúc repository, đẩy toàn bộ sơ đồ, 8 ảnh minh chứng, hoàn thiện bộ 3 tệp báo cáo Tuần 1 ([`docs/`](./docs/)), trang tổng quan [`README.md`](./README.md) và kế hoạch Tuần 2. | [Báo cáo Tuần 1 ([`docs/`](./docs/))](./docs/), [Tổng quan Tuần 1](./README.md), [Kế hoạch Tuần 2](../week_2/0-plan.md) |
 
 ---
 
 ## 2. Nhật ký chi tiết xây dựng nền tảng AWS (đối chiếu từ ảnh minh chứng ngày 09/12/2026)
 
-Toàn bộ mốc thời gian dưới đây được ghi nhận chính xác theo **đồng hồ hệ thống (`UTC+07:00`)** và **mốc cập nhật/UTC trên AWS Console** hiển thị trực tiếp trong từng ảnh chụp tại `week_1/evidence/`:
+Toàn bộ mốc thời gian dưới đây được ghi nhận chính xác theo **đồng hồ hệ thống (`UTC+07:00`)** và **mốc cập nhật/UTC trên AWS Console** hiển thị trực tiếp trong từng ảnh chụp tại [`week_1/evidence/`](./evidence/):
 
 | Thời gian (`UTC+07:00`) | Thành viên & Account ID | Dịch vụ / Tài nguyên | Chi tiết thao tác & thông số xác nhận trên AWS Console | Ảnh minh chứng |
 | :--- | :--- | :--- | :--- | :--- |
@@ -48,9 +48,9 @@ Toàn bộ mốc thời gian dưới đây được ghi nhận chính xác theo 
 | :--- | :--- | :--- |
 | **06 – 09/12/2026** | Nghiên cứu lý thuyết 6 dịch vụ AWS | Hoàn thiện phân tích dịch vụ và chốt phương án `On-demand`, `REST API`, `Standard Workflow`, `Standard Topic` tại [1-services-research.md](./docs/1-services-research.md). |
 | **08 – 09/12/2026** | Thiết kế kiến trúc & lược đồ dữ liệu | Chốt quy ước vùng `us-east-1`, Tags, bảng 15 thuộc tính `LeaveRequests`, 5 gói tin JSON và đặc tả ASL trong [docs/data-schema.md](../docs/data-schema.md) và [2-architecture-and-data.md](./docs/2-architecture-and-data.md). |
-| **09/12/2026** | Vẽ sơ đồ kiến trúc & sơ đồ luồng | Hoàn thiện 2 sơ đồ `architecture-diagram.png` và `workflow-diagram.png` lưu tại `week_1/diagrams/`. |
+| **09/12/2026** | Vẽ sơ đồ kiến trúc & sơ đồ luồng | Hoàn thiện 2 sơ đồ [`architecture-diagram.png`](./diagrams/architecture-diagram.png) và [`workflow-diagram.png`](./diagrams/workflow-diagram.png) lưu tại [`week_1/diagrams/`](./diagrams/). |
 | **09/12/2026** | Thiết lập hạ tầng nền tảng trên AWS | Hoàn tất khởi tạo DynamoDB `LeaveRequests` + CloudShell (`20:57 – 21:03`), khảo sát `LabRole` + khởi tạo 2 SNS Topics & xác nhận Subscriptions (`21:43 – 22:10`). |
-| **10/12/2026** | Hoàn thiện hồ sơ & đồng bộ GitHub | Đối chiếu đủ 8 ảnh minh chứng, cập nhật [week_1/README.md](./README.md), hoàn thiện `worklog-week-1.md` và chốt kế hoạch Tuần 2 tại [week_2/0-plan.md](../week_2/0-plan.md). |
+| **10/12/2026** | Hoàn thiện hồ sơ & đồng bộ GitHub | Đối chiếu đủ 8 ảnh minh chứng, cập nhật [week_1/README.md](./README.md), hoàn thiện [`worklog-week-1.md`](./worklog-week-1.md) và chốt kế hoạch Tuần 2 tại [week_2/0-plan.md](../week_2/0-plan.md). |
 
 ---
 

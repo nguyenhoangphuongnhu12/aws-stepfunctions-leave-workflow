@@ -23,13 +23,13 @@
 | **Step Functions** | Nguyễn Hoàng Phương Như (`24110042`) | Tạo `LeaveApprovalWorkflow` (`Standard`, `LabRole`, Tags), viết định nghĩa ASL 12 state (10 state chính và 2 state con trong `FinalizeRequest`), lấy `STATE_MACHINE_ARN` cập nhật cho `SubmitLeaveFunction`. | [leave-approval-workflow.asl.json](./src/step_functions/leave-approval-workflow.asl.json), [Definition](./evidence/stepfunctions-definition.png), [Tags](./evidence/stepfunctions-tags.png) |
 | **Kiểm thử API, `OVERDUE` & `ERROR`** | Huỳnh Trương Tuyết Như (`24110041`) | Gọi `curl` kiểm thử `201` / `400`, bấm lại link kiểm thử `409`, chạy E2E nhánh quá hạn và nhánh lỗi trên `590183819064`. | [201](./evidence/api-post-leaves-201.png), [400](./evidence/api-post-leaves-400.png), [409](./evidence/api-decision-409.png), [Overdue](./evidence/stepfunctions-overdue.png), [Error](./evidence/stepfunctions-error.png), [DynamoDB](./evidence/dynamodb-overdue-error.png), [Email Overdue](./evidence/email-result-overdue.png) |
 | **Kiểm thử E2E `APPROVED` & `REJECTED`** | Nguyễn Hoàng Phương Như (`24110042`) | Chạy trọn luồng gửi đơn → email quản lý → bấm link → Step Functions → DynamoDB → email nhân viên trên `170159391325`. | 10 ảnh `email-approval-request-*`, `e2e-*-callback`, `stepfunctions-approved/rejected`, `email-result-*`, `dynamodb-approved/rejected` |
-| **Tài liệu & báo cáo Tuần 2** | Cả nhóm (`24110041` & `24110042`) | Đẩy mã nguồn và 48 ảnh minh chứng lên Git, cập nhật kế hoạch, hoàn thiện `README.md`, `worklog-week-2.md`, `docs/1-implementation-details.md` (theo phần phụ trách mã nguồn) và `docs/2-testing-and-verification.md` (theo phần phụ trách kiểm thử). | [Tổng quan Tuần 2](./README.md), [Chi tiết triển khai](./docs/1-implementation-details.md), [Kiểm thử & xác minh](./docs/2-testing-and-verification.md) |
+| **Tài liệu & báo cáo Tuần 2** | Cả nhóm (`24110041` & `24110042`) | Đẩy mã nguồn và 48 ảnh minh chứng lên Git, cập nhật kế hoạch, hoàn thiện [`README.md`](./README.md), [`worklog-week-2.md`](./worklog-week-2.md), [`docs/1-implementation-details.md`](./docs/1-implementation-details.md) (theo phần phụ trách mã nguồn) và [`docs/2-testing-and-verification.md`](./docs/2-testing-and-verification.md) (theo phần phụ trách kiểm thử). | [Tổng quan Tuần 2](./README.md), [Chi tiết triển khai](./docs/1-implementation-details.md), [Kiểm thử & xác minh](./docs/2-testing-and-verification.md) |
 
 ---
 
 ## 2. Nhật ký chi tiết triển khai trên AWS (đối chiếu từ ảnh minh chứng)
 
-Mốc thời gian dưới đây lấy từ **đồng hồ hệ thống (`UTC+07:00`)** trên thanh tác vụ và các mốc *Last updated*, *Creation date*, *Start/End time* hiển thị trong từng ảnh tại `week_2/evidence/`.
+Mốc thời gian dưới đây lấy từ **đồng hồ hệ thống (`UTC+07:00`)** trên thanh tác vụ và các mốc *Last updated*, *Creation date*, *Start/End time* hiển thị trong từng ảnh tại [`week_2/evidence/`](./evidence/).
 
 ### 2.1. Huỳnh Trương Tuyết Như — Account `590183819064`
 
@@ -80,12 +80,12 @@ Mốc thời gian dưới đây lấy từ **đồng hồ hệ thống (`UTC+07:
 
 | Ngày | Hạng mục công việc | Kết quả ghi nhận |
 | :--- | :--- | :--- |
-| **12 – 15/12/2026** | Chốt kế hoạch & phân công | Rà soát và cập nhật [0-plan.md](./0-plan.md), thống nhất tên tài nguyên và biến môi trường theo [docs/data-schema.md](../docs/data-schema.md), tạo khung `worklog-week-2.md` (15/12). |
-| **16/12/2026** | Đẩy mã nguồn & triển khai trên AWS | Đẩy mã lên `week_2/src/` (từ `15:17`). Tuyết Như triển khai 2 Lambda và API Gateway, deploy `prod` (`20:14 – 21:48`), chạy thử API (`22:31 – 22:35`). Phương Như bổ sung DynamoDB và triển khai 2 Lambda (`22:17 – 23:07`). |
+| **12 – 15/12/2026** | Chốt kế hoạch & phân công | Rà soát và cập nhật [0-plan.md](./0-plan.md), thống nhất tên tài nguyên và biến môi trường theo [docs/data-schema.md](../docs/data-schema.md), tạo khung [`worklog-week-2.md`](./worklog-week-2.md) (15/12). |
+| **16/12/2026** | Đẩy mã nguồn & triển khai trên AWS | Đẩy mã lên [`week_2/src/`](./src/) (từ `15:17`). Tuyết Như triển khai 2 Lambda và API Gateway, deploy `prod` (`20:14 – 21:48`), chạy thử API (`22:31 – 22:35`). Phương Như bổ sung DynamoDB và triển khai 2 Lambda (`22:17 – 23:07`). |
 | **17/12/2026 (rạng sáng)** | Chạy thử Lambda & dựng Step Functions | Phương Như test 2 Lambda (`00:07 – 00:12`), tạo `LeaveApprovalWorkflow` (`00:35`), đẩy mã nguồn, ASL và 12 ảnh minh chứng phần Lambda, DynamoDB, Step Functions lên Git (`00:57 – 01:25`). |
-| **17/12/2026 (trưa)** | Hoàn thiện xử lý lỗi | Tuyết Như cập nhật xử lý ngoại lệ AWS trong `process_approval_callback.py` và `submit_leave.py` (`12:41 – 12:42`). |
-| **17/12/2026 (tối)** | Kiểm thử E2E & tải minh chứng | Chạy `OVERDUE`, `ERROR` (`22:07 – 22:28`) và `APPROVED`, `REJECTED` (`22:31 – 22:49`), tải tiếp 29 ảnh lên `week_2/evidence/` (`22:38 – 23:26`). |
-| **18/12/2026 (rạng sáng)** | Hoàn thiện báo cáo | Viết `README.md`, `worklog-week-2.md`, `docs/1-implementation-details.md`, `docs/2-testing-and-verification.md` và bổ sung ảnh sơ đồ [`stepfunctions-workflow-graph.png`](./evidence/stepfunctions-workflow-graph.png), lúc này có 42 ảnh, sau khi chụp bổ sung ngày 18/12 thành 48 ảnh (`23:58` ngày 17/12 – `01:00` ngày 18/12). |
+| **17/12/2026 (trưa)** | Hoàn thiện xử lý lỗi | Tuyết Như cập nhật xử lý ngoại lệ AWS trong [`process_approval_callback.py`](./src/lambda/process_approval_callback.py) và [`submit_leave.py`](./src/lambda/submit_leave.py) (`12:41 – 12:42`). |
+| **17/12/2026 (tối)** | Kiểm thử E2E & tải minh chứng | Chạy `OVERDUE`, `ERROR` (`22:07 – 22:28`) và `APPROVED`, `REJECTED` (`22:31 – 22:49`), tải tiếp 29 ảnh lên [`week_2/evidence/`](./evidence/) (`22:38 – 23:26`). |
+| **18/12/2026 (rạng sáng)** | Hoàn thiện báo cáo | Viết [`README.md`](./README.md), [`worklog-week-2.md`](./worklog-week-2.md), [`docs/1-implementation-details.md`](./docs/1-implementation-details.md), [`docs/2-testing-and-verification.md`](./docs/2-testing-and-verification.md) và bổ sung ảnh sơ đồ [`stepfunctions-workflow-graph.png`](./evidence/stepfunctions-workflow-graph.png), lúc này có 42 ảnh, sau khi chụp bổ sung ngày 18/12 thành 48 ảnh (`23:58` ngày 17/12 – `01:00` ngày 18/12). |
 | **18/12/2026 (trưa)** | Bổ sung minh chứng timeout & rà soát báo cáo | Chụp timeout `15s` của 4 hàm Lambda (`12:02 – 12:04`) và Tags 2 SNS Topic trên `590183819064` (`12:27 – 12:28`), đủ 48 ảnh, ghi chú bản ghi thử `SKBY`, `GDSG` và bản ghi `TIMED_OUT` trong báo cáo kiểm thử. |
 
 ---
@@ -111,7 +111,7 @@ Thời lượng phân bổ theo [kế hoạch Tuần 2](./0-plan.md), mốc th�
 * **Vấn đề còn tồn đọng:** Xem [Kiểm thử & xác minh — mục 7](./docs/2-testing-and-verification.md#7-vấn-đề-phát-hiện-khi-đối-chiếu-minh-chứng): bản ghi `TIMED_OUT` cần đối chiếu, một subscription còn `Pending confirmation`, và tệp ASL chưa dùng placeholder.
 * **Phạm vi LLM/AI hỗ trợ:** Nhóm sử dụng Claude Code ([tên model chính xác hiển thị trong công cụ]) trong VS Code [và Gemini, nếu có] cho các công việc sau:
   - **Hỗ trợ mã nguồn:** Gợi ý hướng xử lý, rà soát và tinh chỉnh một số đoạn logic trong Lambda (như diễn giải cơ chế chống duyệt trùng, góp ý cách bắt lỗi/xử lý trường hợp biên) và chỉ ra các điểm khác biệt so với thiết kế Tuần 1.
-  - **Soạn thảo tài liệu:** Viết bản nháp và định dạng lại `README.md`, `worklog-week-2.md`, `docs/1-implementation-details.md`, `docs/2-testing-and-verification.md` và kế hoạch Tuần 3.
+  - **Soạn thảo tài liệu:** Viết bản nháp và định dạng lại [`README.md`](./README.md), [`worklog-week-2.md`](./worklog-week-2.md), [`docs/1-implementation-details.md`](./docs/1-implementation-details.md), [`docs/2-testing-and-verification.md`](./docs/2-testing-and-verification.md) và kế hoạch Tuần 3.
   - **Đối chiếu minh chứng:** Đọc ảnh chụp màn hình [đã che/không chứa khóa truy cập] để trích xuất mốc giờ, đối chiếu số liệu (mã đơn, mã HTTP, trạng thái, thời gian chạy) với nội dung tài liệu, kiểm tra liên kết và số lượng ảnh.
   - **Rà soát tồn đọng:** Ghi nhận các vấn đề cần xử lý tiếp (như [phiên chạy/bản ghi thử nghiệm] `TIMED_OUT`, subscription SNS ở trạng thái `Pending`, định nghĩa ASL chưa tách placeholder).
   

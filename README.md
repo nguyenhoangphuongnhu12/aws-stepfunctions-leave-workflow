@@ -13,7 +13,7 @@ Mỗi tuần có thư mục riêng ở cấp repository để giảng viên theo
 
 | Thư mục / Tệp | Nội dung chính | Trạng thái |
 | :--- | :--- | :---: |
-| [`docs/`](docs/) | Quy ước môi trường (`us-east-1`, `LabRole`, `Tags`) và lược đồ dữ liệu dùng chung (`data-schema.md`). | Hoàn thành |
+| [`docs/`](docs/) | Quy ước môi trường (`us-east-1`, `LabRole`, `Tags`) và lược đồ dữ liệu dùng chung ([`data-schema.md`](./docs/data-schema.md)). | Hoàn thành |
 | [`week_1/`](./week_1/) | **Tuần 1:** Nghiên cứu các dịch vụ, thiết kế kiến trúc, vẽ sơ đồ, thiết lập nền tảng (IAM `LabRole`, DynamoDB, SNS) và áp dụng thẻ (`Project`, `Owner`), kèm worklog và ảnh Learner Lab tuần 1. | Hoàn thành |
 | [`week_2/`](./week_2/) | **Tuần 2:** Triển khai các tính năng cốt lõi trên AWS (Step Functions ASL, Lambda, API Gateway, DynamoDB, SNS) và kiểm tra từng thành phần, kèm mã nguồn và worklog tuần 2. | Hoàn thành |
 | [`week_3/`](./week_3/) | **Tuần 3:** Tích hợp, bảo mật, giám sát (CloudWatch), và tự động hóa/IaC (nếu có), kèm kết quả kiểm thử luồng End-to-End và worklog tuần 3. | Kế hoạch |

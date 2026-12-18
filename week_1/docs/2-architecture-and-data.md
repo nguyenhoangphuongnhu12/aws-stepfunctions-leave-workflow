@@ -20,7 +20,7 @@ Sơ đồ dưới đây mô tả kiến trúc tổng thể và luồng kết n�
 
 ![Sơ đồ kiến trúc tổng thể hệ thống](../diagrams/architecture-diagram.png)
 
-Các ký hiệu hình học và đường nối trên sơ đồ `architecture-diagram.png` mang ý nghĩa sau:
+Các ký hiệu hình học và đường nối trên sơ đồ [`architecture-diagram.png`](../diagrams/architecture-diagram.png) mang ý nghĩa sau:
 
 | Ký hiệu trên sơ đồ | Ý nghĩa trong hệ thống |
 | :--- | :--- |
@@ -360,7 +360,7 @@ Tham số `Subject` và `Message` khi gọi `sns:Publish` được chuẩn hóa 
 
 ## 4. Phụ lục: Đặc tả mã định nghĩa State Machine (ASL)
 
-Dưới đây là cấu trúc định nghĩa trạng thái chuẩn Amazon States Language (`.asl.json`) được thiết kế đồng bộ với sơ đồ luồng `LeaveApprovalWorkflow` (các giá trị placeholder `<..._ARN>` sẽ được gắn ARN thực tế và kiểm thử triển khai ở Tuần 2 tại thư mục `week_2/`):
+Dưới đây là cấu trúc định nghĩa trạng thái chuẩn Amazon States Language (`.asl.json`) được thiết kế đồng bộ với sơ đồ luồng `LeaveApprovalWorkflow` (các giá trị placeholder `<..._ARN>` sẽ được gắn ARN thực tế và kiểm thử triển khai ở Tuần 2 tại thư mục [`week_2/`](../../week_2/)):
 
 ```json
 {
