@@ -1,6 +1,6 @@
 # Tuần 2 — Triển khai tính năng cốt lõi trên AWS & Kiểm tra từng thành phần
 
-**Thời gian thực hiện:** 12/12/2026 – 17/12/2026
+**Thời gian thực hiện:** 15/12/2026 – 18/12/2026
 
 **Nhóm thực hiện:**
 1. Huỳnh Trương Tuyết Như - MSSV: `24110041`
@@ -47,19 +47,19 @@ Tên tài nguyên và biến môi trường thống nhất theo [lược đồ d
 
 ## 4. Kết quả hoàn thành & Minh chứng
 
-Tổng cộng **42 ảnh minh chứng** tại [`evidence/`](./evidence/): 19 ảnh của Tuyết Như (tài khoản `590183819064`) và 23 ảnh của Phương Như (tài khoản `170159391325`).
+Tổng cộng **48 ảnh minh chứng** tại [`evidence/`](./evidence/): 23 ảnh của Tuyết Như (tài khoản `590183819064`) và 25 ảnh của Phương Như (tài khoản `170159391325`).
 
 **Lambda (cấu hình & chạy thử)**
-- [x] **`SubmitLeaveFunction`:** `LabRole`, đủ 2 Tags, biến môi trường `STATE_MACHINE_ARN` / `TABLE_NAME` / `TIMEOUT_SECONDS = 300`, test trả `201`, `REQ-20261216-GDSG` ([role](./evidence/lambda-submit-leave-role.png), [tags](./evidence/lambda-submit-leave-tags.png), [env](./evidence/lambda-submit-leave-env.png), [test](./evidence/lambda-submit-leave-test.png)).
-- [x] **`ProcessApprovalCallbackFunction`:** `LabRole`, đủ 2 Tags, `TABLE_NAME`, test sai token trả `409` ([role](./evidence/lambda-process-callback-role.png), [tags](./evidence/lambda-process-callback-tags.png), [env](./evidence/lambda-process-callback-env.png), [test](./evidence/lambda-process-callback-test.png)).
-- [x] **`SendApprovalEmailFunction`:** `LabRole`, đủ 2 Tags, 3 biến môi trường, test lưu token và gửi email thành công ([role](./evidence/lambda-send-approval-email-role.png), [tags](./evidence/lambda-send-approval-email-tags.png), [env](./evidence/lambda-send-approval-email-env.png), [test](./evidence/lambda-send-approval-email-test.png), [email nhận được](./evidence/email-approval-request-test.png)).
-- [x] **`UpdateLeaveStatusFunction`:** `LabRole`, đủ 2 Tags, `TABLE_NAME`, test cập nhật `APPROVED` và xóa rỗng `taskToken` ([role](./evidence/lambda-update-leave-status-role.png), [tags](./evidence/lambda-update-leave-status-tags.png), [env](./evidence/lambda-update-leave-status-env.png), [test](./evidence/lambda-update-leave-status-test.png)).
+- [x] **`SubmitLeaveFunction`:** `LabRole`, timeout `15s`, đủ 2 Tags, biến môi trường `STATE_MACHINE_ARN` / `TABLE_NAME` / `TIMEOUT_SECONDS = 300`, test trả `201`, `REQ-20261216-GDSG` ([role](./evidence/lambda-submit-leave-role.png), [tags](./evidence/lambda-submit-leave-tags.png), [env](./evidence/lambda-submit-leave-env.png), [timeout](./evidence/lambda-submit-leave-timeout.png), [test](./evidence/lambda-submit-leave-test.png)).
+- [x] **`ProcessApprovalCallbackFunction`:** `LabRole`, timeout `15s`, đủ 2 Tags, `TABLE_NAME`, test sai token trả `409` ([role](./evidence/lambda-process-callback-role.png), [tags](./evidence/lambda-process-callback-tags.png), [env](./evidence/lambda-process-callback-env.png), [timeout](./evidence/lambda-process-callback-timeout.png), [test](./evidence/lambda-process-callback-test.png)).
+- [x] **`SendApprovalEmailFunction`:** `LabRole`, timeout `15s`, đủ 2 Tags, 3 biến môi trường, test lưu token và gửi email thành công ([role](./evidence/lambda-send-approval-email-role.png), [tags](./evidence/lambda-send-approval-email-tags.png), [env](./evidence/lambda-send-approval-email-env.png), [timeout](./evidence/lambda-send-approval-email-timeout.png), [test](./evidence/lambda-send-approval-email-test.png), [email nhận được](./evidence/email-approval-request-test.png)).
+- [x] **`UpdateLeaveStatusFunction`:** `LabRole`, timeout `15s`, đủ 2 Tags, `TABLE_NAME`, test cập nhật `APPROVED` và xóa rỗng `taskToken` ([role](./evidence/lambda-update-leave-status-role.png), [tags](./evidence/lambda-update-leave-status-tags.png), [env](./evidence/lambda-update-leave-status-env.png), [timeout](./evidence/lambda-update-leave-status-timeout.png), [test](./evidence/lambda-update-leave-status-test.png)).
 
 **API Gateway, Step Functions, DynamoDB, SNS**
 - [x] **`LeaveApprovalAPI`:** 2 tuyến `/decision GET` và `/leaves POST`, deploy stage `prod`, đủ 2 Tags ([resources](./evidence/api-gateway-resources.png), [stage prod](./evidence/api-gateway-stage-prod.png), [tags](./evidence/api-gateway-tags.png)).
-- [x] **`LeaveApprovalWorkflow`:** `Standard`, `LabRole`, định nghĩa ASL và đủ 2 Tags ([definition](./evidence/stepfunctions-definition.png), [tags](./evidence/stepfunctions-tags.png)).
+- [x] **`LeaveApprovalWorkflow`:** `Standard`, `LabRole`, định nghĩa ASL và đủ 2 Tags ([definition](./evidence/stepfunctions-definition.png), [tags](./evidence/stepfunctions-tags.png), [sơ đồ workflow](./evidence/stepfunctions-workflow-graph.png)).
 - [x] **`LeaveRequests` trên `170159391325`:** `Active`, `On-demand`, PK `requestId` ([overview](./evidence/dynamodb-leaverequests-phuongnhu.png)).
-- [x] **SNS trên `590183819064`:** subscription email `Confirmed` cho 2 Topic ([subscriptions](./evidence/sns-subscriptions-tuyetnhu.png)).
+- [x] **SNS trên `590183819064`:** subscription email `Confirmed` và đủ 2 Tags cho 2 Topic ([subscriptions](./evidence/sns-subscriptions-tuyetnhu.png), [tags ManagerApprovalTopic](./evidence/sns-manager-approval-topic-tags-tuyetnhu.png), [tags EmployeeNotificationTopic](./evidence/sns-employee-notification-topic-tags-tuyetnhu.png)).
 
 **Kiểm thử API**
 - [x] **`POST /leaves` thiếu dữ liệu → `400`** ([api-post-leaves-400.png](./evidence/api-post-leaves-400.png)), **đơn hợp lệ → `201`** ([api-post-leaves-201.png](./evidence/api-post-leaves-201.png)), **bấm lại link duyệt → `409`** ([api-decision-409.png](./evidence/api-decision-409.png)).
@@ -84,7 +84,7 @@ Tổng hợp phân công của hai thành viên, nhật ký chi tiết theo mố
 
 ## 7. Kế hoạch Tuần 3
 
-Tuần 3 tập trung vào tích hợp, bảo mật, giám sát (CloudWatch) và tự động hóa/IaC (nếu có). Kế hoạch chi tiết sẽ được cập nhật tại `week_3/` khi nhóm bắt đầu giai đoạn tiếp theo.
+Tuần 3 tập trung vào tích hợp, bảo mật, giám sát (CloudWatch) và tự động hóa/IaC (nếu có). Kế hoạch chi tiết xem tại [`week_3/0-plan.md`](../week_3/0-plan.md).
 
 ---
 

@@ -24,23 +24,23 @@ Toàn bộ tài nguyên của đồ án được khởi tạo thống nhất tr�
 
 ### 2.1. Danh sách tài nguyên trên AWS
 
-Bảng dưới đây chốt tên chính thức của 9 tài nguyên cốt lõi dùng chung cho cả hai tài khoản Learner Lab (3 tài nguyên Tuần 1 đã hoàn thành và 6 tài nguyên triển khai ở Tuần 2). Các tài nguyên giám sát và tự động hóa của Tuần 3 (CloudWatch, IaC nếu có) sẽ được bổ sung khi triển khai Tuần 3. Tuần 4 không tạo tài nguyên mới mà dùng bảng này để kiểm tra và dọn dẹp.
+Bảng dưới đây chốt tên chính thức của 9 tài nguyên cốt lõi dùng chung cho cả hai tài khoản Learner Lab (3 tài nguyên hoàn thành ở Tuần 1 và 6 tài nguyên hoàn thành ở Tuần 2). Các tài nguyên giám sát và tự động hóa của Tuần 3 (CloudWatch, IaC nếu có) sẽ được bổ sung khi triển khai Tuần 3. Tuần 4 không tạo tài nguyên mới mà dùng bảng này để kiểm tra và dọn dẹp.
 
 | Dịch vụ AWS | Tên tài nguyên | Trạng thái | Chức năng chính |
 | :--- | :--- | :---: | :--- |
 | **Amazon DynamoDB** | `LeaveRequests` | Hoàn thành | Bảng lưu trữ thông tin và trạng thái đơn nghỉ phép |
 | **Amazon SNS** | `ManagerApprovalTopic` | Hoàn thành | Kênh gửi email yêu cầu phê duyệt kèm liên kết chứa `taskToken` |
 | **Amazon SNS** | `EmployeeNotificationTopic` | Hoàn thành | Kênh gửi email thông báo kết quả (`APPROVED` / `REJECTED` / `OVERDUE`) |
-| **AWS Step Functions** | `LeaveApprovalWorkflow` | Triển khai Tuần 2 | State Machine (`Standard Workflow`) điều phối toàn bộ quy trình |
-| **AWS Lambda** | `SubmitLeaveFunction` | Triển khai Tuần 2 | Nhận đơn từ API Gateway, lưu DynamoDB (`PENDING`) và gọi `StartExecution` |
-| **AWS Lambda** | `SendApprovalEmailFunction` | Triển khai Tuần 2 | Lưu tạm `taskToken` vào DynamoDB và phát thông báo tới quản lý qua SNS |
-| **AWS Lambda** | `ProcessApprovalCallbackFunction` | Triển khai Tuần 2 | Kiểm tra hợp lệ phản hồi từ quản lý và gọi `SendTaskSuccess` |
-| **AWS Lambda** | `UpdateLeaveStatusFunction` | Triển khai Tuần 2 | Cập nhật trạng thái cuối cùng lên DynamoDB và xóa rỗng `taskToken` |
-| **Amazon API Gateway** | `LeaveApprovalAPI` | Triển khai Tuần 2 | REST API mở 2 tuyến giao tiếp: `POST /leaves` và `GET /decision` |
+| **AWS Step Functions** | `LeaveApprovalWorkflow` | Hoàn thành | State Machine (`Standard Workflow`) điều phối toàn bộ quy trình |
+| **AWS Lambda** | `SubmitLeaveFunction` | Hoàn thành | Nhận đơn từ API Gateway, lưu DynamoDB (`PENDING`) và gọi `StartExecution` |
+| **AWS Lambda** | `SendApprovalEmailFunction` | Hoàn thành | Lưu tạm `taskToken` vào DynamoDB và phát thông báo tới quản lý qua SNS |
+| **AWS Lambda** | `ProcessApprovalCallbackFunction` | Hoàn thành | Kiểm tra hợp lệ phản hồi từ quản lý và gọi `SendTaskSuccess` |
+| **AWS Lambda** | `UpdateLeaveStatusFunction` | Hoàn thành | Cập nhật trạng thái cuối cùng lên DynamoDB và xóa rỗng `taskToken` |
+| **Amazon API Gateway** | `LeaveApprovalAPI` | Hoàn thành | REST API mở 2 tuyến giao tiếp: `POST /leaves` và `GET /decision` |
 
 ### 2.2. Quy ước biến môi trường (Environment Variables) cho AWS Lambda
 
-Khi triển khai mã nguồn Python (`boto3`) ở Tuần 2, các hàm Lambda đọc cấu hình thông qua tên biến môi trường thống nhất dưới đây thay vì gán cứng chuỗi ARN trong mã nguồn. `<AccountID>` và `{api-id}` khác nhau theo từng tài khoản, mỗi thành viên thay bằng giá trị của mình khi cấu hình Lambda:
+Mã nguồn Python (`boto3`) triển khai ở Tuần 2 đọc cấu hình thông qua tên biến môi trường thống nhất dưới đây thay vì gán cứng chuỗi ARN trong mã nguồn. `<AccountID>` và `{api-id}` khác nhau theo từng tài khoản, mỗi thành viên thay bằng giá trị của mình khi cấu hình Lambda:
 
 | Tên biến môi trường | Giá trị cấu hình | Hàm Lambda sử dụng |
 | :--- | :--- | :--- |
@@ -50,7 +50,7 @@ Khi triển khai mã nguồn Python (`boto3`) ở Tuần 2, các hàm Lambda đ�
 | `API_BASE_URL` | `https://{api-id}.execute-api.us-east-1.amazonaws.com/prod` (không có `/` ở cuối) | `SendApprovalEmailFunction` |
 | `TIMEOUT_SECONDS` | `300` (demo duyệt/từ chối), `60` (demo quá hạn), `86400` (thực tế) | `SubmitLeaveFunction` |
 
-*Lưu ý về kênh thông báo nhân viên:* Vì AWS Step Functions không dùng cơ chế Environment Variables như Lambda, chuỗi ARN của `EmployeeNotificationTopic` *(tạo ở Tuần 1)* sẽ được khai báo trực tiếp vào tham số `TopicArn` trong nhánh `NotifyEmployeeTask` (`sns:publish`) của định nghĩa ASL ở Tuần 2.
+*Lưu ý về kênh thông báo nhân viên:* Vì AWS Step Functions không dùng cơ chế Environment Variables như Lambda, chuỗi ARN của `EmployeeNotificationTopic` *(tạo ở Tuần 1)* được khai báo trực tiếp vào tham số `TopicArn` trong nhánh `NotifyEmployeeTask` (`sns:publish`) của định nghĩa ASL (đã làm ở Tuần 2).
 
 ## 3. Lược đồ bảng Amazon DynamoDB (`LeaveRequests`)
 
@@ -107,7 +107,7 @@ Chẳng hạn, nhân viên Huỳnh Trương Tuyết Như chọn nghỉ phép nă
 
 Hàm `SubmitLeaveFunction` tiếp nhận gói JSON 1 và kiểm tra tính hợp lệ của dữ liệu. Sau khi xác nhận đạt yêu cầu, hàm tự sinh mã `requestId`, gán trạng thái khởi đầu `status` là `PENDING` cùng mốc thời gian `createdAt`, đồng thời tự ghép trước chuỗi `executionArn` (`arn:aws:states:us-east-1:<AccountID>:execution:LeaveApprovalWorkflow:<requestId>`) bằng cách truyền tham số `name = requestId` khi khởi chạy State Machine. Hàm ghi bản ghi xuống bảng `LeaveRequests` trước qua `PutItem` (kèm điều kiện `attribute_not_exists(requestId)` để chống trùng mã), sau đó mới gọi `StartExecution` kích hoạt `LeaveApprovalWorkflow`. Nếu `StartExecution` lỗi, hàm cập nhật đơn sang `ERROR` và trả mã `500`.
 
-Gói JSON dưới đây là đầu vào truyền trực tiếp cho State Machine (bổ sung tham số điều phối `timeoutSeconds` kiểu số nguyên, đọc từ biến môi trường `TIMEOUT_SECONDS`, phục vụ cấu hình `TimeoutSecondsPath` tại bước `SendApprovalEmail`; trường này chỉ dùng trong luồng Step Functions, không lưu thành cột trong DynamoDB). Khi bắt đầu chạy, luồng đi qua bước `WaitBeforeNotify` chờ 5 giây làm khoảng đệm nghiệp vụ ngắn trước khi phát email và minh họa trạng thái `Wait`:
+Gói JSON dưới đây là đầu vào truyền trực tiếp cho State Machine (bổ sung tham số điều phối `timeoutSeconds` kiểu số nguyên, đọc từ biến môi trường `TIMEOUT_SECONDS`, phục vụ cấu hình `TimeoutSecondsPath` tại bước `SendApprovalEmail`. Trường này chỉ dùng trong luồng Step Functions, không lưu thành cột trong DynamoDB). Khi bắt đầu chạy, luồng đi qua bước `WaitBeforeNotify` chờ 5 giây làm khoảng đệm nghiệp vụ ngắn trước khi phát email và minh họa trạng thái `Wait`:
 
 ```json
 {

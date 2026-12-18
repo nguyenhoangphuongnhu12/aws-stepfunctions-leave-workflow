@@ -15,8 +15,6 @@
 
 **Tài liệu đối chiếu:** [Lược đồ dữ liệu dùng chung](../../docs/data-schema.md), [Kiến trúc & dữ liệu Tuần 1](../../week_1/docs/2-architecture-and-data.md), [Kế hoạch Tuần 2](../0-plan.md)
 
-Tài liệu này chỉ ghi lại phần đã làm thật. Lược đồ bảng `LeaveRequests`, quy ước biến môi trường và các gói JSON luân chuyển xem tại [`docs/data-schema.md`](../../docs/data-schema.md). Bảng trạng thái, chính sách `Retry`/`Catch` và toàn bộ ASL thiết kế xem tại [`week_1/docs/2-architecture-and-data.md`](../../week_1/docs/2-architecture-and-data.md) (mục 2 và 4).
-
 Mọi mốc giờ trong tài liệu lấy từ đồng hồ hệ thống trên ảnh minh chứng (`UTC+07:00`) hoặc từ các trường *Last updated*, *Creation date*, *Active deployment* hiển thị trong ảnh.
 
 ---
@@ -46,18 +44,16 @@ Hai thành viên dựng song song trọn bộ 9 tài nguyên trên tài khoản 
 | Dịch vụ | Tên tài nguyên | Cấu hình chính | `590183819064` (Tuyết Như) | `170159391325` (Phương Như) |
 | :--- | :--- | :--- | :--- | :--- |
 | DynamoDB | `LeaveRequests` | PK `requestId` (`String`), `On-demand` | Có (tạo ở Tuần 1), xem [minh chứng Tuần 1](../../week_1/evidence/dynamodb-leaverequests-overview.png) | Có (bổ sung Tuần 2), [dynamodb-leaverequests-phuongnhu.png](../evidence/dynamodb-leaverequests-phuongnhu.png) |
-| SNS | `ManagerApprovalTopic` | `Standard`, subscription email `Confirmed` | Có (bổ sung Tuần 2), [sns-subscriptions-tuyetnhu.png](../evidence/sns-subscriptions-tuyetnhu.png) | Có (tạo ở Tuần 1), xem [minh chứng Tuần 1](../../week_1/evidence/manager-approval-topics-tags.png) |
-| SNS | `EmployeeNotificationTopic` | `Standard`, subscription email `Confirmed` | Có (bổ sung Tuần 2), [sns-subscriptions-tuyetnhu.png](../evidence/sns-subscriptions-tuyetnhu.png) | Có (tạo ở Tuần 1), xem [minh chứng Tuần 1](../../week_1/evidence/employee-notification-topic-tags.png) |
-| Lambda | `SubmitLeaveFunction` | Python, `LabRole`, timeout `15s`, Tags | Có, [role](../evidence/lambda-submit-leave-role.png), [tags](../evidence/lambda-submit-leave-tags.png), [env](../evidence/lambda-submit-leave-env.png) | Có, thấy qua [stepfunctions-approved.png](../evidence/stepfunctions-approved.png) |
-| Lambda | `ProcessApprovalCallbackFunction` | Python, `LabRole`, timeout `15s`, Tags | Có, [role](../evidence/lambda-process-callback-role.png), [tags](../evidence/lambda-process-callback-tags.png), [env](../evidence/lambda-process-callback-env.png) | Có, thấy qua [e2e-approved-callback.png](../evidence/e2e-approved-callback.png) |
-| Lambda | `SendApprovalEmailFunction` | Python, `LabRole`, timeout `15s`, Tags | Có, thấy qua [stepfunctions-overdue.png](../evidence/stepfunctions-overdue.png) | Có, [role](../evidence/lambda-send-approval-email-role.png), [tags](../evidence/lambda-send-approval-email-tags.png), [env](../evidence/lambda-send-approval-email-env.png) |
-| Lambda | `UpdateLeaveStatusFunction` | Python, `LabRole`, timeout `15s`, Tags | Có, thấy qua [dynamodb-overdue-error.png](../evidence/dynamodb-overdue-error.png) | Có, [role](../evidence/lambda-update-leave-status-role.png), [tags](../evidence/lambda-update-leave-status-tags.png), [env](../evidence/lambda-update-leave-status-env.png) |
+| SNS | `ManagerApprovalTopic` | `Standard`, subscription email `Confirmed` | Có (bổ sung Tuần 2), [subscriptions](../evidence/sns-subscriptions-tuyetnhu.png), [tags](../evidence/sns-manager-approval-topic-tags-tuyetnhu.png) | Có (tạo ở Tuần 1), xem [minh chứng Tuần 1](../../week_1/evidence/manager-approval-topics-tags.png) |
+| SNS | `EmployeeNotificationTopic` | `Standard`, subscription email `Confirmed` | Có (bổ sung Tuần 2), [subscriptions](../evidence/sns-subscriptions-tuyetnhu.png), [tags](../evidence/sns-employee-notification-topic-tags-tuyetnhu.png) | Có (tạo ở Tuần 1), xem [minh chứng Tuần 1](../../week_1/evidence/employee-notification-topic-tags.png) |
+| Lambda | `SubmitLeaveFunction` | Python, `LabRole`, timeout `15s`, Tags | Có, [role](../evidence/lambda-submit-leave-role.png), [tags](../evidence/lambda-submit-leave-tags.png), [env](../evidence/lambda-submit-leave-env.png), [timeout](../evidence/lambda-submit-leave-timeout.png) | Có, thấy qua [stepfunctions-approved.png](../evidence/stepfunctions-approved.png) |
+| Lambda | `ProcessApprovalCallbackFunction` | Python, `LabRole`, timeout `15s`, Tags | Có, [role](../evidence/lambda-process-callback-role.png), [tags](../evidence/lambda-process-callback-tags.png), [env](../evidence/lambda-process-callback-env.png), [timeout](../evidence/lambda-process-callback-timeout.png) | Có, thấy qua [e2e-approved-callback.png](../evidence/e2e-approved-callback.png) |
+| Lambda | `SendApprovalEmailFunction` | Python, `LabRole`, timeout `15s`, Tags | Có, thấy qua [stepfunctions-overdue.png](../evidence/stepfunctions-overdue.png) | Có, [role](../evidence/lambda-send-approval-email-role.png), [tags](../evidence/lambda-send-approval-email-tags.png), [env](../evidence/lambda-send-approval-email-env.png), [timeout](../evidence/lambda-send-approval-email-timeout.png) |
+| Lambda | `UpdateLeaveStatusFunction` | Python, `LabRole`, timeout `15s`, Tags | Có, thấy qua [dynamodb-overdue-error.png](../evidence/dynamodb-overdue-error.png) | Có, [role](../evidence/lambda-update-leave-status-role.png), [tags](../evidence/lambda-update-leave-status-tags.png), [env](../evidence/lambda-update-leave-status-env.png), [timeout](../evidence/lambda-update-leave-status-timeout.png) |
 | Step Functions | `LeaveApprovalWorkflow` | `Standard`, `LabRole`, Tags | Có, thấy qua [stepfunctions-overdue.png](../evidence/stepfunctions-overdue.png) | Có, [definition](../evidence/stepfunctions-definition.png), [tags](../evidence/stepfunctions-tags.png) |
 | API Gateway | `LeaveApprovalAPI` | `REST API` (Regional), `Lambda Proxy Integration`, stage `prod`, Tags | Có, [resources](../evidence/api-gateway-resources.png), [stage](../evidence/api-gateway-stage-prod.png), [tags](../evidence/api-gateway-tags.png) | Có, thấy qua [e2e-approved-callback.png](../evidence/e2e-approved-callback.png) |
 
-Tài nguyên tạo từ Tuần 1 (bảng `LeaveRequests` trên `590183819064`, 2 SNS Topic trên `170159391325`) không chụp lại ở Tuần 2, liên kết dẫn về [`week_1/evidence/`](../../week_1/evidence/).
-
-**Chưa có ảnh minh chứng:** timeout `15s` của 4 hàm Lambda (chưa chụp tab *General configuration*) và Tags của 2 SNS Topic bổ sung trên `590183819064`. Hai mục này làm theo kế hoạch nhưng chưa được đối chiếu bằng ảnh.
+Tài nguyên tạo từ Tuần 1 (bảng `LeaveRequests` trên `590183819064`, 2 SNS Topic trên `170159391325`) liên kết dẫn về [`week_1/evidence/`](../../week_1/evidence/).
 
 ### 2.1. Mốc thời gian theo ảnh minh chứng
 
@@ -82,6 +78,10 @@ Tài nguyên tạo từ Tuần 1 (bảng `LeaveRequests` trên `590183819064`, 2
 | 17/12 `00:43` | `170159391325` | `LeaveApprovalWorkflow` | Tab *Definition* và sơ đồ Graph | [stepfunctions-definition.png](../evidence/stepfunctions-definition.png) |
 | 17/12 `10:30` | `590183819064` | `SubmitLeaveFunction` | Execution role `LabRole` | [lambda-submit-leave-role.png](../evidence/lambda-submit-leave-role.png) |
 | 17/12 `10:31` | `590183819064` | `ProcessApprovalCallbackFunction` | Execution role `LabRole` | [lambda-process-callback-role.png](../evidence/lambda-process-callback-role.png) |
+| 18/12 `12:02` | `170159391325` | `SendApprovalEmailFunction`, `UpdateLeaveStatusFunction` | Tab *General configuration*: Timeout `15 secs` | [send-approval-email](../evidence/lambda-send-approval-email-timeout.png), [update-leave-status](../evidence/lambda-update-leave-status-timeout.png) |
+| 18/12 `12:03` | `590183819064` | `SubmitLeaveFunction` | Tab *General configuration*: Timeout `15 secs` | [lambda-submit-leave-timeout.png](../evidence/lambda-submit-leave-timeout.png) |
+| 18/12 `12:04` | `590183819064` | `ProcessApprovalCallbackFunction` | Tab *General configuration*: Timeout `15 secs` | [lambda-process-callback-timeout.png](../evidence/lambda-process-callback-timeout.png) |
+| 18/12 `12:27 – 12:28` | `590183819064` | `EmployeeNotificationTopic`, `ManagerApprovalTopic` | Tab *Tags*: `Tags (2)` đủ `Owner`, `Project`, Topic owner `590183819064`, `Standard` | [employee](../evidence/sns-employee-notification-topic-tags-tuyetnhu.png), [manager](../evidence/sns-manager-approval-topic-tags-tuyetnhu.png) |
 
 ### 2.2. Cấu hình 4 hàm Lambda trên Console
 
@@ -170,7 +170,7 @@ Toàn bộ mã nguồn nằm tại [`week_2/src/lambda/`](../src/lambda/). Mã k
 1. Nhận `requestId`, `taskToken` (`$$.Task.Token`) và thông tin đơn từ `Payload`. Thiếu `requestId` hoặc `taskToken` thì ném `ValueError` để Step Functions bắt lỗi.
 2. **Lưu `taskToken` trước khi gửi email:** `UpdateItem` có điều kiện `#status = :pending`, nên email chỉ được gửi khi đơn còn chờ duyệt.
 3. **Ghép liên kết duyệt:** mã hóa token bằng `urllib.parse.quote(task_token, safe="")` (token chứa ký tự `+`, `/`, `=`), tạo 2 URL `{API_BASE_URL}/decision?requestId=...&decision=APPROVED|REJECTED&taskToken=...`.
-4. **Gửi email:** `sns.publish` tới `MANAGER_TOPIC_ARN`, tiêu đề `[Leave Approval] Yeu cau duyet don nghi phep - <requestId>`, nội dung không dấu theo mẫu email ở [Tuần 1 mục 3.2](../../week_1/docs/2-architecture-and-data.md).
+4. **Gửi email:** `sns.publish` tới `MANAGER_TOPIC_ARN`, tiêu đề `[Leave Approval] Yeu cau duyet don nghi phep - <requestId>`, nội dung theo mẫu email ở [Tuần 1 mục 3.2](../../week_1/docs/2-architecture-and-data.md).
 5. Trả về `requestId`, `messageId`, `message`. Kết quả này không được Step Functions dùng: với `.waitForTaskToken`, bước chỉ kết thúc khi nhận `SendTaskSuccess` hoặc hết `timeoutSeconds`.
 
 ### 3.4. `UpdateLeaveStatusFunction` — [`update_leave_status_function.py`](../src/lambda/update_leave_status_function.py)
@@ -187,7 +187,9 @@ Toàn bộ mã nguồn nằm tại [`week_2/src/lambda/`](../src/lambda/). Mã k
 
 ## 4. Dựng State Machine `LeaveApprovalWorkflow`
 
-**Phụ trách:** Nguyễn Hoàng Phương Như · **Định nghĩa đã triển khai:** [`leave-approval-workflow.asl.json`](../src/step_functions/leave-approval-workflow.asl.json)
+**Phụ trách:** Nguyễn Hoàng Phương Như 
+
+**Định nghĩa đã triển khai:** [`leave-approval-workflow.asl.json`](../src/step_functions/leave-approval-workflow.asl.json)
 
 Các bước thực hiện trên Step Functions Console (tài khoản `170159391325`):
 
@@ -226,13 +228,13 @@ Khi chọn hàm Lambda ở bước 2 và 3, Console tự thêm quyền cho API G
 
 | # | Thiết kế Tuần 1 | Thực tế Tuần 2 | Lý do |
 | :---: | :--- | :--- | :--- |
-| 1 | `ProcessApprovalCallbackFunction` **đọc** bản ghi để xác minh `PENDING` và `taskToken` rồi mới gọi `SendTaskSuccess` ([Tuần 1 mục 1.1, bước 4](../../week_1/docs/2-architecture-and-data.md)) | Gộp xác minh và khóa vào **một** `UpdateItem` có điều kiện, xóa rỗng token trước khi gọi `SendTaskSuccess` (mục 3.2) | Đọc rồi mới ghi để lại khe hở: hai lượt bấm gần như cùng lúc đều đọc thấy `PENDING` và cùng gửi quyết định. `UpdateItem` có điều kiện chạy nguyên tử nên chỉ lượt đầu thắng |
+| 1 | `ProcessApprovalCallbackFunction` **đọc** bản ghi để xác minh `PENDING` và `taskToken` rồi mới gọi `SendTaskSuccess` ([Tuần 1 mục 1.1, bước 4](../../week_1/docs/2-architecture-and-data.md)) | Gộp xác minh và khóa vào **một** `UpdateItem` có điều kiện, xóa rỗng token trước khi gọi `SendTaskSuccess` (mục 3.2) | Nếu tách làm 2 bước (đọc trước, ghi sau) thì khi quản lý bấm link 2 lần liên tiếp, cả 2 lượt đều kịp đọc thấy đơn còn `PENDING` và cùng gửi quyết định cho Step Functions. Gộp kiểm tra và khóa vào 1 lệnh thì DynamoDB chỉ cho lượt bấm đầu tiên ghi được, lượt sau thấy đơn đã bị khóa nên nhận `409` |
 | 2 | Tuần 1 chỉ nêu các mã `200`, `201`, `400`, `409` ([mục 1.2](../../week_1/docs/2-architecture-and-data.md)) | Thêm `500` cho lỗi DynamoDB/Step Functions, và khôi phục `taskToken` khi `SendTaskSuccess` lỗi tạm thời | Token đã bị xóa ở bước khóa. Nếu gọi Step Functions thất bại mà không trả token lại thì đơn kẹt `PENDING`, quản lý bấm lại cũng chỉ nhận `409` |
 | 3 | `SendApprovalEmailFunction` ghi tạm `taskToken` rồi gửi email | Ghi token có điều kiện `status = PENDING`, không thỏa thì không gửi email | Tránh gửi email duyệt cho đơn đã kết thúc (ví dụ đơn đã bị chuyển `ERROR`) |
 | 4 | `requestId` luôn do hệ thống sinh | Vẫn tự sinh, nhưng chấp nhận `requestId` client gửi kèm nếu đúng định dạng, trùng thì trả `409`. Mã tự sinh bị trùng thì sinh lại tối đa 5 lần | Thuận tiện chạy lại ca kiểm thử với mã đơn biết trước. Thử lại khi trùng giúp `PutItem` có điều kiện không làm hỏng lượt gửi hợp lệ |
 | 5 | Nêu 3 mức `timeoutSeconds` (`300`, `60–120`, `86400`) nhưng chưa nói lấy từ đâu | Đọc từ biến môi trường `TIMEOUT_SECONDS` của `SubmitLeaveFunction` | Đổi thời hạn để test `OVERDUE` (`60`) rồi trả lại `300` mà không phải sửa mã hay ASL |
 | 6 | Kế hoạch Tuần 2 yêu cầu tệp `.asl.json` trên Git giữ placeholder `<..._ARN>` | Tệp đẩy lên chứa ARN thật của `170159391325` | Tệp lấy nguyên định nghĩa đã chạy thật trên Console. Cần thay Account ID khi dựng lại (mục 4) |
-| 7 | Không đề cập CORS | Hai hàm sau API tự trả `Access-Control-Allow-Origin: *` | Chuẩn bị cho việc gọi API từ trang web ở các tuần sau |
+| 7 | Không nhắc tới CORS (cơ chế trình duyệt dùng để cho phép hoặc chặn một trang web ở tên miền khác gọi API) | Hai hàm `SubmitLeaveFunction` và `ProcessApprovalCallbackFunction` trả thêm header `Access-Control-Allow-Origin: *`, tức cho phép trang web ở bất kỳ đâu gọi API | Header này chưa dùng tới vì Tuần 2 chỉ gọi API bằng `curl` và bấm link trong email, hai cách này không bị trình duyệt kiểm tra CORS. Giữ lại để nếu sau này làm trang web nộp đơn thì gọi API được ngay |
 
 Các phần còn lại (tên tài nguyên, lược đồ bảng, các state, `Retry`/`Catch`, mẫu email, quyền `LabRole`) giữ đúng thiết kế Tuần 1 và [`data-schema.md`](../../docs/data-schema.md).
 

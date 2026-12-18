@@ -15,13 +15,13 @@ Mỗi tuần có thư mục riêng ở cấp repository để giảng viên theo
 | :--- | :--- | :---: |
 | [`docs/`](docs/) | Quy ước môi trường (`us-east-1`, `LabRole`, `Tags`) và lược đồ dữ liệu dùng chung (`data-schema.md`). | Hoàn thành |
 | [`week_1/`](./week_1/) | **Tuần 1:** Nghiên cứu các dịch vụ, thiết kế kiến trúc, vẽ sơ đồ, thiết lập nền tảng (IAM `LabRole`, DynamoDB, SNS) và áp dụng thẻ (`Project`, `Owner`), kèm worklog và ảnh Learner Lab tuần 1. | Hoàn thành |
-| [`week_2/`](./week_2/) | **Tuần 2:** Triển khai các tính năng cốt lõi trên AWS (Step Functions ASL, Lambda, API Gateway, DynamoDB, SNS) và kiểm tra từng thành phần, kèm mã nguồn và worklog tuần 2. | Kế hoạch |
-| `week_3/` | **Tuần 3:** Tích hợp, bảo mật, giám sát (CloudWatch), và tự động hóa/IaC (nếu có), kèm kết quả kiểm thử luồng End-to-End và worklog tuần 3. | Kế hoạch |
+| [`week_2/`](./week_2/) | **Tuần 2:** Triển khai các tính năng cốt lõi trên AWS (Step Functions ASL, Lambda, API Gateway, DynamoDB, SNS) và kiểm tra từng thành phần, kèm mã nguồn và worklog tuần 2. | Hoàn thành |
+| [`week_3/`](./week_3/) | **Tuần 3:** Tích hợp, bảo mật, giám sát (CloudWatch), và tự động hóa/IaC (nếu có), kèm kết quả kiểm thử luồng End-to-End và worklog tuần 3. | Kế hoạch |
 | `week_4/` | **Tuần 4:** Kiểm tra tổng thể (đủ 3 kịch bản `Approve`, `Reject`, `Overdue`), tối ưu hóa chi phí, dọn dẹp tài nguyên, viết báo cáo và bản demo (≤ 10 phút), kèm worklog tuần 4. | Kế hoạch |
 
 ## Tiến độ đã xác minh
 
-- **Tuần 1:** Thiết kế kiến trúc Serverless và luồng xử lý 3 nhánh (`Approve`, `Reject`, `Overdue`); kiểm tra quyền `LabRole` tại `us-east-1`, khởi tạo bảng DynamoDB (`LeaveRequests`) và 2 SNS Topics kèm đầy đủ tag `Project` và `Owner`. Xem chi tiết tại [`week_1/worklog-week-1.md`](./week_1/worklog-week-1.md).
-- **Tuần 2:** *Đang triển khai* Viết 4 hàm Lambda (`boto3`), dựng State Machine `LeaveApprovalWorkflow` và API Gateway `LeaveApprovalAPI`, chạy thử từng hàm, kiểm thử 3 nhánh `Approve`, `Reject`, `Overdue` và nhánh lỗi `ERROR`, kèm ảnh minh chứng. Xem chi tiết tại [`week_2/worklog-week-2.md`](./week_2/worklog-week-2.md).
-- **Tuần 3:** *Chưa triển khai.*
+- **Tuần 1:** Thiết kế kiến trúc Serverless và luồng xử lý 3 nhánh (`Approve`, `Reject`, `Overdue`), kiểm tra quyền `LabRole` tại `us-east-1`, khởi tạo bảng DynamoDB (`LeaveRequests`) và 2 SNS Topics kèm đầy đủ tag `Project` và `Owner`. Xem chi tiết tại [`week_1/worklog-week-1.md`](./week_1/worklog-week-1.md).
+- **Tuần 2:** Viết 4 hàm Lambda (`boto3`), dựng State Machine `LeaveApprovalWorkflow` và API Gateway `LeaveApprovalAPI` trên cả hai tài khoản, chạy thử từng hàm, kiểm thử API (`201`, `400`, `409`) và E2E đủ 3 nhánh `Approve`, `Reject`, `Overdue` cùng nhánh lỗi `ERROR` (20/20 ca đạt), kèm 48 ảnh minh chứng. Xem chi tiết tại [`week_2/worklog-week-2.md`](./week_2/worklog-week-2.md).
+- **Tuần 3:** *Đã lập kế hoạch, chưa triển khai.* Xem kế hoạch tại [`week_3/0-plan.md`](./week_3/0-plan.md).
 - **Tuần 4:** *Chưa triển khai.*
