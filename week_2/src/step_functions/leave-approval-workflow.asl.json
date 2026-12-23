@@ -12,7 +12,7 @@
             "Resource": "arn:aws:states:::lambda:invoke.waitForTaskToken",
             "TimeoutSecondsPath": "$.timeoutSeconds",
             "Parameters": {
-                "FunctionName": "arn:aws:lambda:us-east-1:170159391325:function:SendApprovalEmailFunction",
+                "FunctionName": "<SEND_APPROVAL_EMAIL_FUNCTION_ARN>",
                 "Payload": {
                     "requestId.$": "$.requestId",
                     "employeeName.$": "$.employeeName",
@@ -121,7 +121,7 @@
                             "Type": "Task",
                             "Resource": "arn:aws:states:::lambda:invoke",
                             "Parameters": {
-                                "FunctionName": "arn:aws:lambda:us-east-1:170159391325:function:UpdateLeaveStatusFunction",
+                                "FunctionName": "<UPDATE_LEAVE_STATUS_FUNCTION_ARN>",
                                 "Payload.$": "$"
                             },
                             "ResultPath": null,
@@ -136,7 +136,7 @@
                             "Type": "Task",
                             "Resource": "arn:aws:states:::sns:publish",
                             "Parameters": {
-                                "TopicArn": "arn:aws:sns:us-east-1:170159391325:EmployeeNotificationTopic",
+                                "TopicArn": "EMPLOYEE_NOTIFICATION_TOPIC_ARN>",
                                 "Subject.$": "States.Format('[Leave Result] Ket qua don nghi phep {}: {}', $.requestId, $.status)",
                                 "Message.$": "States.Format('Xin chao {},\n\nDon nghi phep cua ban da duoc cap nhat trang thai:\n- Ma don: {}\n- Trang thai cuoi cung: {}\n- Ghi chu: {}\n- Thoi gian cap nhat: {}', $.employeeName, $.requestId, $.status, $.reviewerNote, $.updatedAt)"
                             },
@@ -175,7 +175,7 @@
             "Type": "Task",
             "Resource": "arn:aws:states:::lambda:invoke",
             "Parameters": {
-                "FunctionName": "arn:aws:lambda:us-east-1:170159391325:function:UpdateLeaveStatusFunction",
+                "FunctionName": "<UPDATE_LEAVE_STATUS_FUNCTION_ARN>",
                 "Payload": {
                     "requestId.$": "$.requestId",
                     "status": "ERROR",
