@@ -8,7 +8,7 @@ Tài liệu ghi lại các cấu hình bảo mật đã bật trong Tuần 3, k�
 
 **Tài khoản `170159391325`** (Nguyễn Hoàng Phương Như): Throttling, quyền `LabRole`, PITR, rà soát `SendApprovalEmailFunction` và `UpdateLeaveStatusFunction`, TC3-05 đến TC3-07, tồn đọng placeholder ARN.
 
-**Ảnh minh chứng:** cả nhóm có 63 ảnh trong Tuần 3 (Tuyết Như 31 ảnh, Phương Như 32 ảnh). Tài liệu này dùng 31 ảnh, các ảnh còn lại thuộc phần giám sát ở [tài liệu 2](./2-monitoring-and-alerting.md).
+**Ảnh minh chứng:** cả nhóm có 68 ảnh trong Tuần 3 (Tuyết Như 33 ảnh, Phương Như 35 ảnh). Tài liệu này dùng 31 ảnh, các ảnh còn lại thuộc phần giám sát ở [tài liệu 2](./2-monitoring-and-alerting.md).
 
 **Công cụ:** API Gateway Console, AWS CloudShell và Windows CMD (`curl -i`), trình duyệt, Step Functions Console, DynamoDB *Explore items*, CloudWatch Logs, hộp thư Gmail.
 
@@ -213,7 +213,7 @@ Danh sách subscription hiện có 4 dòng, cả 4 đều `Confirmed`: 2 email c
 
 Commit `33b5183` đã đổi các ARN thật trong [`leave-approval-workflow.asl.json`](../../week_2/src/step_functions/leave-approval-workflow.asl.json) thành placeholder, nhưng dòng 139 còn sai là `"EMPLOYEE_NOTIFICATION_TOPIC_ARN>"` (thiếu dấu `<`). Commit `c646fb1` sửa dòng này thành `"<EMPLOYEE_NOTIFICATION_TOPIC_ARN>"` và sửa các chỗ tài liệu Tuần 2 còn ghi "chứa ARN thật".
 
-Ảnh: [github-asl-placeholder-commit.png](../evidence/github-asl-placeholder-commit.png)
+Ảnh chụp thư mục `week_2/src` trên GitHub lúc 25/12 `00:11`, có commit `33b5183` đổi ARN thật thành placeholder: [github-asl-placeholder-commit.png](../evidence/github-asl-placeholder-commit.png). Commit `c646fb1` được đẩy lên sau thời điểm chụp.
 
 ## 9. Vấn đề ghi nhận
 

@@ -56,7 +56,7 @@ Bản Tuần 2 của 2 hàm Lambda vẫn giữ nguyên tại [`week_2/src/lambda
 
 ## 4. Kết quả hoàn thành & Minh chứng
 
-Tổng cộng **63 ảnh minh chứng** tại [`evidence/`](./evidence/): 31 ảnh của Tuyết Như (tài khoản `590183819064`) và 32 ảnh của Phương Như (tài khoản `170159391325`).
+Tổng cộng **68 ảnh minh chứng** tại [`evidence/`](./evidence/): 33 ảnh của Tuyết Như (tài khoản `590183819064`) và 35 ảnh của Phương Như (tài khoản `170159391325`).
 
 **Bảo mật API Gateway**
 - [x] **Request Validator:** Model 8 trường bắt buộc, `POST /leaves` dùng *Validate body*, `GET /decision` bắt buộc 3 query string, deploy lên `prod` ([model](./evidence/apigateway-leaveapprovalapi-model-leaverequestmodel.png), [POST /leaves](./evidence/apigateway-leaveapprovalapi-validator-post-leaves.png), [GET /decision](./evidence/apigateway-leaveapprovalapi-validator-get-decision.png), [deploy prod](./evidence/apigateway-leaveapprovalapi-deploy-prod.png)).
@@ -79,7 +79,7 @@ Tổng cộng **63 ảnh minh chứng** tại [`evidence/`](./evidence/): 31 ả
 
 **Giám sát bằng Amazon CloudWatch**
 - [x] **Access logs của API:** log role `LabRole`, cấu hình stage `prod` và các dòng log `201`, `400`, `409` ([log role](./evidence/apigateway-settings-cloudwatch-log-role.png), [cấu hình](./evidence/apigateway-prod-access-logs-config.png), [log events](./evidence/cloudwatch-apigateway-access-logs-events.png)).
-- [x] **Logging của State Machine:** mức `ERROR`, không tích *Include execution data* ([cấu hình](./evidence/stepfunctions-leaveapprovalworkflow-logging-config.png), [log group](./evidence/cloudwatch-loggroup-vendedlogs-states.png)).
+- [x] **Logging của State Machine:** mức `ERROR`, không tích *Include execution data* ([cấu hình](./evidence/stepfunctions-leaveapprovalworkflow-logging-config.png), [log group](./evidence/cloudwatch-loggroup-vendedlogs-states.png)). State Machine bị xóa nhầm và được tạo lại lúc 23:43:30 ngày 24/12, Logging và 2 Tags được bật lại như cũ ([Logging sau khi tạo lại](./evidence/stepfunctions-leaveapprovalworkflow-logging-after-recreate.png), [Tags sau khi tạo lại](./evidence/stepfunctions-leaveapprovalworkflow-tags-after-recreate.png)).
 - [x] **Retention `1 week`:** [log group trên tài khoản Tuyết Như](./evidence/cloudwatch-loggroups-tn-retention-7d.png), [log group trên tài khoản Phương Như](./evidence/cloudwatch-loggroups-pn-retention-7d.png).
 - [x] **Logs Insights:** truy vấn 1 ra 2 dòng `400` và `409` của `POST /leaves`, truy vấn 2 ra 2 lượt `409` của `REQ-20261224-EW2R` ([truy vấn 4XX/5XX](./evidence/cloudwatch-logsinsights-query-4xx-5xx.png), [truy vấn 409](./evidence/cloudwatch-logsinsights-query-409-requestid.png)).
 - [x] **`LeaveWorkflowAlertTopic`:** [chi tiết](./evidence/sns-leaveworkflowalerttopic-details.png), [tags](./evidence/sns-leaveworkflowalerttopic-tags.png), [subscription `Confirmed`](./evidence/sns-leaveworkflowalerttopic-subscription-confirmed.png).
@@ -87,13 +87,13 @@ Tổng cộng **63 ảnh minh chứng** tại [`evidence/`](./evidence/): 31 ả
 - [x] **Dashboard `LeaveWorkflowDashboard`:** đủ 5 widget ([dashboard](./evidence/cloudwatch-dashboard-leaveworkflowdashboard.png)).
 
 **Kích hoạt thử Alarm**
-- [x] **`LeaveWorkflow-Api5XX`:** xóa tạm biến `TABLE_NAME` của `SubmitLeaveFunction`, API trả `500` lúc 00:15 ngày 25/12, Alarm chuyển `In alarm` lúc 00:16 và gửi email. Sau khi thêm lại biến, đơn `REQ-20261224-SQWE` trả `201` và Alarm về `OK` lúc 00:20 ([xóa biến](./evidence/lambda-submitleavefunction-env-table-name-removed.png), [API trả 500](./evidence/apigateway-leaves-5xx-trigger.png), [In alarm](./evidence/cloudwatch-alarm-api5xx-in-alarm.png), [email cảnh báo](./evidence/email-alert-api5xx.png), [đã khôi phục](./evidence/lambda-submitleavefunction-env-restored.png)).
-- [x] **`LeaveWorkflow-SfnExecutionsFailed` và `LeaveWorkflow-LambdaErrors`:** đổi tạm `MANAGER_TOPIC_ARN` của `SendApprovalEmailFunction` thành `ManagerApprovalTopic-NotExist` lúc 23:05 ngày 24/12. Đơn `REQ-20261224-L6EX` chạy vào `SystemErrorFail` (execution `Failed`) và được ghi `ERROR`, 2 Alarm chuyển `In alarm` lúc 23:07 và gửi email. Biến được khôi phục lúc 23:17, cả 3 Alarm về `OK` ([đổi biến](./evidence/lambda-sendapprovalemail-env-wrong-topic-arn.png), [execution lỗi](./evidence/stepfunctions-leaveapprovalworkflow-error-branch.png), [DynamoDB `ERROR`](./evidence/dynamodb-leaverequests-status-error.png), [Sfn In alarm](./evidence/cloudwatch-alarm-sfnexecutionsfailed-in-alarm.png), [Lambda In alarm](./evidence/cloudwatch-alarm-lambdaerrors-in-alarm.png), [email Sfn](./evidence/email-alert-sfn.png), [email Lambda](./evidence/email-alert-lambda.png), [đã khôi phục](./evidence/lambda-sendapprovalemail-env-restored.png), [3 Alarm OK](./evidence/cloudwatch-alarms-all-ok.png)).
+- [x] **`LeaveWorkflow-Api5XX`:** xóa tạm biến `TABLE_NAME` của `SubmitLeaveFunction`, API trả `500` lúc 00:15 ngày 25/12, Alarm chuyển `In alarm` lúc 00:16 và gửi email. Sau khi thêm lại biến, đơn `REQ-20261224-SQWE` trả `201` và Alarm về `OK` lúc 00:20 ([xóa biến](./evidence/lambda-submitleavefunction-env-table-name-removed.png), [API trả 500](./evidence/apigateway-leaves-5xx-trigger.png), [In alarm](./evidence/cloudwatch-alarm-api5xx-in-alarm.png), [email cảnh báo](./evidence/email-alert-api5xx.png), [đã khôi phục](./evidence/lambda-submitleavefunction-env-restored.png), [201 sau khi khôi phục](./evidence/apigateway-leaves-201-after-restore.png), [3 Alarm OK](./evidence/cloudwatch-alarms-tn-all-ok.png)).
+- [x] **`LeaveWorkflow-SfnExecutionsFailed` và `LeaveWorkflow-LambdaErrors`:** đổi tạm `MANAGER_TOPIC_ARN` của `SendApprovalEmailFunction` thành `ManagerApprovalTopic-NotExist` lúc 23:05 ngày 24/12. Đơn `REQ-20261224-L6EX` chạy vào `SystemErrorFail` (execution `Failed`) và được ghi `ERROR`, 2 Alarm chuyển `In alarm` lúc 23:07 và gửi email. Biến được khôi phục khoảng 23:13, cả 3 Alarm về `OK` lúc 23:47. Đơn kiểm tra lại `REQ-20261224-C8X8` gửi email thành công và kết thúc `Succeeded` ([đổi biến](./evidence/lambda-sendapprovalemail-env-wrong-topic-arn.png), [execution lỗi](./evidence/stepfunctions-leaveapprovalworkflow-error-branch.png), [DynamoDB `ERROR`](./evidence/dynamodb-leaverequests-status-error.png), [Sfn In alarm](./evidence/cloudwatch-alarm-sfnexecutionsfailed-in-alarm.png), [Lambda In alarm](./evidence/cloudwatch-alarm-lambdaerrors-in-alarm.png), [email Sfn](./evidence/email-alert-sfn.png), [email Lambda](./evidence/email-alert-lambda.png), [đã khôi phục](./evidence/lambda-sendapprovalemail-env-restored.png), [3 Alarm OK](./evidence/cloudwatch-alarms-all-ok.png), [đơn kiểm tra lại](./evidence/stepfunctions-leaveapprovalworkflow-after-restore.png)).
 
 **Xử lý tồn đọng Tuần 2**
 - [x] **Đơn `REQ-20261216-8FQA`:** execution chạy theo bản ASL cũ nên ghi `TIMED_OUT` thay vì `OVERDUE`. Bản ghi được giữ lại và ghi chú là dữ liệu thử ([execution](./evidence/stepfunctions-req-20261216-8fqa-timed-out.png), [bản ghi đã ghi chú](./evidence/dynamodb-leaverequests-8fqa-resolved.png)).
 - [x] **Subscription:** cả 4 subscription trên `590183819064` đều `Confirmed`, ảnh chụp ngày 22/12 khi xử lý tồn đọng Tuần 2 ([subscriptions](./evidence/sns-subscriptions-all-confirmed.png)).
-- [x] **Placeholder ARN:** commit `33b5183` đổi các ARN thật trong tệp ASL thành placeholder, commit `c646fb1` sửa dòng 139 thành `<EMPLOYEE_NOTIFICATION_TOPIC_ARN>` ([commit trên GitHub](./evidence/github-asl-placeholder-commit.png)).
+- [x] **Placeholder ARN:** commit `33b5183` đổi các ARN thật trong tệp ASL thành placeholder, commit `c646fb1` sửa dòng 139 thành `<EMPLOYEE_NOTIFICATION_TOPIC_ARN>`. Ảnh chụp thư mục `week_2/src` trên GitHub có commit `33b5183` ([commit trên GitHub](./evidence/github-asl-placeholder-commit.png)).
 
 ## 5. Tài liệu Tuần 3
 
@@ -109,7 +109,7 @@ Tổng hợp phân công của hai thành viên, nhật ký chi tiết theo mố
 
 ## 7. Kế hoạch Tuần 4
 
-Tuần 4 tập trung vào kiểm tra tổng thể, tối ưu chi phí, dọn dẹp tài nguyên, báo cáo cuối và video demo. Kế hoạch chi tiết sẽ được cập nhật tại `week_4/0-plan.md`.
+Tuần 4 tập trung vào kiểm tra tổng thể, tối ưu chi phí, dọn dẹp tài nguyên, báo cáo cuối và video demo. Kế hoạch chi tiết xem tại [`week_4/0-plan.md`](../week_4/0-plan.md).
 
 ---
 

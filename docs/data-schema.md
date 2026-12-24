@@ -18,13 +18,13 @@ Toàn bộ tài nguyên của đồ án được khởi tạo thống nhất tr�
 | **Môi trường triển khai** | AWS Academy Learner Lab | Tài khoản thực hành học phần Điện toán đám mây (`CLCO332779`) |
 | **Vùng triển khai (Region)** | `us-east-1` (N. Virginia) | Bắt buộc đồng nhất trên tất cả dịch vụ để tránh lỗi gọi chéo vùng |
 | **Vai trò thực thi (IAM Role)** | `LabRole` | Dùng chung cho toàn bộ hàm Lambda và Step Functions, không tự tạo Role mới |
-| **Thẻ quản lý (Tags)** | `Project = LeaveWorkflow`<br>`Owner = 24110041_24110042` | Gắn bắt buộc cho mọi tài nguyên khởi tạo (DynamoDB, SNS, Lambda, Step Functions, API Gateway) |
+| **Thẻ quản lý (Tags)** | `Project = LeaveWorkflow`<br>`Owner = 24110041_24110042` | Gắn bắt buộc cho mọi tài nguyên khởi tạo (DynamoDB, SNS, Lambda, Step Functions, API Gateway, CloudWatch Logs, CloudWatch Alarm). Riêng CloudWatch Dashboard không hỗ trợ Tags |
 
 ## 2. Quy ước tài nguyên và biến môi trường (Tuần 1 đến Tuần 4)
 
 ### 2.1. Danh sách tài nguyên trên AWS
 
-Bảng dưới đây chốt tên chính thức của 9 tài nguyên cốt lõi dùng chung cho cả hai tài khoản Learner Lab (3 tài nguyên hoàn thành ở Tuần 1 và 6 tài nguyên hoàn thành ở Tuần 2). Các tài nguyên giám sát và tự động hóa của Tuần 3 (CloudWatch, IaC nếu có) sẽ được bổ sung khi triển khai Tuần 3. Tuần 4 không tạo tài nguyên mới mà dùng bảng này để kiểm tra và dọn dẹp.
+Bảng dưới đây chốt tên chính thức của 16 tài nguyên dùng chung cho cả hai tài khoản Learner Lab (3 tài nguyên hoàn thành ở Tuần 1, 6 tài nguyên hoàn thành ở Tuần 2 và 7 tài nguyên giám sát hoàn thành ở Tuần 3). Tuần 4 không tạo tài nguyên mới mà dùng bảng này để kiểm tra và dọn dẹp.
 
 | Dịch vụ AWS | Tên tài nguyên | Trạng thái | Chức năng chính |
 | :--- | :--- | :---: | :--- |
@@ -37,6 +37,13 @@ Bảng dưới đây chốt tên chính thức của 9 tài nguyên cốt lõi d
 | **AWS Lambda** | `ProcessApprovalCallbackFunction` | Hoàn thành | Kiểm tra hợp lệ phản hồi từ quản lý và gọi `SendTaskSuccess` |
 | **AWS Lambda** | `UpdateLeaveStatusFunction` | Hoàn thành | Cập nhật trạng thái cuối cùng lên DynamoDB và xóa rỗng `taskToken` |
 | **Amazon API Gateway** | `LeaveApprovalAPI` | Hoàn thành | REST API mở 2 tuyến giao tiếp: `POST /leaves` và `GET /decision` |
+| **Amazon SNS** | `LeaveWorkflowAlertTopic` | Hoàn thành | Kênh gửi email cảnh báo khi CloudWatch Alarm chuyển sang `In alarm` |
+| **Amazon CloudWatch Logs** | `/aws/apigateway/LeaveApprovalAPI-prod` | Hoàn thành | Access logs của stage `prod` (không ghi query string nên không lộ `taskToken`) |
+| **Amazon CloudWatch Logs** | `/aws/vendedlogs/states/LeaveApprovalWorkflow` | Hoàn thành | Log mức `ERROR` của State Machine, tắt *Include execution data* |
+| **Amazon CloudWatch** | `LeaveWorkflow-Api5XX` | Hoàn thành | Alarm khi API trả lỗi `5XX` |
+| **Amazon CloudWatch** | `LeaveWorkflow-SfnExecutionsFailed` | Hoàn thành | Alarm khi execution của State Machine thất bại |
+| **Amazon CloudWatch** | `LeaveWorkflow-LambdaErrors` | Hoàn thành | Alarm tổng lỗi của 4 hàm Lambda (`SUM([m1,m2,m3,m4])`) |
+| **Amazon CloudWatch** | `LeaveWorkflowDashboard` | Hoàn thành | Dashboard giám sát tổng hợp Step Functions, Lambda, API Gateway và trạng thái 3 Alarm |
 
 ### 2.2. Quy ước biến môi trường (Environment Variables) cho AWS Lambda
 
