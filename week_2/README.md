@@ -43,7 +43,7 @@ Tên tài nguyên và biến môi trường thống nhất theo [lược đồ d
 | [`src/lambda/process_approval_callback.py`](./src/lambda/process_approval_callback.py) | `ProcessApprovalCallbackFunction` |
 | [`src/lambda/send_approval_email_function.py`](./src/lambda/send_approval_email_function.py) | `SendApprovalEmailFunction` |
 | [`src/lambda/update_leave_status_function.py`](./src/lambda/update_leave_status_function.py) | `UpdateLeaveStatusFunction` |
-| [`src/step_functions/leave-approval-workflow.asl.json`](./src/step_functions/leave-approval-workflow.asl.json) | Định nghĩa ASL của `LeaveApprovalWorkflow` (chứa ARN của tài khoản `170159391325`, cần thay Account ID khi triển khai trên tài khoản khác) |
+| [`src/step_functions/leave-approval-workflow.asl.json`](./src/step_functions/leave-approval-workflow.asl.json) | Định nghĩa ASL của `LeaveApprovalWorkflow` (dùng placeholder `<..._ARN>`, cần thay bằng ARN thật của tài khoản khi triển khai) |
 
 ## 4. Kết quả hoàn thành & Minh chứng
 

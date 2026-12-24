@@ -201,7 +201,7 @@ Các bước thực hiện trên Step Functions Console (tài khoản `170159391
 
 Cấu trúc state, cách truyền dữ liệu (`ResultPath = $.approvalResult`, `$.errorInfo`) và chính sách `Retry`/`Catch` giữ đúng thiết kế ở [Tuần 1 mục 2.1 – 2.3](../../week_1/docs/2-architecture-and-data.md), không thay đổi khi triển khai. Bốn nhánh kết thúc đã chạy thật và được đối chiếu tại [Kiểm thử Tuần 2](./2-testing-and-verification.md).
 
-**Lưu ý khi triển khai lại:** tệp `.asl.json` hiện chứa ARN thật của tài khoản `170159391325`. Khi dựng trên tài khoản khác, thay `170159391325` bằng Account ID của mình trước khi dán vào Step Functions.
+**Lưu ý khi triển khai lại:** tệp `.asl.json` trên Git dùng 4 placeholder `<SEND_APPROVAL_EMAIL_FUNCTION_ARN>`, `<UPDATE_LEAVE_STATUS_FUNCTION_ARN>` (2 chỗ) và `<EMPLOYEE_NOTIFICATION_TOPIC_ARN>`. Trước khi dán vào Step Functions, thay các placeholder này bằng ARN thật của tài khoản mình.
 
 ---
 
@@ -233,7 +233,7 @@ Khi chọn hàm Lambda ở bước 2 và 3, Console tự thêm quyền cho API G
 | 3 | `SendApprovalEmailFunction` ghi tạm `taskToken` rồi gửi email | Ghi token có điều kiện `status = PENDING`, không thỏa thì không gửi email | Tránh gửi email duyệt cho đơn đã kết thúc (ví dụ đơn đã bị chuyển `ERROR`) |
 | 4 | `requestId` luôn do hệ thống sinh | Vẫn tự sinh, nhưng chấp nhận `requestId` client gửi kèm nếu đúng định dạng, trùng thì trả `409`. Mã tự sinh bị trùng thì sinh lại tối đa 5 lần | Thuận tiện chạy lại ca kiểm thử với mã đơn biết trước. Thử lại khi trùng giúp `PutItem` có điều kiện không làm hỏng lượt gửi hợp lệ |
 | 5 | Nêu 3 mức `timeoutSeconds` (`300`, `60–120`, `86400`) nhưng chưa nói lấy từ đâu | Đọc từ biến môi trường `TIMEOUT_SECONDS` của `SubmitLeaveFunction` | Đổi thời hạn để test `OVERDUE` (`60`) rồi trả lại `300` mà không phải sửa mã hay ASL |
-| 6 | Kế hoạch Tuần 2 yêu cầu tệp `.asl.json` trên Git giữ placeholder `<..._ARN>` | Tệp đẩy lên chứa ARN thật của `170159391325` | Tệp lấy nguyên định nghĩa đã chạy thật trên Console. Cần thay Account ID khi dựng lại (mục 4) |
+| 6 | Kế hoạch Tuần 2 yêu cầu tệp `.asl.json` trên Git giữ placeholder `<..._ARN>` | Bản đẩy lên đầu tiên chứa ARN thật của `170159391325` | Tệp lấy nguyên định nghĩa đã chạy thật trên Console. Tuần 3 đã thay ARN thật bằng placeholder `<..._ARN>` (mục 4) |
 | 7 | Không nhắc tới CORS (cơ chế trình duyệt dùng để cho phép hoặc chặn một trang web ở tên miền khác gọi API) | Hai hàm `SubmitLeaveFunction` và `ProcessApprovalCallbackFunction` trả thêm header `Access-Control-Allow-Origin: *`, tức cho phép trang web ở bất kỳ đâu gọi API | Header này chưa dùng tới vì Tuần 2 chỉ gọi API bằng `curl` và bấm link trong email, hai cách này không bị trình duyệt kiểm tra CORS. Giữ lại để nếu sau này làm trang web nộp đơn thì gọi API được ngay |
 
 Các phần còn lại (tên tài nguyên, lược đồ bảng, các state, `Retry`/`Catch`, mẫu email, quyền `LabRole`) giữ đúng thiết kế Tuần 1 và [`data-schema.md`](../../docs/data-schema.md).

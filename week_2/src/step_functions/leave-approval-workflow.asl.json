@@ -136,7 +136,7 @@
                             "Type": "Task",
                             "Resource": "arn:aws:states:::sns:publish",
                             "Parameters": {
-                                "TopicArn": "EMPLOYEE_NOTIFICATION_TOPIC_ARN>",
+                                "TopicArn": "<EMPLOYEE_NOTIFICATION_TOPIC_ARN>",
                                 "Subject.$": "States.Format('[Leave Result] Ket qua don nghi phep {}: {}', $.requestId, $.status)",
                                 "Message.$": "States.Format('Xin chao {},\n\nDon nghi phep cua ban da duoc cap nhat trang thai:\n- Ma don: {}\n- Trang thai cuoi cung: {}\n- Ghi chu: {}\n- Thoi gian cap nhat: {}', $.employeeName, $.requestId, $.status, $.reviewerNote, $.updatedAt)"
                             },
