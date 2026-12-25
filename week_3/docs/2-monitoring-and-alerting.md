@@ -12,7 +12,7 @@ Tài liệu ghi lại phần giám sát của Tuần 3 theo [kế hoạch tuần
 
 **Môi trường áp dụng:** AWS Academy Learner Lab, vùng `us-east-1`, dùng `LabRole`.
 
-**Công cụ:** CloudWatch Console (Logs, Logs Insights, Alarms, Dashboards), API Gateway Console, Step Functions Console, Lambda Console, AWS CloudShell (`curl -i`), DynamoDB *Explore items*, hộp thư Gmail.
+**Công cụ:** CloudWatch Console (Logs, Logs Insights, Alarms, Dashboards), API Gateway Console, Step Functions Console, Lambda Console, AWS CloudShell và Windows CMD (`curl -i`), DynamoDB *Explore items*, hộp thư Gmail.
 
 **Ảnh minh chứng:** cả nhóm có 68 ảnh trong Tuần 3. Tài liệu này dùng 38 ảnh, trong đó ảnh access log dùng chung với [tài liệu 1](./1-security-and-integration.md).
 
@@ -170,7 +170,7 @@ Thông số đầy đủ của 3 Alarm ghi ở [`alarms.md`](../src/cloudwatch/a
 
 ## 6. Dashboard `LeaveWorkflowDashboard` (TN)
 
-Dashboard có 5 widget. JSON nguồn đã xuất vào [`leave-workflow-dashboard.json`](../src/cloudwatch/leave-workflow-dashboard.json).
+Dashboard có 5 widget, gồm 4 biểu đồ ở hàng trên và 1 widget trạng thái 3 Alarm ở hàng dưới. JSON nguồn đã xuất vào [`leave-workflow-dashboard.json`](../src/cloudwatch/leave-workflow-dashboard.json).
 
 | Widget | Loại | Nội dung |
 | :--- | :--- | :--- |

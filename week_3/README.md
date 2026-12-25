@@ -37,7 +37,7 @@
 | **Amazon CloudWatch** | `LeaveWorkflow-Api5XX` | `5XXError >= 1` của `LeaveApprovalAPI` stage `prod`, `Sum`, `1 minute` | Tuyết Như (`24110041`) |
 | **Amazon CloudWatch** | `LeaveWorkflow-SfnExecutionsFailed` | `ExecutionsFailed >= 1` của `LeaveApprovalWorkflow`, `Sum`, `1 minute` | Phương Như (`24110042`) |
 | **Amazon CloudWatch** | `LeaveWorkflow-LambdaErrors` | `SUM([m1,m2,m3,m4]) >= 1` trên metric `Errors` của 4 hàm, `1 minute` | Phương Như (`24110042`) |
-| **Amazon CloudWatch** | `LeaveWorkflowDashboard` | 5 widget: Step Functions, Lambda Errors, Lambda Duration, API Gateway, trạng thái 3 Alarm | Tuyết Như (`24110041`) |
+| **Amazon CloudWatch** | `LeaveWorkflowDashboard` | 5 widget gồm 4 biểu đồ (Step Functions, Lambda Errors, Lambda Duration, API Gateway) và 1 widget trạng thái 3 Alarm | Tuyết Như (`24110041`) |
 
 Mỗi người chụp minh chứng trên tài khoản của mình: Tuyết Như trên `590183819064`, Phương Như trên `170159391325`. Các tài nguyên mới đều gắn đủ 2 Tags, riêng Dashboard không có mục Tags. Tên tài nguyên thống nhất theo [lược đồ dữ liệu dùng chung](../docs/data-schema.md).
 
@@ -85,7 +85,7 @@ Tổng cộng **68 ảnh minh chứng** tại [`evidence/`](./evidence/): 33 ả
 - [x] **Logs Insights:** truy vấn 1 ra 2 dòng `400` và `409` của `POST /leaves`, truy vấn 2 ra 2 lượt `409` của `REQ-20261224-EW2R` ([truy vấn 4XX/5XX](./evidence/cloudwatch-logsinsights-query-4xx-5xx.png), [truy vấn 409](./evidence/cloudwatch-logsinsights-query-409-requestid.png)).
 - [x] **`LeaveWorkflowAlertTopic`:** [chi tiết](./evidence/sns-leaveworkflowalerttopic-details.png), [tags](./evidence/sns-leaveworkflowalerttopic-tags.png), [subscription `Confirmed`](./evidence/sns-leaveworkflowalerttopic-subscription-confirmed.png).
 - [x] **3 Alarm:** `LeaveWorkflow-Api5XX` ([cấu hình](./evidence/cloudwatch-alarm-api5xx-config.png), [tags](./evidence/cloudwatch-alarm-api5xx-tags.png)), `LeaveWorkflow-SfnExecutionsFailed` ([cấu hình](./evidence/cloudwatch-alarm-sfnexecutionsfailed-config.png), [tags](./evidence/cloudwatch-alarm-sfnexecutionsfailed-tags.png)), `LeaveWorkflow-LambdaErrors` ([cấu hình](./evidence/cloudwatch-alarm-lambdaerrors-config.png), [tags](./evidence/cloudwatch-alarm-lambdaerrors-tags.png)).
-- [x] **Dashboard `LeaveWorkflowDashboard`:** đủ 5 widget ([dashboard](./evidence/cloudwatch-dashboard-leaveworkflowdashboard.png)).
+- [x] **Dashboard `LeaveWorkflowDashboard`:** đủ 5 widget, gồm 4 biểu đồ và 1 widget trạng thái 3 Alarm ([dashboard](./evidence/cloudwatch-dashboard-leaveworkflowdashboard.png)).
 
 **Kích hoạt thử Alarm**
 - [x] **`LeaveWorkflow-Api5XX`:** xóa tạm biến `TABLE_NAME` của `SubmitLeaveFunction`, API trả `500` lúc 00:15 ngày 25/12, Alarm chuyển `In alarm` lúc 00:16 và gửi email. Sau khi thêm lại biến, đơn `REQ-20261224-SQWE` trả `201` và Alarm về `OK` lúc 00:20 ([xóa biến](./evidence/lambda-submitleavefunction-env-table-name-removed.png), [API trả 500](./evidence/apigateway-leaves-5xx-trigger.png), [In alarm](./evidence/cloudwatch-alarm-api5xx-in-alarm.png), [email cảnh báo](./evidence/email-alert-api5xx.png), [đã khôi phục](./evidence/lambda-submitleavefunction-env-restored.png), [201 sau khi khôi phục](./evidence/apigateway-leaves-201-after-restore.png), [3 Alarm OK](./evidence/cloudwatch-alarms-tn-all-ok.png)).
