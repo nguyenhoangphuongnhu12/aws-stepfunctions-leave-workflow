@@ -1,7 +1,7 @@
 # Kế hoạch & Phân công công việc - Tuần 3
 
 - **Đề tài:** Leave Request Approval Workflow with AWS Step Functions (Group: Serverless)
-- **Thời gian thực hiện:** 19/12/2026 - 24/12/2026
+- **Thời gian thực hiện:** 19/12/2026 - 25/12/2026
 - **Sinh viên thực hiện:**
 1. Huỳnh Trương Tuyết Như - MSSV: `24110041`
 2. Nguyễn Hoàng Phương Như - MSSV: `24110042`
@@ -35,4 +35,4 @@
 
 ---
 
-Tài liệu Kế hoạch tuần 4 gồm kiểm tra tổng thể, tối ưu chi phí, dọn dẹp tài nguyên, báo cáo cuối và video demo sẽ được cập nhật tại `week_4` khi nhóm bắt đầu giai đoạn tiếp theo.
+Kế hoạch Tuần 4 gồm kiểm tra tổng thể, tối ưu chi phí, dọn dẹp tài nguyên, báo cáo cuối và video demo xem tại [`week_4/0-plan.md`](../week_4/0-plan.md).

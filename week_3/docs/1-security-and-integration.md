@@ -1,6 +1,8 @@
 # Tuần 3 - Bảo mật và Kiểm thử tích hợp
 
-**Thời gian thực hiện:** 23/12/2026 - 25/12/2026
+**Ngày chuẩn bị:** 23/12/2026
+
+**Ngày hoàn thành:** 25/12/2026
 
 Tài liệu ghi lại các cấu hình bảo mật đã bật trong Tuần 3, kết quả 7 ca kiểm thử tích hợp chạy sau khi bật bảo mật và cách xử lý 3 việc còn tồn đọng từ Tuần 2. Mọi kết quả đều lấy từ ảnh tại [`week_3/evidence/`](../evidence/). Giờ ghi trong tài liệu là giờ Việt Nam (`UTC+07:00`) theo đồng hồ trên ảnh.
 
@@ -31,11 +33,15 @@ Schema của Model lưu tại [`src/api_gateway/leave-request-model.json`](../sr
 
 Model chưa kiểm tra được `startDate <= endDate`. Điều kiện này vẫn do mã kiểm tra (trả lỗi `startDate khong duoc lon hon endDate`).
 
+---
+
 ## 2. Throttling stage `prod` (`170159391325`)
 
 Stage `prod` của `LeaveApprovalAPI` đặt `Rate 10` yêu cầu/giây và `Burst 20`. Console báo *Successfully updated stage 'prod'* lúc 23/12 `21:44`. Cấu hình này không cần deploy lại API.
 
 Ảnh: [apigateway-leaveapprovalapi-prod-throttling.png](../evidence/apigateway-leaveapprovalapi-prod-throttling.png)
+
+---
 
 ## 3. Mã hóa dữ liệu lưu trữ (`590183819064`)
 
@@ -47,11 +53,15 @@ Stage `prod` của `LeaveApprovalAPI` đặt `Rate 10` yêu cầu/giây và `Bur
 
 Theo kế hoạch, nhóm chỉ ghi nhận trạng thái và chưa bật mã hóa SNS trong Tuần 3. Hướng xử lý khi cần là bật server-side encryption cho 2 Topic với khóa `aws/sns`.
 
+---
+
 ## 4. Point-in-time recovery cho bảng `LeaveRequests` (`170159391325`)
 
 PITR ở trạng thái `On`, thời gian lưu `35` ngày, *Earliest restore date* là 23/12/2026 `22:13:37`. Khi ghi nhầm hoặc xóa nhầm bản ghi, bảng có thể khôi phục về một thời điểm bất kỳ trong khoảng này.
 
 Ảnh: [dynamodb-leaverequests-pitr-enabled.png](../evidence/dynamodb-leaverequests-pitr-enabled.png)
+
+---
 
 ## 5. Quyền `LabRole` và giới hạn của Learner Lab (`170159391325`)
 
@@ -103,6 +113,8 @@ Mã của 2 hàm chỉ gọi `update_item` và `publish`, không gọi thêm d�
 
 Policy của `UpdateLeaveStatusFunction` giống vậy nhưng bỏ khối `sns:Publish` và đổi tên log group.
 
+---
+
 ## 6. Rà soát log của 4 hàm Lambda
 
 Tiêu chí: mã không được in `taskToken`, `employeeEmail`, `managerEmail` hoặc in cả `event`. Câu lỗi trong `raise` và phản hồi trả cho người dùng cũng không được chứa các dữ liệu này.
@@ -121,6 +133,8 @@ Tiêu chí: mã không được in `taskToken`, `employeeEmail`, `managerEmail` 
 - Log stream `2026/12/17/[$LATEST]...` của `SendApprovalEmailFunction` chỉ có `INIT_START`, `START`, `END`, `REPORT`. Nhóm tận dụng log của lần chạy ngày 17/12 (Tuần 2) vì mã của hàm này không thay đổi trong Tuần 3, ảnh chụp lúc 23/12 `22:26` ([cloudwatch-sendapprovalemail-log-no-tasktoken.png](../evidence/cloudwatch-sendapprovalemail-log-no-tasktoken.png)).
 
 `taskToken` có trong email gửi quản lý là đúng thiết kế, vì link Approve và Reject cần token. Phần cần kiểm tra là log, không phải email.
+
+---
 
 ## 7. Kiểm thử tích hợp sau khi bật bảo mật
 
@@ -195,6 +209,8 @@ Bảng `LeaveRequests` quét lúc 24/12 `21:39` chỉ có một trạng thái cu
 - **DynamoDB:** bản ghi `status = REJECTED`, `taskToken = <empty>` ([dynamodb-leaverequests-e2e-rejected.png](../evidence/dynamodb-leaverequests-e2e-rejected.png)).
 - **Email nhân viên:** nhận lúc 24/12 `21:27`, tiêu đề `[Leave Result] Ket qua don nghi phep REQ-20261224-CEHR: REJECTED` ([email-employee-e2e-rejected.png](../evidence/email-employee-e2e-rejected.png)).
 
+---
+
 ## 8. Xử lý tồn đọng Tuần 2
 
 ### 8.1. Đơn `REQ-20261216-8FQA` kết thúc `TIMED_OUT` (`590183819064`)
@@ -215,14 +231,18 @@ Commit `33b5183` đã đổi các ARN thật trong [`leave-approval-workflow.asl
 
 Ảnh chụp thư mục `week_2/src` trên GitHub lúc 25/12 `00:11`, có commit `33b5183` đổi ARN thật thành placeholder: [github-asl-placeholder-commit.png](../evidence/github-asl-placeholder-commit.png). Commit `c646fb1` được đẩy lên sau thời điểm chụp.
 
+---
+
 ## 9. Vấn đề ghi nhận
 
-1. **Ca chưa kiểm thử:** nhánh `500` khi `SendTaskSuccess` gặp lỗi tạm thời chưa được kiểm thử. Ca này khó giả lập trên Console nếu không sửa mã nguồn.
-2. **SNS chưa mã hóa:** 2 Topic `ManagerApprovalTopic` và `EmployeeNotificationTopic` vẫn `Disabled` (mục 3).
-3. **Chưa đạt quyền tối thiểu:** do Learner Lab chặn tạo Role, mọi tài nguyên vẫn dùng chung `LabRole` (mục 5).
-4. **Ảnh log `SendApprovalEmailFunction`:** nhóm tận dụng log stream ngày 17/12 của Tuần 2 thay cho log stream ngày 21-24/12 như kế hoạch, vì mã hàm không đổi nên kết quả rà soát vẫn giữ nguyên (mục 6).
-5. **Ảnh subscription:** ảnh `sns-subscriptions-all-confirmed.png` chụp ngày 22/12 `21:22` vì đây là việc xử lý tồn đọng của Tuần 2, làm trước khi bắt đầu các nhiệm vụ Tuần 3 (mục 8.2).
+| # | Vấn đề | Mục / Ảnh liên quan | Hướng xử lý |
+| :---: | :--- | :--- | :--- |
+| 1 | Nhánh `500` khi `SendTaskSuccess` gặp lỗi tạm thời chưa được kiểm thử. Ca này khó giả lập trên Console nếu không sửa mã nguồn. | Mục 6, mục 7 | Ghi nhận trong báo cáo cuối theo [kế hoạch Tuần 4](../../week_4/0-plan.md). |
+| 2 | 2 Topic `ManagerApprovalTopic` và `EmployeeNotificationTopic` có Encryption `Disabled`. | Mục 3, [sns-managerapprovaltopic-encryption.png](../evidence/sns-managerapprovaltopic-encryption.png), [sns-employeenotificationtopic-encryption.png](../evidence/sns-employeenotificationtopic-encryption.png) | Bật server-side encryption cho 2 Topic với khóa `aws/sns` khi cần. |
+| 3 | Learner Lab chặn tạo Role nên mọi tài nguyên vẫn dùng chung `LabRole`, chưa đạt quyền tối thiểu. | Mục 5, [iam-createrole-access-denied.png](../evidence/iam-createrole-access-denied.png) | Bù bằng 7 biện pháp ở mục 5, đề xuất policy riêng cho môi trường thật. |
+| 4 | Ảnh log của `SendApprovalEmailFunction` dùng log stream ngày 17/12 của Tuần 2 thay cho log stream ngày 21-24/12 như kế hoạch. | Mục 6, [cloudwatch-sendapprovalemail-log-no-tasktoken.png](../evidence/cloudwatch-sendapprovalemail-log-no-tasktoken.png) | Mã hàm không đổi trong Tuần 3 nên kết quả rà soát vẫn giữ nguyên. |
+| 5 | Ảnh subscription chụp ngày 22/12 `21:22`, trước thời gian của Tuần 3. | Mục 8.2, [sns-subscriptions-all-confirmed.png](../evidence/sns-subscriptions-all-confirmed.png) | Đây là việc xử lý tồn đọng Tuần 2 nên làm trước các nhiệm vụ Tuần 3. |
 
 ---
 
-[Trở về README Tuần 3](../README.md)
+[Giám sát và cảnh báo Tuần 3](./2-monitoring-and-alerting.md) · [Trở về báo cáo Tuần 3](../README.md)

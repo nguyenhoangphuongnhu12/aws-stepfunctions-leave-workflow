@@ -1,6 +1,6 @@
 # Tuần 3 - Tích hợp, bảo mật và giám sát bằng Amazon CloudWatch
 
-**Thời gian thực hiện:** 23/12/2026 - 25/12/2026
+**Thời gian thực hiện:** 22/12/2026 - 25/12/2026
 
 **Nhóm thực hiện:**
 1. Huỳnh Trương Tuyết Như - MSSV: `24110041`
@@ -51,6 +51,7 @@ Mỗi người chụp minh chứng trên tài khoản của mình: Tuyết Như 
 | [`src/lambda/process_approval_callback.py`](./src/lambda/process_approval_callback.py) | `ProcessApprovalCallbackFunction` bản Tuần 3 (thêm dòng log trạng thái) |
 | [`src/cloudwatch/logs-insights-queries.md`](./src/cloudwatch/logs-insights-queries.md) | 2 truy vấn Logs Insights: đếm lỗi `4XX`/`5XX`, tìm lượt `409` theo mã đơn |
 | [`src/cloudwatch/leave-workflow-dashboard.json`](./src/cloudwatch/leave-workflow-dashboard.json) | Mã JSON của Dashboard (ARN theo tài khoản `590183819064`, cần đổi Account ID khi dùng trên tài khoản khác) |
+| [`src/cloudwatch/alarms.md`](./src/cloudwatch/alarms.md) | Thông số của 3 Alarm `LeaveWorkflow-Api5XX`, `LeaveWorkflow-SfnExecutionsFailed`, `LeaveWorkflow-LambdaErrors` |
 
 Bản Tuần 2 của 2 hàm Lambda vẫn giữ nguyên tại [`week_2/src/lambda/`](../week_2/src/lambda/).
 

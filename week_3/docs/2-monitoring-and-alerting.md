@@ -6,7 +6,19 @@
 
 Tài liệu ghi lại phần giám sát của Tuần 3 theo [kế hoạch tuần 3](../0-plan.md): ghi log cho API Gateway và Step Functions, giữ log 7 ngày, truy vấn Logs Insights, 3 CloudWatch Alarm gửi cảnh báo qua email, Dashboard tổng hợp và kết quả kích hoạt thử từng Alarm.
 
-Mọi cấu hình đều làm trên AWS Academy Learner Lab, vùng `us-east-1`, dùng `LabRole`. Tuyết Như (TN) làm trên tài khoản `590183819064`, Phương Như (PN) làm trên tài khoản `170159391325`. Thời gian trong tài liệu đọc từ đồng hồ taskbar của từng ảnh, theo giờ Việt Nam (UTC+07:00). Thời gian Console hiển thị theo UTC được quy đổi và ghi kèm trong ngoặc. Ở các ảnh biến môi trường của Lambda, mục `Last updated` là lúc tải lại bảng biến chứ không phải lúc lưu thay đổi, nên thời điểm thay đổi được tính từ mục `Last modified` (ví dụ `3 minutes ago`) trừ ngược từ giờ chụp.
+**Tài khoản `590183819064`** (Huỳnh Trương Tuyết Như, viết tắt TN): access logs của API, retention 3 log group, 2 truy vấn Logs Insights, Alarm `LeaveWorkflow-Api5XX`, Dashboard `LeaveWorkflowDashboard`, kích hoạt thử `Api5XX`.
+
+**Tài khoản `170159391325`** (Nguyễn Hoàng Phương Như, viết tắt PN): `LeaveWorkflowAlertTopic`, Logging của State Machine, retention 3 log group, 2 Alarm `LeaveWorkflow-SfnExecutionsFailed` và `LeaveWorkflow-LambdaErrors`, kích hoạt thử 2 Alarm này.
+
+**Môi trường áp dụng:** AWS Academy Learner Lab, vùng `us-east-1`, dùng `LabRole`.
+
+**Công cụ:** CloudWatch Console (Logs, Logs Insights, Alarms, Dashboards), API Gateway Console, Step Functions Console, Lambda Console, AWS CloudShell (`curl -i`), DynamoDB *Explore items*, hộp thư Gmail.
+
+**Ảnh minh chứng:** cả nhóm có 68 ảnh trong Tuần 3. Tài liệu này dùng 38 ảnh, trong đó ảnh access log dùng chung với [tài liệu 1](./1-security-and-integration.md).
+
+Thời gian trong tài liệu đọc từ đồng hồ taskbar của từng ảnh, theo giờ Việt Nam (`UTC+07:00`). Thời gian Console hiển thị theo UTC được quy đổi và ghi kèm trong ngoặc. Ở các ảnh biến môi trường của Lambda, mục `Last updated` là lúc tải lại bảng biến chứ không phải lúc lưu thay đổi, nên thời điểm thay đổi được tính từ mục `Last modified` (ví dụ `3 minutes ago`) trừ ngược từ giờ chụp.
+
+---
 
 ## 1. Tổng quan
 
@@ -29,6 +41,9 @@ Các file cấu hình đi kèm nằm trong [`week_3/src/`](../src/):
 - [`api_gateway/access-log-format.json`](../src/api_gateway/access-log-format.json): chuỗi format của access log.
 - [`cloudwatch/logs-insights-queries.md`](../src/cloudwatch/logs-insights-queries.md): 2 truy vấn Logs Insights.
 - [`cloudwatch/leave-workflow-dashboard.json`](../src/cloudwatch/leave-workflow-dashboard.json): JSON nguồn của Dashboard, xuất từ tài khoản TN.
+- [`cloudwatch/alarms.md`](../src/cloudwatch/alarms.md): thông số của 3 Alarm.
+
+---
 
 ## 2. Kênh cảnh báo `LeaveWorkflowAlertTopic`
 
@@ -42,6 +57,8 @@ PN tạo Topic loại `Standard` trên tài khoản `170159391325` lúc 22:21 ng
 
 ![Subscription email Confirmed](../evidence/sns-leaveworkflowalerttopic-subscription-confirmed.png)
 *Ảnh [sns-leaveworkflowalerttopic-subscription-confirmed.png](../evidence/sns-leaveworkflowalerttopic-subscription-confirmed.png): Subscription email của Topic ở trạng thái `Confirmed` (`170159391325`, 24/12 `22:24`).*
+
+---
 
 ## 3. Ghi log
 
@@ -99,6 +116,8 @@ Log group của Lambda được tạo tự động với chế độ `Never expi
 ![Retention trên tài khoản PN](../evidence/cloudwatch-loggroups-pn-retention-7d.png)
 *Ảnh [cloudwatch-loggroups-pn-retention-7d.png](../evidence/cloudwatch-loggroups-pn-retention-7d.png): Tài khoản PN: 3 log group có retention 1 week (`170159391325`, 24/12 `22:36`).*
 
+---
+
 ## 4. Truy vấn CloudWatch Logs Insights (TN)
 
 Nội dung đầy đủ của 2 truy vấn nằm trong [`logs-insights-queries.md`](../src/cloudwatch/logs-insights-queries.md).
@@ -113,9 +132,11 @@ Nội dung đầy đủ của 2 truy vấn nằm trong [`logs-insights-queries.m
 ![Truy vấn 2](../evidence/cloudwatch-logsinsights-query-409-requestid.png)
 *Ảnh [cloudwatch-logsinsights-query-409-requestid.png](../evidence/cloudwatch-logsinsights-query-409-requestid.png): Truy vấn 2 tìm các lượt `409` theo mã đơn trên log của 2 hàm Lambda (`590183819064`, 24/12 `22:47`).*
 
+---
+
 ## 5. Ba CloudWatch Alarm
 
-Cả 3 Alarm dùng chung các thông số: `Period = 1 minute`, `Datapoints to alarm = 1 out of 1`, `Treat missing data as good (not breaching threshold)`, gửi về `LeaveWorkflowAlertTopic` khi chuyển sang `In alarm`, gắn 2 Tags của dự án.
+Thông số đầy đủ của 3 Alarm ghi ở [`alarms.md`](../src/cloudwatch/alarms.md). Cả 3 Alarm dùng chung các thông số: `Period = 1 minute`, `Datapoints to alarm = 1 out of 1`, `Treat missing data as good (not breaching threshold)`, gửi về `LeaveWorkflowAlertTopic` khi chuyển sang `In alarm`, gắn 2 Tags của dự án.
 
 | Alarm | Namespace / Metric | Dimension | Statistic | Điều kiện | Minh chứng |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -145,6 +166,8 @@ Cả 3 Alarm dùng chung các thông số: `Period = 1 minute`, `Datapoints to a
 ![Tags của Alarm LambdaErrors](../evidence/cloudwatch-alarm-lambdaerrors-tags.png)
 *Ảnh [cloudwatch-alarm-lambdaerrors-tags.png](../evidence/cloudwatch-alarm-lambdaerrors-tags.png): Tab Tags của `LeaveWorkflow-LambdaErrors` có đủ 2 thẻ (`170159391325`, 24/12 `22:54`).*
 
+---
+
 ## 6. Dashboard `LeaveWorkflowDashboard` (TN)
 
 Dashboard có 5 widget. JSON nguồn đã xuất vào [`leave-workflow-dashboard.json`](../src/cloudwatch/leave-workflow-dashboard.json).
@@ -161,6 +184,8 @@ Dashboard có 5 widget. JSON nguồn đã xuất vào [`leave-workflow-dashboard
 
 ![Dashboard LeaveWorkflowDashboard](../evidence/cloudwatch-dashboard-leaveworkflowdashboard.png)
 *Ảnh [cloudwatch-dashboard-leaveworkflowdashboard.png](../evidence/cloudwatch-dashboard-leaveworkflowdashboard.png): `LeaveWorkflowDashboard` trên tài khoản TN với 4 biểu đồ và widget trạng thái 3 Alarm (`590183819064`, 25/12 `00:05`).*
+
+---
 
 ## 7. Kích hoạt thử các Alarm
 
@@ -227,7 +252,7 @@ Theo [cloudwatch-alarms-all-ok.png](../evidence/cloudwatch-alarms-all-ok.png), `
 
 Lượt gửi đơn kiểm tra lại `REQ-20261224-C8X8` bắt đầu lúc 23:44:15 và kết thúc `Succeeded` lúc 23:49:22 ([stepfunctions-leaveapprovalworkflow-after-restore.png](../evidence/stepfunctions-leaveapprovalworkflow-after-restore.png)). Log ở [stepfunctions-leaveapprovalworkflow-logging-after-recreate.png](../evidence/stepfunctions-leaveapprovalworkflow-logging-after-recreate.png) có sự kiện `TaskTimedOut` của `invoke.waitForTaskToken` lúc 23:49:21 (16:49:21 UTC). Như vậy `SendApprovalEmail` đã gửi SNS thành công và chờ phản hồi, sau đó hết thời gian chờ nên đơn đi nhánh `PrepareOverdue` rồi kết thúc `Succeeded`. Lượt này cho thấy bước gửi email chạy bình thường trở lại. Execution này chạy trên State Machine đã tạo lại lúc 23:43:30 (mục 3.2). Vì cùng tên nên ARN của State Machine không đổi và Alarm `SfnExecutionsFailed` vẫn theo dõi đúng State Machine. Các execution chạy trước lúc tạo lại, như `REQ-20261224-L6EX`, không còn trong Console nhưng đã được chụp lại ở các ảnh của mục này.
 
-Log ở [stepfunctions-leaveapprovalworkflow-logging-after-recreate.png](../evidence/stepfunctions-leaveapprovalworkflow-logging-after-recreate.png) còn ghi 4 execution thất bại khác: 2 lần lỗi `InvalidParameter` khi gửi SNS lúc 23:13:41 và 23:14:48, và 2 lần `ExecutionFailed` tại state `SendApprovalEmail` lúc 23:18:44 và 23:19:00. Nhóm không ghi lại thao tác dẫn tới 4 lỗi này nên chưa xác định được nguyên nhân.
+Log ở [stepfunctions-leaveapprovalworkflow-logging-after-recreate.png](../evidence/stepfunctions-leaveapprovalworkflow-logging-after-recreate.png) còn ghi 4 execution thất bại khác: 2 lần lỗi `InvalidParameter` khi gửi SNS lúc 23:13:41 và 23:14:48, và 2 lần `ExecutionFailed` tại state `SendApprovalEmail` lúc 23:18:44 và 23:19:00. Các lỗi này xảy ra trong lúc PN khôi phục cấu hình sau lượt giả lập lỗi và xử lý việc tạo lại State Machine. Nhóm không ghi lại từng thao tác trong khoảng thời gian này nên không đối chiếu được lỗi nào ứng với thao tác nào. Sau 23:19, log không còn execution thất bại nào, `SfnExecutionsFailed` về `OK` lúc 23:26:51 và lượt kiểm tra lại `REQ-20261224-C8X8` chạy thành công.
 
 ![Đổi MANAGER_TOPIC_ARN](../evidence/lambda-sendapprovalemail-env-wrong-topic-arn.png)
 *Ảnh [lambda-sendapprovalemail-env-wrong-topic-arn.png](../evidence/lambda-sendapprovalemail-env-wrong-topic-arn.png): `MANAGER_TOPIC_ARN` đổi tạm sang Topic không tồn tại (`170159391325`, 24/12 `23:05`).*
@@ -259,12 +284,20 @@ Log ở [stepfunctions-leaveapprovalworkflow-logging-after-recreate.png](../evid
 ![Cả 3 Alarm OK](../evidence/cloudwatch-alarms-all-ok.png)
 *Ảnh [cloudwatch-alarms-all-ok.png](../evidence/cloudwatch-alarms-all-ok.png): Cả 3 Alarm trên tài khoản PN đều ở trạng thái `OK` (`170159391325`, 24/12 `23:47`).*
 
+---
+
 ## 8. Tự động hóa bằng CloudFormation
 
-Kế hoạch có phần IaC làm thêm nếu còn thời gian (T12, P12): ghép một template tạo 6 tài nguyên có hậu tố `-iac-test`, deploy thử rồi xóa. Nhóm chưa thực hiện phần này. Trong repo chưa có file template và chưa có ảnh minh chứng của stack CloudFormation.
+Kế hoạch có phần IaC làm thêm nếu còn thời gian: TN viết phần template CloudFormation cho bảng `LeaveRequests` và Dashboard `LeaveWorkflowDashboard`, PN viết phần cho `LeaveWorkflowAlertTopic` và 3 Alarm, ghép thành 1 template, deploy thử thành một stack riêng rồi xóa. Nhóm chưa thực hiện phần này. Trong repo chưa có file template và chưa có ảnh minh chứng của stack CloudFormation. Thông số của Dashboard và 3 Alarm đã lưu ở [`leave-workflow-dashboard.json`](../src/cloudwatch/leave-workflow-dashboard.json) và [`alarms.md`](../src/cloudwatch/alarms.md) để dựng lại khi cần.
+
+---
 
 ## 9. Hạn chế và việc còn lại
 
-1. Kế hoạch có file `week_3/src/cloudwatch/alarms.md` ghi thông số 3 Alarm. File này chưa có trong repo, thông số tạm ghi ở bảng mục 5.
-2. Chưa thực hiện phần IaC (mục 8).
-3. Chưa xác định được nguyên nhân của 4 execution thất bại từ 23:13 đến 23:19 trên tài khoản PN (mục 7.2).
+| # | Vấn đề | Mục liên quan | Hướng xử lý |
+| :---: | :--- | :--- | :--- |
+| 1 | Chưa thực hiện phần IaC bằng CloudFormation. | Mục 8 | Phần làm thêm, không bắt buộc. Dashboard và 3 Alarm dựng lại được từ các file trong [`src/cloudwatch/`](../src/cloudwatch/). |
+
+---
+
+[Bảo mật và kiểm thử tích hợp Tuần 3](./1-security-and-integration.md) · [Trở về báo cáo Tuần 3](../README.md)
