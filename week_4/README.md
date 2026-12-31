@@ -49,35 +49,35 @@ Tuần 4 không viết thêm mã mới. Nhóm dùng lại mã nguồn và cấu 
 
 ## 4. Kết quả hoàn thành & Minh chứng
 
-Ảnh minh chứng lưu tại [`evidence/`](./evidence/). Tổng số ảnh của cả nhóm (đang cập nhật) sẽ ghi thống nhất ở README này, [`worklog-week-4.md`](./worklog-week-4.md) và báo cáo cuối.
+Ảnh minh chứng lưu tại [`evidence/`](./evidence/). Tính đến trước khi dọn dẹp, cả nhóm có **58 ảnh** (Tuyết Như 29, Phương Như 29). Ảnh chụp sau khi dọn dẹp sẽ cộng thêm vào số này ở README, [`worklog-week-4.md`](./worklog-week-4.md) và báo cáo cuối.
 
 **Đồng bộ cấu hình Tuần 3**
-- [ ] Tài khoản `590183819064`: Throttling, PITR, Logging của State Machine, retention `1 week`, `LeaveWorkflowAlertTopic`, 2 Alarm `SfnExecutionsFailed` và `LambdaErrors`.
+- [x] Tài khoản `590183819064`: Throttling, PITR, Logging của State Machine, retention `1 week`, `LeaveWorkflowAlertTopic`, 2 Alarm `SfnExecutionsFailed` và `LambdaErrors` ([Throttling](./evidence/apigateway-leaveapprovalapi-prod-throttling-tn.png), [PITR](./evidence/dynamodb-leaverequests-pitr-tn.png), [Logging](./evidence/stepfunctions-leaveapprovalworkflow-logging-tn.png), [Tags log group](./evidence/cloudwatch-loggroup-vendedlogs-states-tags-tn.png), [retention](./evidence/cloudwatch-loggroups-retention-tn.png), [subscription](./evidence/sns-leaveworkflowalerttopic-subscription-tn.png), [Tags Topic](./evidence/sns-leaveworkflowalerttopic-tags-tn.png), [SfnExecutionsFailed](./evidence/cloudwatch-alarm-sfnexecutionsfailed-tn.png), [Tags SfnExecutionsFailed](./evidence/cloudwatch-alarm-sfnexecutionsfailed-tags-tn.png), [LambdaErrors](./evidence/cloudwatch-alarm-lambdaerrors-tn.png), [Tags LambdaErrors](./evidence/cloudwatch-alarm-lambdaerrors-tags-tn.png)).
 - [x] Tài khoản `170159391325`: Request Validator 2 tuyến, mã Lambda Tuần 3, access logs, retention `1 week`, Alarm `Api5XX`, Dashboard `LeaveWorkflowDashboard` ([model](./evidence/apigateway-leaveapprovalapi-model-leaverequestmodel-pn.png), [POST /leaves](./evidence/apigateway-leaveapprovalapi-validator-post-leaves-pn.png), [GET /decision](./evidence/apigateway-leaveapprovalapi-validator-get-decision-pn.png), [deploy](./evidence/apigateway-leaveapprovalapi-deploy-prod-pn.png), [mã SubmitLeave](./evidence/lambda-submitleavefunction-week3-code-pn.png), [mã Callback](./evidence/lambda-processapprovalcallback-week3-code-pn.png), [log role](./evidence/apigateway-settings-cloudwatch-log-role-pn.png), [Tags log group](./evidence/cloudwatch-loggroup-apigateway-prod-tags-pn.png), [access logs](./evidence/apigateway-prod-access-logs-pn.png), [dòng access log](./evidence/cloudwatch-apigateway-access-logs-events-pn.png), [retention](./evidence/cloudwatch-loggroups-retention-pn.png), [Api5XX](./evidence/cloudwatch-alarm-api5xx-pn.png), [Tags Api5XX](./evidence/cloudwatch-alarm-api5xx-tags-pn.png), [Dashboard](./evidence/cloudwatch-dashboard-leaveworkflowdashboard-pn.png)).
 
 **Kiểm thử lại**
-- [ ] `POST /leaves`: `201`, `400`, `409`.
-- [ ] E2E `APPROVED`.
+- [x] `POST /leaves` trên `590183819064`: `201`, `400`, `409`, đơn `REQ-20261231-DDAV` ([201](./evidence/apigateway-leaves-201-final.png), [400](./evidence/apigateway-leaves-400-final.png), [409](./evidence/apigateway-leaves-409-final.png)).
+- [x] E2E `APPROVED` trên `590183819064`, đơn `REQ-20261231-C446` ([email duyệt](./evidence/email-manager-final-approved.png), [trả 200](./evidence/apigateway-decision-200-final-approved.png), [execution](./evidence/stepfunctions-leaveapprovalworkflow-final-approved.png), [bản ghi](./evidence/dynamodb-leaverequests-final-approved.png), [email kết quả](./evidence/email-employee-final-approved.png)).
 - [x] E2E `REJECTED` trên `170159391325`, đơn `REQ-20261231-C59K` ([email duyệt](./evidence/email-manager-final-rejected.png), [trả 200](./evidence/apigateway-decision-200-final-rejected.png), [execution](./evidence/stepfunctions-leaveapprovalworkflow-final-rejected.png), [bản ghi](./evidence/dynamodb-leaverequests-final-rejected.png), [email kết quả](./evidence/email-employee-final-rejected.png)).
-- [ ] E2E `OVERDUE`.
+- [x] E2E `OVERDUE` trên `590183819064`, đơn `REQ-20261231-NLR8` ([TIMEOUT 60](./evidence/lambda-submitleavefunction-env-timeout-60-tn.png), [execution](./evidence/stepfunctions-leaveapprovalworkflow-final-overdue.png), [bản ghi](./evidence/dynamodb-leaverequests-final-overdue.png), [email kết quả](./evidence/email-employee-final-overdue.png), [trả về 300](./evidence/lambda-submitleavefunction-env-timeout-300-tn.png)).
 - [x] Nhánh lỗi `ERROR` trên `170159391325`, đơn `REQ-20261231-5PKM` ([ARN sai](./evidence/lambda-sendapprovalemail-env-wrong-arn-final.png), [execution Failed](./evidence/stepfunctions-leaveapprovalworkflow-final-error.png), [bản ghi ERROR](./evidence/dynamodb-leaverequests-final-error.png), [khôi phục ARN](./evidence/lambda-sendapprovalemail-env-restored-final.png)).
 - [x] Bấm Approve và Reject cùng lúc: 1 lượt `200`, 1 lượt `409`, đơn `REQ-20261231-CFXV` ([CMD](./evidence/apigateway-decision-concurrent-final.png), [bản ghi](./evidence/dynamodb-leaverequests-concurrent-final.png)).
-- [ ] Dashboard `LeaveWorkflowDashboard` có số liệu, 3 Alarm đang `OK` trên cả 2 tài khoản.
+- [x] Dashboard `LeaveWorkflowDashboard` có số liệu, 3 Alarm đang `OK` trên cả 2 tài khoản ([Dashboard TN](./evidence/cloudwatch-dashboard-leaveworkflowdashboard-final.png), [Alarm TN](./evidence/cloudwatch-alarms-final-ok-tn.png), [Dashboard PN](./evidence/cloudwatch-dashboard-leaveworkflowdashboard-pn.png), [Alarm PN](./evidence/cloudwatch-alarms-final-ok-pn.png)).
 
 **Chi phí**
-- [ ] Ghi chi phí trước khi dọn của 2 tài khoản.
-- [ ] Bảng chi phí theo dịch vụ và đề xuất tối ưu.
+- [x] Ghi chi phí trước khi dọn của 2 tài khoản ([TN](./evidence/learnerlab-budget-before-cleanup-tn.png), [PN](./evidence/learnerlab-budget-before-cleanup-pn.png)).
+- [x] Bảng chi phí theo dịch vụ và đề xuất tối ưu ([tài liệu chi phí, mục 2 đến 4](./docs/2-cost-and-cleanup.md)).
 - [ ] Ghi chi phí sau khi dọn của 2 tài khoản.
 
 | Tài khoản | Trước khi dọn | Sau khi dọn | Nguồn số liệu |
 | :--- | :--- | :--- | :--- |
-| `590183819064` | (đang cập nhật) | (đang cập nhật) | Trang Learner Lab |
+| `590183819064` | `$0.7` trên `$50` (31/12 `14:30`) | (đang cập nhật) | [Trang Learner Lab](./evidence/learnerlab-budget-before-cleanup-tn.png) |
 | `170159391325` | `$0.1` trên `$50` (31/12 `22:40`) | (đang cập nhật) | [Trang Learner Lab](./evidence/learnerlab-budget-before-cleanup-pn.png) |
 
 Bảng chi phí theo dịch vụ và đề xuất tối ưu ghi trong [`docs/2-cost-and-cleanup.md`](./docs/2-cost-and-cleanup.md).
 
 **Video demo và báo cáo cuối**
-- [ ] Video demo tối đa 10 phút, đủ 3 kịch bản.
+- [x] Video demo dài `9:43`, đủ 3 kịch bản `APPROVED`, `REJECTED`, `OVERDUE` cùng phần gửi đơn, giám sát và chi phí (thứ tự cảnh ở [mục 6 của nhật ký](./worklog-week-4.md#6-video-demo)).
 - [ ] Báo cáo cuối và sơ đồ kiến trúc cập nhật.
 
 **Dọn dẹp tài nguyên**
@@ -89,8 +89,8 @@ Bảng chi phí theo dịch vụ và đề xuất tối ưu ghi trong [`docs/2-c
 | Tài liệu | Nội dung |
 | :--- | :--- |
 | [`0-plan.md`](./0-plan.md) | Kế hoạch và bảng phân công Tuần 4 |
-| [`docs/1-final-report.md`](./docs/1-final-report.md) | Báo cáo cuối: kiến trúc, luồng xử lý, bảo mật, giám sát, kết quả kiểm thử (đang cập nhật) |
-| [`docs/2-cost-and-cleanup.md`](./docs/2-cost-and-cleanup.md) | Bảng chi phí, đề xuất tối ưu, so sánh `Standard` và `Express`, kết quả dọn dẹp (đang cập nhật) |
+| [`docs/1-final-report.md`](./docs/1-final-report.md) | Báo cáo cuối: kiến trúc, luồng xử lý, bảo mật, giám sát, kết quả kiểm thử, hạn chế và hướng phát triển |
+| [`docs/2-cost-and-cleanup.md`](./docs/2-cost-and-cleanup.md) | Bảng chi phí, đề xuất tối ưu, so sánh `Standard` và `Express`, kết quả dọn dẹp (bổ sung sau khi dọn) |
 
 ## 6. Phân công và nhật ký công việc - Tuần 4
 
@@ -98,7 +98,9 @@ Tổng hợp phân công của hai thành viên, nhật ký chi tiết theo mố
 
 ## 7. Video demo
 
-Link video demo sẽ được cập nhật tại đây sau khi nhóm quay và ghép xong.
+Video dài `9:43`, nội dung từng đoạn ghi ở [mục 6 của nhật ký](./worklog-week-4.md#6-video-demo).
+
+Link video demo: [https://youtu.be/mY7IV2FaVpM](https://youtu.be/mY7IV2FaVpM)
 
 ---
 

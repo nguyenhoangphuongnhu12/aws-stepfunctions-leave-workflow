@@ -16,25 +16,53 @@
 
 | Nhóm công việc | Người phụ trách | Nội dung thực hiện & xác nhận | Sản phẩm đối chiếu |
 | :--- | :--- | :--- | :--- |
-| **Đồng bộ cấu hình Tuần 3** | Huỳnh Trương Tuyết Như (`24110041`) | (đang cập nhật) | (đang cập nhật) |
+| **Đồng bộ cấu hình Tuần 3** | Huỳnh Trương Tuyết Như (`24110041`) | Trên `590183819064`: kiểm tra Throttling `Rate 10`, `Burst 20` và access logs của stage `prod`, bật PITR cho bảng `LeaveRequests`, kiểm tra Logging mức `ERROR` của State Machine, gắn Tags cho log group `/aws/vendedlogs/states/LeaveApprovalWorkflow`, đặt retention `1 week`, kiểm tra `LeaveWorkflowAlertTopic` (subscription `Confirmed`, Tags) và 2 Alarm `SfnExecutionsFailed`, `LambdaErrors` (cấu hình, Tags) | 11 ảnh từ [apigateway-leaveapprovalapi-prod-throttling-tn.png](./evidence/apigateway-leaveapprovalapi-prod-throttling-tn.png) đến [cloudwatch-alarm-lambdaerrors-tags-tn.png](./evidence/cloudwatch-alarm-lambdaerrors-tags-tn.png) |
 | **Đồng bộ cấu hình Tuần 3** | Nguyễn Hoàng Phương Như (`24110042`) | Trên `170159391325`: tạo Model `LeaveRequestModel`, bật Request Validator cho `POST /leaves` và `GET /decision`, deploy mã Lambda Tuần 3 cho `SubmitLeaveFunction` và `ProcessApprovalCallbackFunction`, deploy lại stage `prod`, đặt log role `LabRole`, bật access logs, đặt retention `1 week`, kiểm tra Alarm `Api5XX` và Dashboard `LeaveWorkflowDashboard` | 14 ảnh từ [apigateway-leaveapprovalapi-model-leaverequestmodel-pn.png](./evidence/apigateway-leaveapprovalapi-model-leaverequestmodel-pn.png) đến [cloudwatch-dashboard-leaveworkflowdashboard-pn.png](./evidence/cloudwatch-dashboard-leaveworkflowdashboard-pn.png) |
-| **Kiểm tra tổng thể** | Huỳnh Trương Tuyết Như (`24110041`) | (đang cập nhật) | (đang cập nhật) |
+| **Kiểm tra tổng thể** | Huỳnh Trương Tuyết Như (`24110041`) | Trên `590183819064`: gửi đơn `201`, `400`, `409` (đơn `REQ-20261231-DDAV`), chạy E2E `APPROVED` (đơn `REQ-20261231-C446`), đặt `TIMEOUT_SECONDS = 60` để chạy E2E `OVERDUE` (đơn `REQ-20261231-NLR8`) rồi trả về `300`, kiểm tra Dashboard có số liệu và 3 Alarm `OK` | 15 ảnh từ [apigateway-leaves-201-final.png](./evidence/apigateway-leaves-201-final.png) đến [cloudwatch-alarms-final-ok-tn.png](./evidence/cloudwatch-alarms-final-ok-tn.png) |
 | **Kiểm tra tổng thể** | Nguyễn Hoàng Phương Như (`24110042`) | Trên `170159391325`: chạy E2E `REJECTED` (đơn `REQ-20261231-C59K`), giả lập nhánh `ERROR` bằng ARN Topic sai (đơn `REQ-20261231-5PKM`) rồi khôi phục, bấm Approve và Reject cùng lúc (đơn `REQ-20261231-CFXV`: 1 lượt `200`, 1 lượt `409`), kiểm tra 3 Alarm về `OK` | 11 ảnh từ [email-manager-final-rejected.png](./evidence/email-manager-final-rejected.png) đến [apigateway-decision-concurrent-final.png](./evidence/apigateway-decision-concurrent-final.png) |
-| **Chi phí, báo cáo, video demo** | Huỳnh Trương Tuyết Như (`24110041`) | (đang cập nhật) | (đang cập nhật) |
-| **Chi phí, báo cáo, video demo** | Nguyễn Hoàng Phương Như (`24110042`) | Ghi chi phí trước khi dọn của `170159391325`, lấy số liệu Lambda (`REPORT`) và Step Functions (số event, state transition) cho bảng chi phí, viết mục 2 và 5 của [báo cáo cuối](./docs/1-final-report.md), mục 3.2 và 4 của [tài liệu chi phí](./docs/2-cost-and-cleanup.md). Video demo (đang cập nhật) | [learnerlab-budget-before-cleanup-pn.png](./evidence/learnerlab-budget-before-cleanup-pn.png), [cloudwatch-lambda-report-max-memory-pn.png](./evidence/cloudwatch-lambda-report-max-memory-pn.png), [stepfunctions-execution-events-count-pn.png](./evidence/stepfunctions-execution-events-count-pn.png) |
+| **Chi phí, báo cáo, video demo** | Huỳnh Trương Tuyết Như (`24110041`) | Ghi chi phí trước khi dọn của `590183819064`, đọc metric số yêu cầu API Gateway và số lượt gọi Lambda, lập bảng chi phí theo dịch vụ (mục 2) và đề xuất tối ưu API, giám sát (mục 3.1) trong [tài liệu chi phí](./docs/2-cost-and-cleanup.md), viết mục 1, 3, 4 của [báo cáo cuối](./docs/1-final-report.md), vẽ sơ đồ kiến trúc cuối. Quay phần video demo trên `590183819064`: giới thiệu kiến trúc, gửi đơn `201`, `400`, `409`, Dashboard, Alarm, access log và chi phí | [learnerlab-budget-before-cleanup-tn.png](./evidence/learnerlab-budget-before-cleanup-tn.png), [cloudwatch-metrics-apigateway-count-tn.png](./evidence/cloudwatch-metrics-apigateway-count-tn.png), [cloudwatch-metrics-lambda-invocations-tn.png](./evidence/cloudwatch-metrics-lambda-invocations-tn.png), [architecture-final.png](./docs/architecture-final.png) |
+| **Chi phí, báo cáo, video demo** | Nguyễn Hoàng Phương Như (`24110042`) | Ghi chi phí trước khi dọn của `170159391325`, lấy số liệu Lambda (`REPORT`) và Step Functions (số event, state transition) cho bảng chi phí, viết mục 2 và 5 của [báo cáo cuối](./docs/1-final-report.md), mục 3.2 và 4 của [tài liệu chi phí](./docs/2-cost-and-cleanup.md). Quay phần video demo trên `170159391325`: 3 kịch bản `APPROVED` (đơn `REQ-20261231-T8VG`), `REJECTED` và bấm lại link ra `409` (đơn `REQ-20261231-E2EP`), `OVERDUE` với `TIMEOUT_SECONDS = 60` (đơn `REQ-20261231-5RPP`) | [learnerlab-budget-before-cleanup-pn.png](./evidence/learnerlab-budget-before-cleanup-pn.png), [cloudwatch-lambda-report-max-memory-pn.png](./evidence/cloudwatch-lambda-report-max-memory-pn.png), [stepfunctions-execution-events-count-pn.png](./evidence/stepfunctions-execution-events-count-pn.png) |
 | **Dọn dẹp tài nguyên và nộp bài** | Cả nhóm | (đang cập nhật) | (đang cập nhật) |
 
 ## 2. Nhật ký chi tiết triển khai trên AWS (đối chiếu từ ảnh minh chứng)
 
 Mốc giờ trong bảng đọc từ đồng hồ hệ thống trên từng ảnh.
 
-### 2.1. Huỳnh Trương Tuyết Như - Account `590183819064` (đang cập nhật)
+### 2.1. Huỳnh Trương Tuyết Như - Account `590183819064` (29 ảnh)
 
 | Thời gian (`UTC+07:00`) | Dịch vụ / Tài nguyên | Chi tiết thao tác & thông số xác nhận | Ảnh minh chứng |
 | :--- | :--- | :--- | :--- |
-| (đang cập nhật) | | | |
+| **31/12** `13:22` | API Gateway (Stage `prod`) | Throttling `Rate 10`, `Burst 20`, bản deploy `0ztxeo` (24/12 `21:30`) đang `Active`. Access logging `Active`, đích là `/aws/apigateway/LeaveApprovalAPI-prod`, định dạng JSON 7 trường. | [apigateway-leaveapprovalapi-prod-throttling-tn.png](./evidence/apigateway-leaveapprovalapi-prod-throttling-tn.png) |
+| **31/12** `13:25` | DynamoDB `LeaveRequests` (Backups) | Bật *Point-in-time recovery*, thời gian lưu `35` ngày, mốc khôi phục sớm nhất và mới nhất `13:25:53`. | [dynamodb-leaverequests-pitr-tn.png](./evidence/dynamodb-leaverequests-pitr-tn.png) |
+| **31/12** `13:31` | Step Functions (Logging) | State Machine `LeaveApprovalWorkflow` ghi log mức `ERROR`, *Include execution data* `No`, log group `/aws/vendedlogs/states/LeaveApprovalWorkflow`, dùng `LabRole`. | [stepfunctions-leaveapprovalworkflow-logging-tn.png](./evidence/stepfunctions-leaveapprovalworkflow-logging-tn.png) |
+| **31/12** `13:34` | CloudWatch Logs (Tags) | Log group `/aws/vendedlogs/states/LeaveApprovalWorkflow` cập nhật 2 Tags `Project = LeaveWorkflow`, `Owner = 24110041_24110042`. | [cloudwatch-loggroup-vendedlogs-states-tags-tn.png](./evidence/cloudwatch-loggroup-vendedlogs-states-tags-tn.png) |
+| **31/12** `13:41` | CloudWatch Logs (Retention) | Đặt `1 week` cho log group của `SendApprovalEmailFunction`, `UpdateLeaveStatusFunction` và `/aws/vendedlogs/states/LeaveApprovalWorkflow`. 6 log group của dự án đều đang `1 week`, các log group mặc định của Learner Lab giữ `Never expire`. | [cloudwatch-loggroups-retention-tn.png](./evidence/cloudwatch-loggroups-retention-tn.png) |
+| **31/12** `13:44` | SNS `LeaveWorkflowAlertTopic` | Topic `Standard`, chủ sở hữu `590183819064`, có 1 subscription email trạng thái `Confirmed`. | [sns-leaveworkflowalerttopic-subscription-tn.png](./evidence/sns-leaveworkflowalerttopic-subscription-tn.png) |
+| **31/12** `13:45` | SNS `LeaveWorkflowAlertTopic` (Tags) | Topic có đủ 2 Tags `Owner = 24110041_24110042`, `Project = LeaveWorkflow`. | [sns-leaveworkflowalerttopic-tags-tn.png](./evidence/sns-leaveworkflowalerttopic-tags-tn.png) |
+| **31/12** `13:47` | CloudWatch Alarm `LeaveWorkflow-SfnExecutionsFailed` | Metric `ExecutionsFailed` của State Machine `LeaveApprovalWorkflow`, `Sum`, Period 1 phút, ngưỡng `>= 1` trong 1/1 datapoint, missing data tính là good, *Actions enabled*, đang `OK`. | [cloudwatch-alarm-sfnexecutionsfailed-tn.png](./evidence/cloudwatch-alarm-sfnexecutionsfailed-tn.png) |
+| **31/12** `13:48` | CloudWatch Alarm `LeaveWorkflow-SfnExecutionsFailed` (Tags) | Alarm có đủ 2 Tags `Owner = 24110041_24110042`, `Project = LeaveWorkflow`. | [cloudwatch-alarm-sfnexecutionsfailed-tags-tn.png](./evidence/cloudwatch-alarm-sfnexecutionsfailed-tags-tn.png) |
+| **31/12** `13:50` | CloudWatch Alarm `LeaveWorkflow-LambdaErrors` | Biểu thức `SUM([m1,m2,m3,m4])` trên metric `Errors` của 4 hàm Lambda, Period 1 phút, ngưỡng `>= 1` trong 1/1 datapoint, missing data tính là good, đang `OK`. | [cloudwatch-alarm-lambdaerrors-tn.png](./evidence/cloudwatch-alarm-lambdaerrors-tn.png) |
+| **31/12** `13:50` | CloudWatch Alarm `LeaveWorkflow-LambdaErrors` (Tags) | Alarm có đủ 2 Tags `Owner = 24110041_24110042`, `Project = LeaveWorkflow`. | [cloudwatch-alarm-lambdaerrors-tags-tn.png](./evidence/cloudwatch-alarm-lambdaerrors-tags-tn.png) |
+| **31/12** `13:54` | API `POST /leaves` | Gửi đơn hợp lệ lúc `13:54:36`, trả `201`, đơn `REQ-20261231-DDAV` `PENDING`. | [apigateway-leaves-201-final.png](./evidence/apigateway-leaves-201-final.png) |
+| **31/12** `13:55` | API `POST /leaves` | Gửi body đã xóa `reason` lúc `13:55:22`, Request Validator trả `400` `"Invalid request body"`. | [apigateway-leaves-400-final.png](./evidence/apigateway-leaves-400-final.png) |
+| **31/12** `13:56` | API `POST /leaves` | Gửi lại body có `requestId` `REQ-20261231-DDAV` lúc `13:56:11`, trả `409` `"Ma don requestId da ton tai"`. | [apigateway-leaves-409-final.png](./evidence/apigateway-leaves-409-final.png) |
+| **31/12** `13:58` | Email duyệt (`ManagerApprovalTopic`) | Email `[Leave Approval] Yeu cau duyet don nghi phep - REQ-20261231-C446` đến lúc `13:57`, nhân viên `Huynh Truong Tuyet Nhu`, `ANNUAL` từ `2027-01-05` đến `2027-01-06`, lý do `Kiem thu Tuan 4`. Phần `taskToken` trong 2 link đã che. | [email-manager-final-approved.png](./evidence/email-manager-final-approved.png) |
+| **31/12** `13:58` | API `GET /decision` | Bấm Approve, trả `200` `"Da ghi nhan quyet dinh phe duyet"`, `decision` `APPROVED`, `updatedAt` `2026-12-31T06:58:28Z`. Phần `taskToken` trên thanh địa chỉ đã che. | [apigateway-decision-200-final-approved.png](./evidence/apigateway-decision-200-final-approved.png) |
+| **31/12** `14:05` | Step Functions (E2E `APPROVED`) | Execution `REQ-20261231-C446` `Succeeded`, chạy từ `13:57:36.352` đến `13:58:30.632` (`00:00:54.280`), 10 state transition. | [stepfunctions-leaveapprovalworkflow-final-approved.png](./evidence/stepfunctions-leaveapprovalworkflow-final-approved.png) |
+| **31/12** `14:10` | DynamoDB `LeaveRequests` | Query lúc `14:09:31` theo `REQ-20261231-C446`: `status` `APPROVED`, `taskToken` rỗng. | [dynamodb-leaverequests-final-approved.png](./evidence/dynamodb-leaverequests-final-approved.png) |
+| **31/12** `14:13` | Email kết quả (`EmployeeNotificationTopic`) | Email `[Leave Result] Ket qua don nghi phep REQ-20261231-C446: APPROVED` đến lúc `13:58`, thời gian cập nhật `2026-12-31T06:58:28Z`. | [email-employee-final-approved.png](./evidence/email-employee-final-approved.png) |
+| **31/12** `14:14` | Lambda `SubmitLeaveFunction` | Đổi `TIMEOUT_SECONDS` thành `60` để chạy kịch bản `OVERDUE`, *Last updated* `14:14:53`. | [lambda-submitleavefunction-env-timeout-60-tn.png](./evidence/lambda-submitleavefunction-env-timeout-60-tn.png) |
+| **31/12** `14:21` | Step Functions (E2E `OVERDUE`) | Execution `REQ-20261231-NLR8` `Succeeded`, chạy từ `14:16:35.525` đến `14:17:42.121` (`00:01:06.596`), 9 state transition. `SendApprovalEmail` bắt lỗi hết hạn chờ rồi chuyển sang `PrepareOverdue`. | [stepfunctions-leaveapprovalworkflow-final-overdue.png](./evidence/stepfunctions-leaveapprovalworkflow-final-overdue.png) |
+| **31/12** `14:23` | DynamoDB `LeaveRequests` | Query lúc `14:22:47` theo `REQ-20261231-NLR8`: `status` `OVERDUE`, `taskToken` rỗng. | [dynamodb-leaverequests-final-overdue.png](./evidence/dynamodb-leaverequests-final-overdue.png) |
+| **31/12** `14:23` | Email kết quả (`EmployeeNotificationTopic`) | Email `[Leave Result] Ket qua don nghi phep REQ-20261231-NLR8: OVERDUE` đến lúc `14:17`, ghi chú `Don nghi phep qua han phe duyet theo quy dinh`. | [email-employee-final-overdue.png](./evidence/email-employee-final-overdue.png) |
+| **31/12** `14:25` | Lambda `SubmitLeaveFunction` | Trả `TIMEOUT_SECONDS` về `300`, *Last updated* `14:24:58`. | [lambda-submitleavefunction-env-timeout-300-tn.png](./evidence/lambda-submitleavefunction-env-timeout-300-tn.png) |
+| **31/12** `14:27` | CloudWatch Dashboard | `LeaveWorkflowDashboard` ở khoảng `1d` có số liệu mới ở 4 biểu đồ, 3 ô Alarm đều `OK`. | [cloudwatch-dashboard-leaveworkflowdashboard-final.png](./evidence/cloudwatch-dashboard-leaveworkflowdashboard-final.png) |
+| **31/12** `14:28` | CloudWatch Alarms | Cả 3 Alarm `Api5XX`, `LambdaErrors`, `SfnExecutionsFailed` đang `OK`, *Actions enabled*. | [cloudwatch-alarms-final-ok-tn.png](./evidence/cloudwatch-alarms-final-ok-tn.png) |
+| **31/12** `14:30` | Learner Lab | Chi phí đã dùng trước khi dọn dẹp `$0.7` trên `$50`. | [learnerlab-budget-before-cleanup-tn.png](./evidence/learnerlab-budget-before-cleanup-tn.png) |
+| **31/12** `14:41` | CloudWatch Metrics (API Gateway) | Metric `Count` của `LeaveApprovalAPI`, `Sum`, từ 12/12 00:00 đến 31/12 07:00 UTC: `26` yêu cầu. | [cloudwatch-metrics-apigateway-count-tn.png](./evidence/cloudwatch-metrics-apigateway-count-tn.png) |
+| **31/12** `14:47` | CloudWatch Metrics (Lambda) | Metric `Invocations` cùng khoảng thời gian: `SubmitLeaveFunction` 20, `ProcessApprovalCallbackFunction` 8, `SendApprovalEmailFunction` 14, `UpdateLeaveStatusFunction` 14. | [cloudwatch-metrics-lambda-invocations-tn.png](./evidence/cloudwatch-metrics-lambda-invocations-tn.png) |
 
-### 2.2. Nguyễn Hoàng Phương Như - Account `170159391325` (29 ảnh, đang cập nhật)
+### 2.2. Nguyễn Hoàng Phương Như - Account `170159391325` (29 ảnh)
 
 | Thời gian (`UTC+07:00`) | Dịch vụ / Tài nguyên | Chi tiết thao tác & thông số xác nhận | Ảnh minh chứng |
 | :--- | :--- | :--- | :--- |
@@ -73,8 +101,10 @@ Mốc giờ trong bảng đọc từ đồng hồ hệ thống trên từng ản
 | Ngày | Hạng mục công việc | Kết quả ghi nhận |
 | :--- | :--- | :--- |
 | **30/12/2026 (khuya) - 31/12/2026 (rạng sáng)** | Đồng bộ cấu hình Tuần 3 trên tài khoản Phương Như | Phương Như bật Request Validator, deploy mã Lambda Tuần 3 và deploy `prod` (`23:34 – 23:57`), bật access logs và đặt retention (`00:00 – 00:12`), xác nhận access log ghi được (`00:26`), kiểm tra Alarm `Api5XX` và Dashboard (`00:30 – 00:34`). |
+| **31/12/2026 (chiều)** | Đồng bộ cấu hình Tuần 3 và kiểm tra tổng thể trên tài khoản Tuyết Như | Tuyết Như kiểm tra Throttling, bật PITR, kiểm tra Logging, Tags và retention (`13:22 – 13:41`), kiểm tra `LeaveWorkflowAlertTopic` và 2 Alarm (`13:44 – 13:50`), gửi đơn `201`, `400`, `409` (`13:54 – 13:56`), E2E `APPROVED` (`13:57 – 14:13`), E2E `OVERDUE` (`14:14 – 14:25`), Dashboard và 3 Alarm `OK` (`14:27 – 14:28`), ghi chi phí và đọc metric cho bảng chi phí (`14:30 – 14:47`). |
 | **31/12/2026 (tối)** | Kiểm tra tổng thể trên tài khoản Phương Như | E2E `REJECTED` (`22:00 – 22:08`), nhánh `ERROR` và khôi phục cấu hình (`22:12 – 22:14`), 3 Alarm về `OK` (`22:28`), bấm Approve và Reject cùng lúc (`22:32 – 22:33`), ghi chi phí trước khi dọn và số liệu Lambda, Step Functions (`22:40 – 22:44`). |
-| (đang cập nhật) | | |
+| **01/01/2027 (rạng sáng)** | Quay và ghép video demo | Video dài `9:43` gồm 7 phần: kiến trúc, gửi đơn `201`/`400`/`409` (Tuyết Như), `APPROVED`, `REJECTED`, `OVERDUE` (Phương Như), giám sát và chi phí (Tuyết Như). |
+| **01/01/2027** | Dọn dẹp tài nguyên và nộp bài | (đang cập nhật) |
 
 ## 4. Tổng hợp thời lượng thực hiện
 
@@ -93,14 +123,34 @@ Thời lượng phân bổ theo [kế hoạch Tuần 4](./0-plan.md), mốc th�
 ## 5. Ghi chú phối hợp môi trường & Phần có LLM/AI hỗ trợ
 
 * **Phối hợp 2 tài khoản Learner Lab:** Mỗi thành viên đồng bộ cấu hình, kiểm thử, chụp minh chứng và dọn dẹp trên tài khoản của mình theo phần phụ trách. Video demo và báo cáo cuối hoàn tất trước khi dọn dẹp vì 2 tài khoản sẽ hết hạn sau kỳ học.
-* **Vấn đề còn tồn đọng:** (đang cập nhật)
-* **Phạm vi LLM/AI hỗ trợ:** (đang cập nhật)
+* **Vấn đề còn tồn đọng:**
+  - 2 SNS Topic của luồng nghiệp vụ (`ManagerApprovalTopic`, `EmployeeNotificationTopic`) vẫn chưa bật mã hóa phía máy chủ ([báo cáo cuối, mục 3](./docs/1-final-report.md#3-bảo-mật-tn)).
+  - Các hàm Lambda và State Machine dùng chung `LabRole` nên chưa đạt nguyên tắc quyền tối thiểu.
+  - Chưa kiểm thử nhánh `ProcessApprovalCallbackFunction` trả `500` khi lệnh `SendTaskSuccess` gặp lỗi tạm thời của AWS.
+  - Dọn dẹp tài nguyên và chi phí sau khi dọn chưa hoàn tất tại thời điểm cập nhật nhật ký này.
+* **Phạm vi LLM/AI hỗ trợ:** Nhóm sử dụng Claude Code (Claude Opus 5.5) trong VS Code cho các công việc sau:
+  - **Lập kế hoạch:** Soạn bản kế hoạch chi tiết Tuần 4 (các bước, danh sách ảnh cần chụp, thứ tự dọn dẹp) và kịch bản quay video demo có lời thoại, nội dung đơn và email mẫu.
+  - **Soạn thảo tài liệu:** Viết bản nháp và định dạng lại [`README.md`](./README.md), [`worklog-week-4.md`](./worklog-week-4.md), mục 2, 5, 6 của [`docs/1-final-report.md`](./docs/1-final-report.md), mục 3.2, 4 và các ước tính trong bảng chi phí của [`docs/2-cost-and-cleanup.md`](./docs/2-cost-and-cleanup.md).
+  - **Đối chiếu minh chứng:** Đọc ảnh chụp màn hình để trích xuất mốc giờ, mã đơn, mã HTTP, trạng thái Alarm và số liệu chi phí, kiểm tra liên kết và số lượng ảnh, kiểm tra ảnh không lộ `taskToken` trước khi đẩy lên Git.
+  - Mọi thao tác trên AWS Console, kiểm thử, chụp ảnh và quay video do hai thành viên tự thực hiện.
 
 ---
 
 ## 6. Video demo
 
-Link video demo: (đang cập nhật)
+Video demo dài `9:43` (dưới giới hạn 10 phút), trình bày theo thứ tự:
+
+| Thời điểm | Nội dung | Người quay |
+| :--- | :--- | :--- |
+| `0:00 - 1:36` | Sơ đồ kiến trúc cuối | Tuyết Như |
+| `1:40 - 2:45` | Gửi đơn bằng `curl`: `201`, `400` (thiếu `reason`), `409` (trùng `requestId`) | Tuyết Như |
+| `2:50 - 4:35` | Kịch bản `APPROVED`: email duyệt, bấm Approve, Graph view, bản ghi DynamoDB, email kết quả | Phương Như |
+| `4:40 - 6:00` | Kịch bản `REJECTED`: bấm Reject, bấm lại link nhận `409`, Graph view, bản ghi DynamoDB, email kết quả | Phương Như |
+| `6:00 - 7:07` | Kịch bản `OVERDUE`: `TIMEOUT_SECONDS = 60`, gửi đơn, cắt đoạn chờ, Graph view đi nhánh `PrepareOverdue`, email `OVERDUE` | Phương Như |
+| `7:10 - 8:53` | Dashboard `LeaveWorkflowDashboard`, Alarm gửi về `LeaveWorkflowAlertTopic`, access log của `POST /leaves` | Tuyết Như |
+| `8:54 - 9:43` | Chi phí trước khi dọn dẹp | Tuyết Như |
+
+Link video demo: [https://youtu.be/mY7IV2FaVpM](https://youtu.be/mY7IV2FaVpM)
 
 ---
 

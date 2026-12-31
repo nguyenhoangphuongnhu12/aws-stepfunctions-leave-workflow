@@ -12,9 +12,9 @@ Tài liệu tổng kết đề tài theo [kế hoạch tuần 4](../0-plan.md): 
 
 **Môi trường áp dụng:** AWS Academy Learner Lab, vùng `us-east-1`, dùng `LabRole`.
 
-**Ảnh minh chứng:** (đang cập nhật)
+**Ảnh minh chứng:** thư mục [`evidence/`](../evidence/), 58 ảnh tính đến trước khi dọn dẹp (TN 29, PN 29), sơ đồ kiến trúc [`architecture-final.png`](./architecture-final.png).
 
-**Công cụ:** (đang cập nhật)
+**Công cụ:** AWS Console (API Gateway, Lambda, Step Functions, DynamoDB, SNS, CloudWatch), AWS CloudShell và Windows CMD (`curl -i`), hộp thư Gmail, draw.io (sơ đồ kiến trúc).
 
 ---
 
@@ -149,7 +149,17 @@ Kiểm thử lại ngày 31/12/2026 trên cả 2 tài khoản sau khi đồng b�
 
 ## 6. Hạn chế và hướng phát triển
 
-(đang cập nhật)
+Các hạn chế dưới đây được ghi nhận qua 4 tuần triển khai trên Learner Lab.
+
+| Hạn chế | Ảnh hưởng | Hướng phát triển |
+| :--- | :--- | :--- |
+| Mọi hàm Lambda và State Machine dùng chung `LabRole` | Chưa đạt nguyên tắc quyền tối thiểu, một hàm bị lỗi có thể truy cập tài nguyên ngoài phạm vi cần dùng | Tạo IAM Role riêng cho từng hàm theo policy đã đề xuất ở [mục 5 tài liệu bảo mật Tuần 3](../../week_3/docs/1-security-and-integration.md#5-quyền-labrole-và-giới-hạn-của-learner-lab-170159391325) |
+| 2 Topic `ManagerApprovalTopic` và `EmployeeNotificationTopic` chưa bật mã hóa | Nội dung email (tên nhân viên, lý do nghỉ, link duyệt) lưu trong SNS không được mã hóa bằng khóa KMS | Bật server-side encryption với khóa `aws/sns` |
+| Email gửi tới mọi địa chỉ đã đăng ký Topic, không theo `employeeEmail` và `managerEmail` trong đơn | Khi có nhiều nhân viên và quản lý, mỗi người sẽ nhận email của cả đơn không liên quan | Gắn message attribute và filter policy cho từng subscription, hoặc gửi email qua Amazon SES theo địa chỉ trong đơn |
+| API chưa xác thực người gọi, link duyệt chỉ dựa vào `taskToken` | Ai có link trong email đều bấm duyệt được, ai biết Invoke URL đều gửi đơn được | Thêm Amazon Cognito hoặc Lambda authorizer cho `POST /leaves`, yêu cầu quản lý đăng nhập trước khi duyệt |
+| Chưa kiểm thử nhánh `500` khi `SendTaskSuccess` gặp lỗi tạm thời | Chưa có bằng chứng nhánh này trả đúng mã lỗi | Viết unit test giả lập lỗi bằng thư viện mock cho `boto3` |
+| Tài nguyên tạo bằng tay trên Console, chưa có IaC | Mỗi tài khoản phải làm lại từng bước, dễ lệch cấu hình giữa 2 tài khoản như ở giai đoạn đồng bộ của Tuần 4 | Viết template AWS SAM hoặc CloudFormation cho toàn bộ hệ thống |
+| Chưa có giao diện cho nhân viên | Nhân viên phải gửi đơn bằng `curl` | Làm trang web tĩnh gọi `POST /leaves` |
 
 ---
 

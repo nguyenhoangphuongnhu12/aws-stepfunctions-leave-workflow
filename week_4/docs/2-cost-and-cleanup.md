@@ -12,9 +12,9 @@ Tài liệu ghi lại chi phí đã dùng của 2 tài khoản, đề xuất t�
 
 **Môi trường áp dụng:** AWS Academy Learner Lab, vùng `us-east-1`, dùng `LabRole`.
 
-**Ảnh minh chứng:** (đang cập nhật)
+**Ảnh minh chứng:** [learnerlab-budget-before-cleanup-tn.png](../evidence/learnerlab-budget-before-cleanup-tn.png), [learnerlab-budget-before-cleanup-pn.png](../evidence/learnerlab-budget-before-cleanup-pn.png), [cloudwatch-metrics-apigateway-count-tn.png](../evidence/cloudwatch-metrics-apigateway-count-tn.png), [cloudwatch-metrics-lambda-invocations-tn.png](../evidence/cloudwatch-metrics-lambda-invocations-tn.png), [cloudwatch-lambda-report-max-memory-pn.png](../evidence/cloudwatch-lambda-report-max-memory-pn.png), [stepfunctions-execution-events-count-pn.png](../evidence/stepfunctions-execution-events-count-pn.png). Ảnh sau khi dọn dẹp bổ sung sau.
 
-**Công cụ:** (đang cập nhật)
+**Công cụ:** trang Learner Lab (mục *Used*), CloudWatch *Metrics* và *Log Management*, Step Functions Console (*Event view*), trang giá AWS vùng `us-east-1`.
 
 ---
 
