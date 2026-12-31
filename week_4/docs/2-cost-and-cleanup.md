@@ -23,7 +23,7 @@ Tài liệu ghi lại chi phí đã dùng của 2 tài khoản, đề xuất t�
 | Tài khoản | Chi phí đã dùng | Thời điểm ghi | Minh chứng |
 | :--- | :--- | :--- | :--- |
 | `590183819064` | `$0.7` trên `$50` | 31/12/2026 14:30 | [learnerlab-budget-before-cleanup-tn.png](../evidence/learnerlab-budget-before-cleanup-tn.png) |
-| `170159391325` | (đang cập nhật) | | |
+| `170159391325` | `$0.1` trên `$50` | 31/12/2026 22:40 | [learnerlab-budget-before-cleanup-pn.png](../evidence/learnerlab-budget-before-cleanup-pn.png) |
 
 Số tiền trên trang Learner Lab là tổng chi phí của cả tài khoản, không tách riêng theo dịch vụ.
 
@@ -35,9 +35,9 @@ Số lượt dùng đọc trên tài khoản `590183819064` bằng CloudWatch *M
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | API Gateway (REST) | Số yêu cầu | 26 yêu cầu | `$3.50` / 1 triệu yêu cầu | `$0.000091` | [cloudwatch-metrics-apigateway-count-tn.png](../evidence/cloudwatch-metrics-apigateway-count-tn.png) |
 | Lambda (số lượt gọi) | Số lượt gọi | 56 lượt (`SubmitLeave` 20, `ProcessApprovalCallback` 8, `SendApprovalEmail` 14, `UpdateLeaveStatus` 14) | `$0.20` / 1 triệu lượt | `$0.0000112` | [cloudwatch-metrics-lambda-invocations-tn.png](../evidence/cloudwatch-metrics-lambda-invocations-tn.png) |
-| Lambda (thời gian chạy) | GB-giây | (PN bổ sung từ P11) | `$0.0000166667` / GB-giây | (PN bổ sung) | |
-| Step Functions (`Standard`) | Số state transition | (PN bổ sung từ P11) | `$0.000025` / state transition | (PN bổ sung) | |
-| DynamoDB (On-demand) | Đơn vị ghi, đơn vị đọc, dung lượng | (PN bổ sung) | `$0.625` / 1 triệu đơn vị ghi, `$0.125` / 1 triệu đơn vị đọc, `$0.25` / GB-tháng | (PN bổ sung) | |
+| Lambda (thời gian chạy) | GB-giây | Khoảng 7,32 GB-giây, ước tính trên: 56 lượt x 0,125 GB x 1,046 giây (`Billed Duration` của 1 lượt khởi động nguội trên tài khoản `170159391325`) | `$0.0000166667` / GB-giây | Khoảng `$0.00012` | [cloudwatch-lambda-report-max-memory-pn.png](../evidence/cloudwatch-lambda-report-max-memory-pn.png) |
+| Step Functions (`Standard`) | Số state transition | Khoảng 140, ước tính: 14 execution (bằng số lượt gọi `SendApprovalEmail`) x 10 state transition của 1 đơn duyệt hoặc từ chối | `$0.000025` / state transition | Khoảng `$0.0035` | [stepfunctions-leaveapprovalworkflow-final-rejected.png](../evidence/stepfunctions-leaveapprovalworkflow-final-rejected.png) |
+| DynamoDB (On-demand) | Đơn vị ghi, đơn vị đọc, dung lượng | Khoảng 70 đơn vị ghi, ước tính: 14 đơn x 5 lượt ghi (`put_item` khi gửi đơn, các `update_item` khi lưu `executionArn`, lưu `taskToken`, nhận quyết định, ghi trạng thái cuối), mỗi bản ghi dưới 1 KB. Mã Lambda không đọc bảng, lượt đọc chỉ đến từ thao tác Scan trên Console | `$0.625` / 1 triệu đơn vị ghi, `$0.125` / 1 triệu đơn vị đọc, `$0.25` / GB-tháng | Dưới `$0.0001` | [dynamodb-leaverequests-concurrent-final.png](../evidence/dynamodb-leaverequests-concurrent-final.png) |
 | SNS (`Standard` topic) | Số lượt publish và số email gửi | 27 email đã gửi (`ManagerApprovalTopic` 9, `EmployeeNotificationTopic` 16, `LeaveWorkflowAlertTopic` 2). Số lượt publish ước tính bằng số email vì mỗi Topic chỉ gửi qua email | Publish: 1 triệu yêu cầu đầu miễn phí, sau đó `$0.50` / 1 triệu. Email: 1.000 email đầu miễn phí, sau đó `$2.00` / 100.000 email | Email `$0.00054`, publish khoảng `$0.0000135` | Metric `NumberOfNotificationsDelivered` của 3 Topic, cùng khoảng thời gian, đọc lúc 31/12/2026 15:08 |
 | CloudWatch Alarm | Alarm metric / tháng | 3 Alarm = 6 alarm metric (`Api5XX` 1, `SfnExecutionsFailed` 1, `LambdaErrors` 4) | `$0.10` / alarm metric / tháng | `$0.60` / tháng | [cloudwatch-alarms-final-ok-tn.png](../evidence/cloudwatch-alarms-final-ok-tn.png) |
 | CloudWatch Dashboard | Dashboard / tháng | 1 Dashboard | `$3.00` / dashboard / tháng, tính theo số giờ tồn tại | Tối đa `$3.00` / tháng | [cloudwatch-dashboard-leaveworkflowdashboard-final.png](../evidence/cloudwatch-dashboard-leaveworkflowdashboard-final.png) |
@@ -47,6 +47,7 @@ Trang giá tham khảo: `aws.amazon.com/api-gateway/pricing`, `aws.amazon.com/la
 
 Ghi chú về số liệu:
 
+- 3 dòng Lambda (thời gian chạy), Step Functions và DynamoDB là ước tính trên, không đọc từ metric. Lượt khởi động nguội tính cả `Init Duration` nên dài hơn các lượt sau, và đơn `OVERDUE` hay `ERROR` có ít state transition hơn đơn duyệt.
 - Alarm `LeaveWorkflow-LambdaErrors` dùng biểu thức `SUM([m1,m2,m3,m4])`. Trang giá CloudWatch tính phí cho từng metric trong biểu thức (tối đa 10 metric), nên 3 Alarm của nhóm được tính là 6 alarm metric.
 - Dung lượng log được ước tính theo cột *Stored bytes*. Log group `/aws/vendedlogs/states/LeaveApprovalWorkflow` có cột *Stored bytes* hiện `-`, tức chưa ghi nhận dữ liệu, vì State Machine chỉ ghi log ở mức `ERROR`.
 - Các trang giá có ghi mức miễn phí (ví dụ 3 Dashboard và 10 alarm metric mỗi tháng của CloudWatch). Nhóm chưa xác nhận được Learner Lab có áp dụng mức miễn phí hay không, nên bảng trên ghi chi phí chưa trừ miễn phí, còn chi phí thật lấy theo số tiền trên trang Learner Lab ở mục 1.
@@ -66,11 +67,31 @@ Ghi chú về số liệu:
 
 ### 3.2. Lambda, DynamoDB và Step Functions (PN)
 
-(đang cập nhật)
+| Đề xuất | Lý do | Minh chứng |
+| :--- | :--- | :--- |
+| Giữ bộ nhớ Lambda ở `128` MB | Lượt chạy `SendApprovalEmailFunction` lúc `22:30:04` dùng tối đa `94` MB trên `128` MB, `Duration` `575.06` ms. Mức thấp nhất đã đủ, tăng bộ nhớ chỉ làm tăng GB-giây | [cloudwatch-lambda-report-max-memory-pn.png](../evidence/cloudwatch-lambda-report-max-memory-pn.png) |
+| Tạo client `boto3` ngoài `lambda_handler` | Lượt khởi động nguội có `Init Duration` `470.67` ms, gần bằng thời gian xử lý. Client tạo một lần được dùng lại ở các lượt sau nên không tốn lại thời gian khởi tạo | [cloudwatch-lambda-report-max-memory-pn.png](../evidence/cloudwatch-lambda-report-max-memory-pn.png) |
+| DynamoDB để On-demand, chỉ ghi theo khóa chính | Lượng ghi rất ít (khoảng 5 lượt mỗi đơn) và không đều, nên trả theo lượt rẻ hơn đặt trước capacity. Mã Lambda chỉ ghi theo `requestId`, không Scan bảng | [dynamodb-leaverequests-concurrent-final.png](../evidence/dynamodb-leaverequests-concurrent-final.png) |
+| Ghi có điều kiện thay vì đọc rồi ghi | `ProcessApprovalCallbackFunction` cập nhật kèm điều kiện đơn còn `PENDING`, nên chặn được lượt bấm thứ hai bằng 1 lượt ghi, không cần thêm lượt đọc | [apigateway-decision-concurrent-final.png](../evidence/apigateway-decision-concurrent-final.png) |
+| Giữ luồng Step Functions ngắn | 1 đơn duyệt hoặc từ chối chỉ có 10 state transition. Thời gian chờ quản lý nằm trong 1 Task `.waitForTaskToken` nên không phát sinh thêm state transition trong lúc chờ | [stepfunctions-leaveapprovalworkflow-final-rejected.png](../evidence/stepfunctions-leaveapprovalworkflow-final-rejected.png), [stepfunctions-execution-events-count-pn.png](../evidence/stepfunctions-execution-events-count-pn.png) |
+| Chỉ thử lại lỗi tạm thời | `Retry` chỉ áp dụng cho lỗi tạm thời của Lambda. Lỗi cấu hình như Topic không tồn tại đi thẳng sang `MarkErrorStatus` (6 state transition), không tốn thêm lượt thử lại | [stepfunctions-leaveapprovalworkflow-final-error.png](../evidence/stepfunctions-leaveapprovalworkflow-final-error.png) |
 
 ## 4. So sánh `Standard` và `Express` (PN)
 
-(đang cập nhật)
+| Tiêu chí | `Standard` | `Express` |
+| :--- | :--- | :--- |
+| Thời gian chạy tối đa của 1 execution | 1 năm | 5 phút |
+| Mô hình thực thi | Exactly-once | At-least-once (bất đồng bộ) hoặc at-most-once (đồng bộ) |
+| Mẫu chờ `.waitForTaskToken` | Hỗ trợ | Không hỗ trợ |
+| Cách tính phí | Theo số state transition (`$0.025` / 1.000) | Theo số execution và thời gian chạy x bộ nhớ |
+| Xem lịch sử execution | Có trên Console (Graph view, Event view) | Chỉ xem qua CloudWatch Logs nếu bật logging |
+| Phù hợp | Luồng dài, có người tham gia, cần kiểm tra lại từng bước | Luồng ngắn, số lượng lớn, ví dụ xử lý sự kiện hoặc dữ liệu |
+
+**Lựa chọn của nhóm:** giữ `Standard`. Luồng phải dừng chờ quản lý bấm link bằng `.waitForTaskToken`, mà `Express` không hỗ trợ mẫu này. Thời gian chờ thật là `TIMEOUT_SECONDS = 300` giây cộng 5 giây `WaitBeforeNotify`, đã vượt giới hạn 5 phút của `Express`, và trong môi trường thật quản lý có thể duyệt sau nhiều ngày. Lịch sử execution trên Console cũng là minh chứng chính của các ca kiểm thử ở [mục 5 báo cáo cuối](./1-final-report.md#5-kết-quả-kiểm-thử-tổng-thể-pn).
+
+Chi phí của `Standard` với nhóm không đáng kể: khoảng 140 state transition, tức khoảng `$0.0035` theo bảng ở mục 2.
+
+Thông tin trong bảng lấy theo tài liệu AWS *Choosing workflow type in Step Functions* (`docs.aws.amazon.com/step-functions/latest/dg/choosing-workflow-type.html`) và trang giá `aws.amazon.com/step-functions/pricing`.
 
 ## 5. Dọn dẹp tài nguyên
 

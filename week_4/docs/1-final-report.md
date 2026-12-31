@@ -38,7 +38,41 @@ Cả 2 tài khoản `590183819064` và `170159391325` đều triển khai cùng 
 
 ## 2. Luồng xử lý và Step Functions (PN)
 
-(đang cập nhật)
+State Machine `LeaveApprovalWorkflow` loại `Standard`, chạy bằng `LabRole`. Định nghĩa ở [`leave-approval-workflow.asl.json`](../../week_2/src/step_functions/leave-approval-workflow.asl.json).
+
+### 2.1. Các bước của luồng
+
+| Bước | State | Loại | Việc thực hiện |
+| :--- | :--- | :--- | :--- |
+| 1 | `WaitBeforeNotify` | Wait | Chờ 5 giây trước khi gửi email duyệt |
+| 2 | `SendApprovalEmail` | Task (`lambda:invoke.waitForTaskToken`) | `SendApprovalEmailFunction` lưu `taskToken` vào bảng và gửi email có link Approve, Reject qua `ManagerApprovalTopic`. Execution dừng lại chờ quản lý bấm link, tối đa `timeoutSeconds` giây |
+| 3 | `CheckDecision` | Choice | `APPROVED` sang `PrepareApproved`, `REJECTED` sang `PrepareRejected`, giá trị khác sang `MarkErrorStatus` |
+| 4 | `PrepareApproved`, `PrepareRejected`, `PrepareOverdue` | Pass | Chuẩn bị trạng thái cuối và ghi chú cho bản ghi |
+| 5 | `FinalizeRequest` | Parallel | 2 nhánh chạy song song: `UpdateDatabaseTask` (`UpdateLeaveStatusFunction` ghi trạng thái cuối, xóa `taskToken`) và `NotifyEmployeeTask` (gửi email kết quả qua `EmployeeNotificationTopic`) |
+| 6 | `WorkflowSucceeded` | Succeed | Kết thúc thành công |
+| Lỗi | `MarkErrorStatus` rồi `SystemErrorFail` | Task, Fail | Ghi `status` `ERROR` vào bảng rồi dừng execution ở trạng thái `Failed` |
+
+Khi quản lý bấm link, `ProcessApprovalCallbackFunction` cập nhật bản ghi có điều kiện rồi gọi `SendTaskSuccess` để execution chạy tiếp. Bản ghi chỉ được cập nhật khi đơn còn `PENDING` và `taskToken` khớp, nên lượt bấm thứ hai nhận `409`.
+
+### 2.2. Xử lý lỗi và hết hạn
+
+| Tình huống | Cách xử lý trong ASL |
+| :--- | :--- |
+| Lỗi tạm thời của Lambda (`Lambda.ServiceException`, `Lambda.AWSLambdaException`, `Lambda.SdkClientException`, `Lambda.TooManyRequestsException`) | `Retry` ở `SendApprovalEmail` và `FinalizeRequest`. `FinalizeRequest` thử lại cả `States.TaskFailed` |
+| Quản lý không phản hồi trước khi hết `timeoutSeconds` | `Catch` `States.Timeout` chuyển sang `PrepareOverdue`, đơn thành `OVERDUE` và execution vẫn `Succeeded` |
+| Lỗi còn lại ở `SendApprovalEmail` hoặc `FinalizeRequest` | `Catch` `States.ALL` chuyển sang `MarkErrorStatus`, đơn thành `ERROR` |
+| Lỗi ngay ở `MarkErrorStatus` | `Catch` `States.ALL` chuyển thẳng sang `SystemErrorFail` |
+
+### 2.3. Đường đi thực tế trong lần kiểm thử cuối
+
+| Đơn | Kết quả | Đường đi | Thời gian chạy, state transition | Minh chứng |
+| :--- | :--- | :--- | :--- | :--- |
+| `REQ-20261231-C446` (TN) | `APPROVED` | `CheckDecision` sang `PrepareApproved` rồi `FinalizeRequest` | `00:00:54.280`, 10 | [stepfunctions-leaveapprovalworkflow-final-approved.png](../evidence/stepfunctions-leaveapprovalworkflow-final-approved.png) |
+| `REQ-20261231-C59K` (PN) | `REJECTED` | `CheckDecision` sang `PrepareRejected` rồi `FinalizeRequest` | `00:01:43.461`, 10 | [stepfunctions-leaveapprovalworkflow-final-rejected.png](../evidence/stepfunctions-leaveapprovalworkflow-final-rejected.png) |
+| `REQ-20261231-NLR8` (TN) | `OVERDUE` | `SendApprovalEmail` hết hạn chờ, sang `PrepareOverdue` rồi `FinalizeRequest` | `00:01:06.596`, 9 | [stepfunctions-leaveapprovalworkflow-final-overdue.png](../evidence/stepfunctions-leaveapprovalworkflow-final-overdue.png) |
+| `REQ-20261231-5PKM` (PN) | `ERROR` | `SendApprovalEmail` lỗi, sang `MarkErrorStatus` rồi `SystemErrorFail` | `00:00:07.851`, 6 | [stepfunctions-leaveapprovalworkflow-final-error.png](../evidence/stepfunctions-leaveapprovalworkflow-final-error.png) |
+
+Execution `REQ-20261231-CFXV` của ca bấm cùng lúc có 30 event trong Event view, từ `ExecutionStarted` lúc `22:29:57.922` đến `ExecutionSucceeded` lúc `22:32:37.220` ([stepfunctions-execution-events-count-pn.png](../evidence/stepfunctions-execution-events-count-pn.png)). Hai nhánh `UpdateDatabaseTask` và `NotifyEmployeeTask` bắt đầu cùng lúc `22:32:35.786`, cho thấy `FinalizeRequest` chạy song song đúng thiết kế.
 
 ## 3. Bảo mật (TN)
 
@@ -98,7 +132,20 @@ Sau các lượt kiểm thử trên tài khoản `590183819064` ngày 31/12/2026
 
 ## 5. Kết quả kiểm thử tổng thể (PN)
 
-(đang cập nhật)
+Kiểm thử lại ngày 31/12/2026 trên cả 2 tài khoản sau khi đồng bộ cấu hình Tuần 3. Mốc giờ đọc từ ảnh minh chứng, chi tiết từng bước ở [nhật ký Tuần 4](../worklog-week-4.md).
+
+| Mã | Ca kiểm thử | Tài khoản | Kết quả mong đợi | Kết quả thực tế | Đánh giá | Minh chứng |
+| :--- | :--- | :--- | :--- | :--- | :---: | :--- |
+| TC4-01 | `POST /leaves` đơn hợp lệ | `590183819064` | `201`, đơn `PENDING` | `201` lúc `13:54:36`, đơn `REQ-20261231-DDAV` `PENDING` | Đạt | [apigateway-leaves-201-final.png](../evidence/apigateway-leaves-201-final.png) |
+| TC4-02 | `POST /leaves` thiếu `reason` | `590183819064` | `400` từ Request Validator | `400` `"Invalid request body"` lúc `13:55:22` | Đạt | [apigateway-leaves-400-final.png](../evidence/apigateway-leaves-400-final.png) |
+| TC4-03 | `POST /leaves` trùng `requestId` | `590183819064` | `409` | `409` `"Ma don requestId da ton tai"` lúc `13:56:11` | Đạt | [apigateway-leaves-409-final.png](../evidence/apigateway-leaves-409-final.png) |
+| TC4-04 | E2E `APPROVED` | `590183819064` | Execution `Succeeded`, đơn `APPROVED`, nhân viên nhận email kết quả | Đơn `REQ-20261231-C446` `APPROVED`, execution `Succeeded` lúc `13:58:30` | Đạt | [stepfunctions-leaveapprovalworkflow-final-approved.png](../evidence/stepfunctions-leaveapprovalworkflow-final-approved.png), [dynamodb-leaverequests-final-approved.png](../evidence/dynamodb-leaverequests-final-approved.png), [email-employee-final-approved.png](../evidence/email-employee-final-approved.png) |
+| TC4-05 | E2E `REJECTED` | `170159391325` | Execution `Succeeded`, đơn `REJECTED`, nhân viên nhận email kết quả | Bấm Reject trả `200` lúc `22:02`, đơn `REQ-20261231-C59K` `REJECTED`, `taskToken` rỗng, email kết quả đến lúc `22:02` | Đạt | [email-manager-final-rejected.png](../evidence/email-manager-final-rejected.png), [apigateway-decision-200-final-rejected.png](../evidence/apigateway-decision-200-final-rejected.png), [stepfunctions-leaveapprovalworkflow-final-rejected.png](../evidence/stepfunctions-leaveapprovalworkflow-final-rejected.png), [dynamodb-leaverequests-final-rejected.png](../evidence/dynamodb-leaverequests-final-rejected.png), [email-employee-final-rejected.png](../evidence/email-employee-final-rejected.png) |
+| TC4-06 | E2E `OVERDUE` (`TIMEOUT_SECONDS = 60`) | `590183819064` | Hết hạn chờ, đơn `OVERDUE`, execution vẫn `Succeeded` | Đơn `REQ-20261231-NLR8` `OVERDUE`, execution `Succeeded` lúc `14:17:42` | Đạt | [stepfunctions-leaveapprovalworkflow-final-overdue.png](../evidence/stepfunctions-leaveapprovalworkflow-final-overdue.png), [dynamodb-leaverequests-final-overdue.png](../evidence/dynamodb-leaverequests-final-overdue.png), [email-employee-final-overdue.png](../evidence/email-employee-final-overdue.png) |
+| TC4-07 | Nhánh `ERROR` (đổi `MANAGER_TOPIC_ARN` thành Topic không tồn tại) | `170159391325` | Execution `Failed`, đơn `ERROR`, Alarm về `OK` sau khi khôi phục | Đơn `REQ-20261231-5PKM` `ERROR`, execution `Failed` lúc `22:12:50`. Khôi phục ARN lúc `22:14:27`. `SfnExecutionsFailed` và `LambdaErrors` cập nhật trạng thái lúc `22:19` và đang `OK` lúc `22:28` | Đạt | [lambda-sendapprovalemail-env-wrong-arn-final.png](../evidence/lambda-sendapprovalemail-env-wrong-arn-final.png), [stepfunctions-leaveapprovalworkflow-final-error.png](../evidence/stepfunctions-leaveapprovalworkflow-final-error.png), [dynamodb-leaverequests-final-error.png](../evidence/dynamodb-leaverequests-final-error.png), [lambda-sendapprovalemail-env-restored-final.png](../evidence/lambda-sendapprovalemail-env-restored-final.png), [cloudwatch-alarms-final-ok-pn.png](../evidence/cloudwatch-alarms-final-ok-pn.png) |
+| TC4-08 | Bấm Approve và Reject gần như cùng lúc | `170159391325` | 1 lượt `200`, 1 lượt `409`, bảng chỉ có 1 kết quả | Lúc `22:32:35`, lượt `APPROVED` nhận `200`, lượt `REJECTED` nhận `409`. Đơn `REQ-20261231-CFXV` chỉ có `APPROVED` | Đạt | [apigateway-decision-concurrent-final.png](../evidence/apigateway-decision-concurrent-final.png), [dynamodb-leaverequests-concurrent-final.png](../evidence/dynamodb-leaverequests-concurrent-final.png) |
+
+**Tổng kết:** 8/8 ca đạt. Ở TC4-07, bước `SendApprovalEmail` không thử lại vì lỗi Topic không tồn tại không nằm trong danh sách `Retry`, nên luồng chuyển thẳng sang `MarkErrorStatus` và `taskToken` không còn trong bản ghi. Các ảnh có `taskToken` đều đã che phần token trước khi đẩy lên Git.
 
 ## 6. Hạn chế và hướng phát triển
 

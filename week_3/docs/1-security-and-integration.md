@@ -1,10 +1,8 @@
 # Tuần 3 - Bảo mật và Kiểm thử tích hợp
 
-**Ngày chuẩn bị:** 23/12/2026
+**Ngày chuẩn bị:** 23/12/2026. Tài liệu ghi lại các cấu hình bảo mật đã bật trong Tuần 3, kết quả 7 ca kiểm thử tích hợp chạy sau khi bật bảo mật và cách xử lý 3 việc còn tồn đọng từ Tuần 2. Mọi kết quả đều lấy từ ảnh tại [`week_3/evidence/`](../evidence/). Giờ ghi trong tài liệu là giờ Việt Nam (`UTC+07:00`) theo đồng hồ trên ảnh.
 
 **Ngày hoàn thành:** 25/12/2026
-
-Tài liệu ghi lại các cấu hình bảo mật đã bật trong Tuần 3, kết quả 7 ca kiểm thử tích hợp chạy sau khi bật bảo mật và cách xử lý 3 việc còn tồn đọng từ Tuần 2. Mọi kết quả đều lấy từ ảnh tại [`week_3/evidence/`](../evidence/). Giờ ghi trong tài liệu là giờ Việt Nam (`UTC+07:00`) theo đồng hồ trên ảnh.
 
 **Tài khoản `590183819064`** (Huỳnh Trương Tuyết Như): Request Validator, mã hóa, rà soát `SubmitLeaveFunction` và `ProcessApprovalCallbackFunction`, TC3-01 đến TC3-04, tồn đọng đơn `REQ-20261216-8FQA` và subscription.
 

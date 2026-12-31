@@ -58,10 +58,10 @@ Tuần 4 không viết thêm mã mới. Nhóm dùng lại mã nguồn và cấu 
 **Kiểm thử lại**
 - [ ] `POST /leaves`: `201`, `400`, `409`.
 - [ ] E2E `APPROVED`.
-- [ ] E2E `REJECTED`.
+- [x] E2E `REJECTED` trên `170159391325`, đơn `REQ-20261231-C59K` ([email duyệt](./evidence/email-manager-final-rejected.png), [trả 200](./evidence/apigateway-decision-200-final-rejected.png), [execution](./evidence/stepfunctions-leaveapprovalworkflow-final-rejected.png), [bản ghi](./evidence/dynamodb-leaverequests-final-rejected.png), [email kết quả](./evidence/email-employee-final-rejected.png)).
 - [ ] E2E `OVERDUE`.
-- [ ] Nhánh lỗi `ERROR`.
-- [ ] Bấm Approve và Reject cùng lúc: 1 lượt `200`, 1 lượt `409`.
+- [x] Nhánh lỗi `ERROR` trên `170159391325`, đơn `REQ-20261231-5PKM` ([ARN sai](./evidence/lambda-sendapprovalemail-env-wrong-arn-final.png), [execution Failed](./evidence/stepfunctions-leaveapprovalworkflow-final-error.png), [bản ghi ERROR](./evidence/dynamodb-leaverequests-final-error.png), [khôi phục ARN](./evidence/lambda-sendapprovalemail-env-restored-final.png)).
+- [x] Bấm Approve và Reject cùng lúc: 1 lượt `200`, 1 lượt `409`, đơn `REQ-20261231-CFXV` ([CMD](./evidence/apigateway-decision-concurrent-final.png), [bản ghi](./evidence/dynamodb-leaverequests-concurrent-final.png)).
 - [ ] Dashboard `LeaveWorkflowDashboard` có số liệu, 3 Alarm đang `OK` trên cả 2 tài khoản.
 
 **Chi phí**
@@ -72,7 +72,7 @@ Tuần 4 không viết thêm mã mới. Nhóm dùng lại mã nguồn và cấu 
 | Tài khoản | Trước khi dọn | Sau khi dọn | Nguồn số liệu |
 | :--- | :--- | :--- | :--- |
 | `590183819064` | (đang cập nhật) | (đang cập nhật) | Trang Learner Lab |
-| `170159391325` | (đang cập nhật) | (đang cập nhật) | Trang Learner Lab |
+| `170159391325` | `$0.1` trên `$50` (31/12 `22:40`) | (đang cập nhật) | [Trang Learner Lab](./evidence/learnerlab-budget-before-cleanup-pn.png) |
 
 Bảng chi phí theo dịch vụ và đề xuất tối ưu ghi trong [`docs/2-cost-and-cleanup.md`](./docs/2-cost-and-cleanup.md).
 
