@@ -2,7 +2,7 @@
 
 **Ngày chuẩn bị:** 28/12/2026
 
-**Ngày hoàn thành:** (đang cập nhật)
+**Ngày hoàn thành:** 01/01/2027
 
 Tài liệu ghi lại chi phí đã dùng của 2 tài khoản, đề xuất tối ưu, so sánh `Standard` và `Express` và kết quả dọn dẹp tài nguyên theo [kế hoạch tuần 4](../0-plan.md).
 
@@ -12,7 +12,7 @@ Tài liệu ghi lại chi phí đã dùng của 2 tài khoản, đề xuất t�
 
 **Môi trường áp dụng:** AWS Academy Learner Lab, vùng `us-east-1`, dùng `LabRole`.
 
-**Ảnh minh chứng:** [learnerlab-budget-before-cleanup-tn.png](../evidence/learnerlab-budget-before-cleanup-tn.png), [learnerlab-budget-before-cleanup-pn.png](../evidence/learnerlab-budget-before-cleanup-pn.png), [cloudwatch-metrics-apigateway-count-tn.png](../evidence/cloudwatch-metrics-apigateway-count-tn.png), [cloudwatch-metrics-lambda-invocations-tn.png](../evidence/cloudwatch-metrics-lambda-invocations-tn.png), [cloudwatch-lambda-report-max-memory-pn.png](../evidence/cloudwatch-lambda-report-max-memory-pn.png), [stepfunctions-execution-events-count-pn.png](../evidence/stepfunctions-execution-events-count-pn.png). Ảnh sau khi dọn dẹp bổ sung sau.
+**Ảnh minh chứng:** [learnerlab-budget-before-cleanup-tn.png](../evidence/learnerlab-budget-before-cleanup-tn.png), [learnerlab-budget-before-cleanup-pn.png](../evidence/learnerlab-budget-before-cleanup-pn.png), [cloudwatch-metrics-apigateway-count-tn.png](../evidence/cloudwatch-metrics-apigateway-count-tn.png), [cloudwatch-metrics-lambda-invocations-tn.png](../evidence/cloudwatch-metrics-lambda-invocations-tn.png), [cloudwatch-lambda-report-max-memory-pn.png](../evidence/cloudwatch-lambda-report-max-memory-pn.png), [stepfunctions-execution-events-count-pn.png](../evidence/stepfunctions-execution-events-count-pn.png), 20 ảnh dọn dẹp tài nguyên của 2 tài khoản ở mục 5 và 6.
 
 **Công cụ:** trang Learner Lab (mục *Used*), CloudWatch *Metrics* và *Log Management*, Step Functions Console (*Event view*), trang giá AWS vùng `us-east-1`.
 
@@ -97,18 +97,52 @@ Thông tin trong bảng lấy theo tài liệu AWS *Choosing workflow type in St
 
 ### 5.1. Tài khoản `590183819064` (TN)
 
-(đang cập nhật)
+TN dọn dẹp ngày 01/01/2027 từ `11:45` đến `12:05`, theo thứ tự ở mục 2 của [kế hoạch tuần 4](../0-plan.md). Giờ ghi theo đồng hồ hệ thống trên từng ảnh.
+
+| Bước | Dịch vụ | Kết quả sau khi xóa | Minh chứng |
+| :---: | :--- | :--- | :--- |
+| 1 | API Gateway | Xóa `LeaveApprovalAPI`, thông báo *Successfully deleted API `LeaveApprovalAPI`*, danh sách APIs `(0/0)`. | [apigateway-apis-after-cleanup-tn.png](../evidence/apigateway-apis-after-cleanup-tn.png) |
+| 2 | Step Functions | Danh sách State machines `(0)`, không còn `LeaveApprovalWorkflow`. | [stepfunctions-statemachines-after-cleanup-tn.png](../evidence/stepfunctions-statemachines-after-cleanup-tn.png) |
+| 3 | Lambda | Thông báo *Successfully deleted 4 functions*. Còn 5 hàm mặc định của Learner Lab: `ModLabRole`, `RedshiftOverwatch`, `RoleCreationFunction`, `MainMonitoringFunction`, `RedshiftEventSubscription`. | [lambda-functions-after-cleanup-tn.png](../evidence/lambda-functions-after-cleanup-tn.png) |
+| 4 | DynamoDB | Danh sách Tables `(0)`, không còn bảng `LeaveRequests`. | [dynamodb-tables-after-cleanup-tn.png](../evidence/dynamodb-tables-after-cleanup-tn.png) |
+| 5 | SNS Topics | Thông báo xóa `ManagerApprovalTopic` thành công. Danh sách Topics còn 1 Topic mặc định `RedshiftSNS`. | [sns-topics-after-cleanup-tn.png](../evidence/sns-topics-after-cleanup-tn.png) |
+| 6 | SNS Subscriptions | Thông báo xóa subscription thành công. Còn 1 subscription `LAMBDA` của Topic `RedshiftSNS` (mặc định của Learner Lab). | [sns-subscriptions-after-cleanup-tn.png](../evidence/sns-subscriptions-after-cleanup-tn.png) |
+| 7 | CloudWatch Alarms | Thông báo *Alarms were successfully deleted*, danh sách Alarms `(0)`. | [cloudwatch-alarms-after-cleanup-tn.png](../evidence/cloudwatch-alarms-after-cleanup-tn.png) |
+| 8 | CloudWatch Dashboards | Custom Dashboards `(0)`, không còn `LeaveWorkflowDashboard`. | [cloudwatch-dashboards-after-cleanup-tn.png](../evidence/cloudwatch-dashboards-after-cleanup-tn.png) |
+| 9 | CloudWatch Logs | Đã xóa 6 log group (thông báo liệt kê `/aws/apigateway/LeaveApprovalAPI-prod`, log của `ProcessApprovalCallbackFunction`, `SendApprovalEmailFunction`, `SubmitLeaveFunction` và *+2 more*). Còn 4 log group: `/aws/apigateway/welcome` và log của 3 hàm Redshift, RoleCreation. | [cloudwatch-loggroups-after-cleanup-tn.png](../evidence/cloudwatch-loggroups-after-cleanup-tn.png) |
 
 ### 5.2. Tài khoản `170159391325` (PN)
 
-(đang cập nhật)
+PN dọn dẹp ngày 01/01/2027 từ `11:34` đến `11:41`, theo thứ tự ở mục 2 của [kế hoạch tuần 4](../0-plan.md). Giờ ghi theo đồng hồ hệ thống trên từng ảnh.
+
+| Bước | Dịch vụ | Kết quả sau khi xóa | Minh chứng |
+| :---: | :--- | :--- | :--- |
+| 1 | API Gateway | Xóa `LeaveApprovalAPI`, thông báo *Successfully deleted API `LeaveApprovalAPI`*, danh sách APIs `(0/0)`. | [apigateway-apis-after-cleanup-pn.png](../evidence/apigateway-apis-after-cleanup-pn.png) |
+| 2 | Step Functions | Danh sách State machines `(0)`, không còn `LeaveApprovalWorkflow`. | [stepfunctions-statemachines-after-cleanup-pn.png](../evidence/stepfunctions-statemachines-after-cleanup-pn.png) |
+| 3 | Lambda | Thông báo *Successfully deleted 4 functions*. Còn 5 hàm mặc định của Learner Lab: `MainMonitoringFunction`, `RoleCreationFunction`, `ModLabRole`, `RedshiftOverwatch`, `RedshiftEventSubscription`. | [lambda-functions-after-cleanup-pn.png](../evidence/lambda-functions-after-cleanup-pn.png) |
+| 4 | DynamoDB | Thông báo yêu cầu xóa bảng `LeaveRequests` đã gửi thành công, danh sách Tables `(0)`. | [dynamodb-tables-after-cleanup-pn.png](../evidence/dynamodb-tables-after-cleanup-pn.png) |
+| 5 | SNS Topics | Thông báo xóa `ManagerApprovalTopic` thành công. Danh sách Topics còn 1 Topic mặc định `RedshiftSNS`. | [sns-topics-after-cleanup-pn.png](../evidence/sns-topics-after-cleanup-pn.png) |
+| 6 | SNS Subscriptions | Thông báo xóa subscription thành công. Còn 1 subscription `LAMBDA` của Topic `RedshiftSNS` (mặc định của Learner Lab). | [sns-subscriptions-after-cleanup-pn.png](../evidence/sns-subscriptions-after-cleanup-pn.png) |
+| 7 | CloudWatch Alarms | Thông báo *Alarms were successfully deleted*, danh sách Alarms `(0)`. | [cloudwatch-alarms-after-cleanup-pn.png](../evidence/cloudwatch-alarms-after-cleanup-pn.png) |
+| 8 | CloudWatch Dashboards | Custom Dashboards `(0)`, không còn `LeaveWorkflowDashboard`. | [cloudwatch-dashboards-after-cleanup-pn.png](../evidence/cloudwatch-dashboards-after-cleanup-pn.png) |
+| 9 | CloudWatch Logs | Đã xóa 6 log group: `/aws/apigateway/LeaveApprovalAPI-prod`, log của 4 hàm và `/aws/vendedlogs/states/LeaveApprovalWorkflow`. Còn 4 log group: `/aws/apigateway/welcome` và log của 3 hàm Redshift, RoleCreation. | [cloudwatch-loggroups-after-cleanup-pn.png](../evidence/cloudwatch-loggroups-after-cleanup-pn.png) |
+
+### 5.3. Tài nguyên còn lại sau khi dọn
+
+Trên cả 2 tài khoản, các tài nguyên còn lại đều không thuộc hệ thống của nhóm:
+
+- 5 hàm Lambda, Topic `RedshiftSNS` cùng subscription của nó, và log group của 3 hàm `RedshiftEventSubscription`, `RedshiftOverwatch`, `RoleCreationFunction` do Learner Lab tạo sẵn. Kế hoạch ghi rõ không xóa nhóm tài nguyên này.
+- Log group `/aws/apigateway/welcome` do API Gateway tự tạo khi khai báo log role `LabRole` cho access logs, đã có từ trước khi dọn ([cloudwatch-loggroups-retention-pn.png](../evidence/cloudwatch-loggroups-retention-pn.png)). Log group này không có trong danh sách dọn dẹp của kế hoạch.
+- Kế hoạch có bước kiểm tra Stack CloudFormation (nếu còn). Nhóm không dùng CloudFormation trong đề tài nên bước này không có ảnh.
 
 ## 6. Chi phí sau khi dọn dẹp
 
 | Tài khoản | Chi phí cuối | Thời điểm ghi | Minh chứng |
 | :--- | :--- | :--- | :--- |
-| `590183819064` | (đang cập nhật) | | |
-| `170159391325` | (đang cập nhật) | | |
+| `590183819064` | `$0.8` trên `$50` | 01/01/2027 12:10 | [learnerlab-budget-after-cleanup-tn.png](../evidence/learnerlab-budget-after-cleanup-tn.png) |
+| `170159391325` | `$0.1` trên `$50` | 01/01/2027 11:46 | [learnerlab-budget-after-cleanup-pn.png](../evidence/learnerlab-budget-after-cleanup-pn.png) |
+
+So với lúc trước khi dọn (mục 1), tài khoản `170159391325` giữ nguyên `$0.1`, còn tài khoản `590183819064` tăng từ `$0.7` lên `$0.8`. Phần tăng `$0.1` phát sinh trong khoảng từ lần ghi trước (31/12/2026 14:30) đến khi dọn xong, lúc tài nguyên vẫn còn chạy cho các lượt kiểm thử và quay video, và Dashboard, Alarm vẫn tính phí theo thời gian tồn tại. Trang Learner Lab không tách chi phí theo dịch vụ nên nhóm không xác định được phần tăng thêm thuộc dịch vụ nào. Số tiền trên trang Learner Lab là tổng đã dùng nên không giảm sau khi dọn dẹp, việc dọn dẹp giúp không phát sinh thêm chi phí từ các tài nguyên của nhóm.
 
 ---
 

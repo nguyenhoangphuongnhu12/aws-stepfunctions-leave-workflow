@@ -1,6 +1,6 @@
 # Tuần 4 - Kiểm tra tổng thể, tối ưu chi phí, dọn dẹp tài nguyên và báo cáo cuối
 
-**Thời gian thực hiện:** 26/12/2026 - 1/1/2027
+**Thời gian thực hiện:** 29/12/2026 - 1/1/2027
 
 **Nhóm thực hiện:**
 1. Huỳnh Trương Tuyết Như - MSSV: `24110041`
@@ -49,7 +49,7 @@ Tuần 4 không viết thêm mã mới. Nhóm dùng lại mã nguồn và cấu 
 
 ## 4. Kết quả hoàn thành & Minh chứng
 
-Ảnh minh chứng lưu tại [`evidence/`](./evidence/). Tính đến trước khi dọn dẹp, cả nhóm có **58 ảnh** (Tuyết Như 29, Phương Như 29). Ảnh chụp sau khi dọn dẹp sẽ cộng thêm vào số này ở README, [`worklog-week-4.md`](./worklog-week-4.md) và báo cáo cuối.
+Ảnh minh chứng lưu tại [`evidence/`](./evidence/). Cả nhóm có **78 ảnh** (Tuyết Như 39, Phương Như 39), gồm 58 ảnh trước khi dọn dẹp và 20 ảnh dọn dẹp tài nguyên. Số ảnh ghi thống nhất ở README, [`worklog-week-4.md`](./worklog-week-4.md) và báo cáo cuối.
 
 **Đồng bộ cấu hình Tuần 3**
 - [x] Tài khoản `590183819064`: Throttling, PITR, Logging của State Machine, retention `1 week`, `LeaveWorkflowAlertTopic`, 2 Alarm `SfnExecutionsFailed` và `LambdaErrors` ([Throttling](./evidence/apigateway-leaveapprovalapi-prod-throttling-tn.png), [PITR](./evidence/dynamodb-leaverequests-pitr-tn.png), [Logging](./evidence/stepfunctions-leaveapprovalworkflow-logging-tn.png), [Tags log group](./evidence/cloudwatch-loggroup-vendedlogs-states-tags-tn.png), [retention](./evidence/cloudwatch-loggroups-retention-tn.png), [subscription](./evidence/sns-leaveworkflowalerttopic-subscription-tn.png), [Tags Topic](./evidence/sns-leaveworkflowalerttopic-tags-tn.png), [SfnExecutionsFailed](./evidence/cloudwatch-alarm-sfnexecutionsfailed-tn.png), [Tags SfnExecutionsFailed](./evidence/cloudwatch-alarm-sfnexecutionsfailed-tags-tn.png), [LambdaErrors](./evidence/cloudwatch-alarm-lambdaerrors-tn.png), [Tags LambdaErrors](./evidence/cloudwatch-alarm-lambdaerrors-tags-tn.png)).
@@ -67,12 +67,12 @@ Tuần 4 không viết thêm mã mới. Nhóm dùng lại mã nguồn và cấu 
 **Chi phí**
 - [x] Ghi chi phí trước khi dọn của 2 tài khoản ([TN](./evidence/learnerlab-budget-before-cleanup-tn.png), [PN](./evidence/learnerlab-budget-before-cleanup-pn.png)).
 - [x] Bảng chi phí theo dịch vụ và đề xuất tối ưu ([tài liệu chi phí, mục 2 đến 4](./docs/2-cost-and-cleanup.md)).
-- [ ] Ghi chi phí sau khi dọn của 2 tài khoản.
+- [x] Ghi chi phí sau khi dọn của 2 tài khoản ([TN](./evidence/learnerlab-budget-after-cleanup-tn.png), [PN](./evidence/learnerlab-budget-after-cleanup-pn.png)).
 
 | Tài khoản | Trước khi dọn | Sau khi dọn | Nguồn số liệu |
 | :--- | :--- | :--- | :--- |
-| `590183819064` | `$0.7` trên `$50` (31/12 `14:30`) | (đang cập nhật) | [Trang Learner Lab](./evidence/learnerlab-budget-before-cleanup-tn.png) |
-| `170159391325` | `$0.1` trên `$50` (31/12 `22:40`) | (đang cập nhật) | [Trang Learner Lab](./evidence/learnerlab-budget-before-cleanup-pn.png) |
+| `590183819064` | `$0.7` trên `$50` (31/12 `14:30`) | `$0.8` trên `$50` (01/01 `12:10`) | Trang Learner Lab ([trước](./evidence/learnerlab-budget-before-cleanup-tn.png), [sau](./evidence/learnerlab-budget-after-cleanup-tn.png)) |
+| `170159391325` | `$0.1` trên `$50` (31/12 `22:40`) | `$0.1` trên `$50` (01/01 `11:46`) | Trang Learner Lab ([trước](./evidence/learnerlab-budget-before-cleanup-pn.png), [sau](./evidence/learnerlab-budget-after-cleanup-pn.png)) |
 
 Bảng chi phí theo dịch vụ và đề xuất tối ưu ghi trong [`docs/2-cost-and-cleanup.md`](./docs/2-cost-and-cleanup.md).
 
@@ -81,8 +81,8 @@ Bảng chi phí theo dịch vụ và đề xuất tối ưu ghi trong [`docs/2-c
 - [x] Báo cáo cuối và sơ đồ kiến trúc cập nhật ([báo cáo cuối](./docs/1-final-report.md), [sơ đồ kiến trúc](./docs/architecture-final.png)).
 
 **Dọn dẹp tài nguyên**
-- [ ] Đã xóa tài nguyên trên `590183819064` theo thứ tự ở mục 2 của kế hoạch.
-- [ ] Đã xóa tài nguyên trên `170159391325` theo thứ tự ở mục 2 của kế hoạch.
+- [x] Đã xóa tài nguyên trên `590183819064` theo thứ tự ở mục 2 của kế hoạch, lúc `11:45 – 12:05` ngày 01/01/2027 ([API](./evidence/apigateway-apis-after-cleanup-tn.png), [State Machine](./evidence/stepfunctions-statemachines-after-cleanup-tn.png), [Lambda](./evidence/lambda-functions-after-cleanup-tn.png), [DynamoDB](./evidence/dynamodb-tables-after-cleanup-tn.png), [SNS Topic](./evidence/sns-topics-after-cleanup-tn.png), [subscription](./evidence/sns-subscriptions-after-cleanup-tn.png), [Alarm](./evidence/cloudwatch-alarms-after-cleanup-tn.png), [Dashboard](./evidence/cloudwatch-dashboards-after-cleanup-tn.png), [log group](./evidence/cloudwatch-loggroups-after-cleanup-tn.png)).
+- [x] Đã xóa tài nguyên trên `170159391325` theo thứ tự ở mục 2 của kế hoạch, lúc `11:34 – 11:41` ngày 01/01/2027 ([API](./evidence/apigateway-apis-after-cleanup-pn.png), [State Machine](./evidence/stepfunctions-statemachines-after-cleanup-pn.png), [Lambda](./evidence/lambda-functions-after-cleanup-pn.png), [DynamoDB](./evidence/dynamodb-tables-after-cleanup-pn.png), [SNS Topic](./evidence/sns-topics-after-cleanup-pn.png), [subscription](./evidence/sns-subscriptions-after-cleanup-pn.png), [Alarm](./evidence/cloudwatch-alarms-after-cleanup-pn.png), [Dashboard](./evidence/cloudwatch-dashboards-after-cleanup-pn.png), [log group](./evidence/cloudwatch-loggroups-after-cleanup-pn.png)).
 
 ## 5. Tài liệu Tuần 4
 
@@ -90,7 +90,7 @@ Bảng chi phí theo dịch vụ và đề xuất tối ưu ghi trong [`docs/2-c
 | :--- | :--- |
 | [`0-plan.md`](./0-plan.md) | Kế hoạch và bảng phân công Tuần 4 |
 | [`docs/1-final-report.md`](./docs/1-final-report.md) | Báo cáo cuối: kiến trúc, luồng xử lý, bảo mật, giám sát, kết quả kiểm thử, hạn chế và hướng phát triển |
-| [`docs/2-cost-and-cleanup.md`](./docs/2-cost-and-cleanup.md) | Bảng chi phí, đề xuất tối ưu, so sánh `Standard` và `Express`, kết quả dọn dẹp (bổ sung sau khi dọn) |
+| [`docs/2-cost-and-cleanup.md`](./docs/2-cost-and-cleanup.md) | Bảng chi phí, đề xuất tối ưu, so sánh `Standard` và `Express`, kết quả dọn dẹp và chi phí sau khi dọn |
 
 ## 6. Phân công và nhật ký công việc - Tuần 4
 

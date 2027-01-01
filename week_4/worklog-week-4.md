@@ -22,13 +22,14 @@
 | **Kiểm tra tổng thể** | Nguyễn Hoàng Phương Như (`24110042`) | Trên `170159391325`: chạy E2E `REJECTED` (đơn `REQ-20261231-C59K`), giả lập nhánh `ERROR` bằng ARN Topic sai (đơn `REQ-20261231-5PKM`) rồi khôi phục, bấm Approve và Reject cùng lúc (đơn `REQ-20261231-CFXV`: 1 lượt `200`, 1 lượt `409`), kiểm tra 3 Alarm về `OK` | 11 ảnh từ [email-manager-final-rejected.png](./evidence/email-manager-final-rejected.png) đến [apigateway-decision-concurrent-final.png](./evidence/apigateway-decision-concurrent-final.png) |
 | **Chi phí, báo cáo, video demo** | Huỳnh Trương Tuyết Như (`24110041`) | Ghi chi phí trước khi dọn của `590183819064`, đọc metric số yêu cầu API Gateway và số lượt gọi Lambda, lập bảng chi phí theo dịch vụ (mục 2) và đề xuất tối ưu API, giám sát (mục 3.1) trong [tài liệu chi phí](./docs/2-cost-and-cleanup.md), viết mục 1, 3, 4 của [báo cáo cuối](./docs/1-final-report.md), vẽ sơ đồ kiến trúc cuối. Quay phần video demo trên `590183819064`: giới thiệu kiến trúc, gửi đơn `201`, `400`, `409`, Dashboard, Alarm, access log và chi phí | [learnerlab-budget-before-cleanup-tn.png](./evidence/learnerlab-budget-before-cleanup-tn.png), [cloudwatch-metrics-apigateway-count-tn.png](./evidence/cloudwatch-metrics-apigateway-count-tn.png), [cloudwatch-metrics-lambda-invocations-tn.png](./evidence/cloudwatch-metrics-lambda-invocations-tn.png), [architecture-final.png](./docs/architecture-final.png) |
 | **Chi phí, báo cáo, video demo** | Nguyễn Hoàng Phương Như (`24110042`) | Ghi chi phí trước khi dọn của `170159391325`, lấy số liệu Lambda (`REPORT`) và Step Functions (số event, state transition) cho bảng chi phí, viết mục 2 và 5 của [báo cáo cuối](./docs/1-final-report.md), mục 3.2 và 4 của [tài liệu chi phí](./docs/2-cost-and-cleanup.md). Quay phần video demo trên `170159391325`: 3 kịch bản `APPROVED` (đơn `REQ-20261231-T8VG`), `REJECTED` và bấm lại link ra `409` (đơn `REQ-20261231-E2EP`), `OVERDUE` với `TIMEOUT_SECONDS = 60` (đơn `REQ-20261231-5RPP`) | [learnerlab-budget-before-cleanup-pn.png](./evidence/learnerlab-budget-before-cleanup-pn.png), [cloudwatch-lambda-report-max-memory-pn.png](./evidence/cloudwatch-lambda-report-max-memory-pn.png), [stepfunctions-execution-events-count-pn.png](./evidence/stepfunctions-execution-events-count-pn.png) |
-| **Dọn dẹp tài nguyên và nộp bài** | Cả nhóm | (đang cập nhật) | (đang cập nhật) |
+| **Dọn dẹp tài nguyên và nộp bài** | Huỳnh Trương Tuyết Như (`24110041`) | Xóa tài nguyên trên `590183819064` theo thứ tự ở mục 2 của kế hoạch: API, State Machine, 4 hàm Lambda, bảng `LeaveRequests`, 3 SNS Topic và subscription, 3 Alarm, Dashboard, 6 log group. Chụp chi phí sau khi dọn | 10 ảnh, từ [apigateway-apis-after-cleanup-tn.png](./evidence/apigateway-apis-after-cleanup-tn.png) đến [learnerlab-budget-after-cleanup-tn.png](./evidence/learnerlab-budget-after-cleanup-tn.png), mục 5.1 và 6 của [tài liệu chi phí](./docs/2-cost-and-cleanup.md) |
+| **Dọn dẹp tài nguyên và nộp bài** | Nguyễn Hoàng Phương Như (`24110042`) | Xóa tài nguyên trên `170159391325` theo thứ tự ở mục 2 của kế hoạch: API, State Machine, 4 hàm Lambda, bảng `LeaveRequests`, 3 SNS Topic và subscription, 3 Alarm, Dashboard, 6 log group. Chụp chi phí sau khi dọn. Đưa link video demo vào README | 10 ảnh, từ [apigateway-apis-after-cleanup-pn.png](./evidence/apigateway-apis-after-cleanup-pn.png) đến [learnerlab-budget-after-cleanup-pn.png](./evidence/learnerlab-budget-after-cleanup-pn.png), mục 5.2 và 6 của [tài liệu chi phí](./docs/2-cost-and-cleanup.md) |
 
 ## 2. Nhật ký chi tiết triển khai trên AWS (đối chiếu từ ảnh minh chứng)
 
 Mốc giờ trong bảng đọc từ đồng hồ hệ thống trên từng ảnh.
 
-### 2.1. Huỳnh Trương Tuyết Như - Account `590183819064` (29 ảnh)
+### 2.1. Huỳnh Trương Tuyết Như - Account `590183819064` (39 ảnh)
 
 | Thời gian (`UTC+07:00`) | Dịch vụ / Tài nguyên | Chi tiết thao tác & thông số xác nhận | Ảnh minh chứng |
 | :--- | :--- | :--- | :--- |
@@ -61,8 +62,18 @@ Mốc giờ trong bảng đọc từ đồng hồ hệ thống trên từng ản
 | **31/12** `14:30` | Learner Lab | Chi phí đã dùng trước khi dọn dẹp `$0.7` trên `$50`. | [learnerlab-budget-before-cleanup-tn.png](./evidence/learnerlab-budget-before-cleanup-tn.png) |
 | **31/12** `14:41` | CloudWatch Metrics (API Gateway) | Metric `Count` của `LeaveApprovalAPI`, `Sum`, từ 12/12 00:00 đến 31/12 07:00 UTC: `26` yêu cầu. | [cloudwatch-metrics-apigateway-count-tn.png](./evidence/cloudwatch-metrics-apigateway-count-tn.png) |
 | **31/12** `14:47` | CloudWatch Metrics (Lambda) | Metric `Invocations` cùng khoảng thời gian: `SubmitLeaveFunction` 20, `ProcessApprovalCallbackFunction` 8, `SendApprovalEmailFunction` 14, `UpdateLeaveStatusFunction` 14. | [cloudwatch-metrics-lambda-invocations-tn.png](./evidence/cloudwatch-metrics-lambda-invocations-tn.png) |
+| **01/01/2027** `11:45` | API Gateway | Xóa `LeaveApprovalAPI`, thông báo *Successfully deleted API `LeaveApprovalAPI`*, danh sách APIs `(0/0)`. | [apigateway-apis-after-cleanup-tn.png](./evidence/apigateway-apis-after-cleanup-tn.png) |
+| **01/01/2027** `11:54` | Step Functions | Danh sách State machines `(0)`, không còn `LeaveApprovalWorkflow`. | [stepfunctions-statemachines-after-cleanup-tn.png](./evidence/stepfunctions-statemachines-after-cleanup-tn.png) |
+| **01/01/2027** `11:55` | Lambda | Thông báo *Successfully deleted 4 functions*. Còn 5 hàm mặc định của Learner Lab: `ModLabRole`, `RedshiftOverwatch`, `RoleCreationFunction`, `MainMonitoringFunction`, `RedshiftEventSubscription`. | [lambda-functions-after-cleanup-tn.png](./evidence/lambda-functions-after-cleanup-tn.png) |
+| **01/01/2027** `11:57` | DynamoDB | Danh sách Tables `(0)`, không còn bảng `LeaveRequests`. | [dynamodb-tables-after-cleanup-tn.png](./evidence/dynamodb-tables-after-cleanup-tn.png) |
+| **01/01/2027** `11:58` | SNS Topics | Thông báo xóa `ManagerApprovalTopic` thành công. Danh sách Topics còn 1 Topic mặc định `RedshiftSNS`. | [sns-topics-after-cleanup-tn.png](./evidence/sns-topics-after-cleanup-tn.png) |
+| **01/01/2027** `12:00` | SNS Subscriptions | Thông báo xóa subscription thành công. Còn 1 subscription `LAMBDA` của Topic `RedshiftSNS` (mặc định của Learner Lab). | [sns-subscriptions-after-cleanup-tn.png](./evidence/sns-subscriptions-after-cleanup-tn.png) |
+| **01/01/2027** `12:02` | CloudWatch Alarms | Thông báo *Alarms were successfully deleted*, danh sách Alarms `(0)`. | [cloudwatch-alarms-after-cleanup-tn.png](./evidence/cloudwatch-alarms-after-cleanup-tn.png) |
+| **01/01/2027** `12:03` | CloudWatch Dashboards | Custom Dashboards `(0)`, không còn `LeaveWorkflowDashboard`. | [cloudwatch-dashboards-after-cleanup-tn.png](./evidence/cloudwatch-dashboards-after-cleanup-tn.png) |
+| **01/01/2027** `12:05` | CloudWatch Logs | Đã xóa 6 log group (thông báo liệt kê `/aws/apigateway/LeaveApprovalAPI-prod`, log của `ProcessApprovalCallbackFunction`, `SendApprovalEmailFunction`, `SubmitLeaveFunction` và *+2 more*). Còn 4 log group: `/aws/apigateway/welcome` và log của 3 hàm Redshift, RoleCreation. | [cloudwatch-loggroups-after-cleanup-tn.png](./evidence/cloudwatch-loggroups-after-cleanup-tn.png) |
+| **01/01/2027** `12:10` | Learner Lab | Chi phí đã dùng sau khi dọn dẹp `$0.8` trên `$50`. | [learnerlab-budget-after-cleanup-tn.png](./evidence/learnerlab-budget-after-cleanup-tn.png) |
 
-### 2.2. Nguyễn Hoàng Phương Như - Account `170159391325` (29 ảnh)
+### 2.2. Nguyễn Hoàng Phương Như - Account `170159391325` (39 ảnh)
 
 | Thời gian (`UTC+07:00`) | Dịch vụ / Tài nguyên | Chi tiết thao tác & thông số xác nhận | Ảnh minh chứng |
 | :--- | :--- | :--- | :--- |
@@ -95,6 +106,16 @@ Mốc giờ trong bảng đọc từ đồng hồ hệ thống trên từng ản
 | **31/12** `22:42` | CloudWatch Logs (`SendApprovalEmailFunction`) | Dòng `REPORT` lúc `22:30:04`: `Duration` `575.06` ms, `Billed Duration` `1046` ms, `Memory Size` `128` MB, `Max Memory Used` `94` MB, `Init Duration` `470.67` ms. | [cloudwatch-lambda-report-max-memory-pn.png](./evidence/cloudwatch-lambda-report-max-memory-pn.png) |
 | **31/12** `22:44` | Step Functions (Event view) | Execution `CFXV` có 30 event, từ `22:29:57.922` đến `22:32:37.220`, đi qua `PrepareApproved` rồi `FinalizeRequest` và kết thúc `ExecutionSucceeded`. | [stepfunctions-execution-events-count-pn.png](./evidence/stepfunctions-execution-events-count-pn.png) |
 | **31/12** `23:17` | API `GET /decision` (bấm cùng lúc) | Chạy 2 lệnh `start /b curl` trong CMD lúc `22:32:35` cho đơn `CFXV`: lượt `REJECTED` nhận `409` `"Don nghi phep da duoc xu ly, sai taskToken hoac da qua han"`, lượt `APPROVED` nhận `200`. Ảnh chụp lại sau khi che `taskToken`. | [apigateway-decision-concurrent-final.png](./evidence/apigateway-decision-concurrent-final.png) |
+| **01/01/2027** `11:34` | API Gateway | Xóa `LeaveApprovalAPI`, thông báo *Successfully deleted API `LeaveApprovalAPI`*, danh sách APIs `(0/0)`. | [apigateway-apis-after-cleanup-pn.png](./evidence/apigateway-apis-after-cleanup-pn.png) |
+| **01/01/2027** `11:35` | Step Functions | Danh sách State machines `(0)`, không còn `LeaveApprovalWorkflow`. | [stepfunctions-statemachines-after-cleanup-pn.png](./evidence/stepfunctions-statemachines-after-cleanup-pn.png) |
+| **01/01/2027** `11:36` | Lambda | Thông báo *Successfully deleted 4 functions*. Còn 5 hàm mặc định của Learner Lab: `MainMonitoringFunction`, `RoleCreationFunction`, `ModLabRole`, `RedshiftOverwatch`, `RedshiftEventSubscription`. | [lambda-functions-after-cleanup-pn.png](./evidence/lambda-functions-after-cleanup-pn.png) |
+| **01/01/2027** `11:37` | DynamoDB | Thông báo yêu cầu xóa bảng `LeaveRequests` đã gửi thành công, danh sách Tables `(0)`. | [dynamodb-tables-after-cleanup-pn.png](./evidence/dynamodb-tables-after-cleanup-pn.png) |
+| **01/01/2027** `11:39` | SNS Topics | Thông báo xóa `ManagerApprovalTopic` thành công. Danh sách Topics còn 1 Topic mặc định `RedshiftSNS`. | [sns-topics-after-cleanup-pn.png](./evidence/sns-topics-after-cleanup-pn.png) |
+| **01/01/2027** `11:39` | SNS Subscriptions | Thông báo xóa subscription thành công. Còn 1 subscription `LAMBDA` của Topic `RedshiftSNS` (mặc định của Learner Lab). | [sns-subscriptions-after-cleanup-pn.png](./evidence/sns-subscriptions-after-cleanup-pn.png) |
+| **01/01/2027** `11:40` | CloudWatch Alarms | Thông báo *Alarms were successfully deleted*, danh sách Alarms `(0)`. | [cloudwatch-alarms-after-cleanup-pn.png](./evidence/cloudwatch-alarms-after-cleanup-pn.png) |
+| **01/01/2027** `11:40` | CloudWatch Dashboards | Custom Dashboards `(0)`, không còn `LeaveWorkflowDashboard`. | [cloudwatch-dashboards-after-cleanup-pn.png](./evidence/cloudwatch-dashboards-after-cleanup-pn.png) |
+| **01/01/2027** `11:41` | CloudWatch Logs | Đã xóa 6 log group: `/aws/apigateway/LeaveApprovalAPI-prod`, log của 4 hàm và `/aws/vendedlogs/states/LeaveApprovalWorkflow`. Còn 4 log group: `/aws/apigateway/welcome` và log của 3 hàm Redshift, RoleCreation. | [cloudwatch-loggroups-after-cleanup-pn.png](./evidence/cloudwatch-loggroups-after-cleanup-pn.png) |
+| **01/01/2027** `11:46` | Learner Lab | Chi phí đã dùng sau khi dọn dẹp `$0.1` trên `$50`, bằng với lúc trước khi dọn. | [learnerlab-budget-after-cleanup-pn.png](./evidence/learnerlab-budget-after-cleanup-pn.png) |
 
 ## 3. Các mốc tiến độ tổng thể trong Tuần 4
 
@@ -104,7 +125,9 @@ Mốc giờ trong bảng đọc từ đồng hồ hệ thống trên từng ản
 | **31/12/2026 (chiều)** | Đồng bộ cấu hình Tuần 3 và kiểm tra tổng thể trên tài khoản Tuyết Như | Tuyết Như kiểm tra Throttling, bật PITR, kiểm tra Logging, Tags và retention (`13:22 – 13:41`), kiểm tra `LeaveWorkflowAlertTopic` và 2 Alarm (`13:44 – 13:50`), gửi đơn `201`, `400`, `409` (`13:54 – 13:56`), E2E `APPROVED` (`13:57 – 14:13`), E2E `OVERDUE` (`14:14 – 14:25`), Dashboard và 3 Alarm `OK` (`14:27 – 14:28`), ghi chi phí và đọc metric cho bảng chi phí (`14:30 – 14:47`). |
 | **31/12/2026 (tối)** | Kiểm tra tổng thể trên tài khoản Phương Như | E2E `REJECTED` (`22:00 – 22:08`), nhánh `ERROR` và khôi phục cấu hình (`22:12 – 22:14`), 3 Alarm về `OK` (`22:28`), bấm Approve và Reject cùng lúc (`22:32 – 22:33`), ghi chi phí trước khi dọn và số liệu Lambda, Step Functions (`22:40 – 22:44`). |
 | **01/01/2027 (rạng sáng)** | Quay và ghép video demo | Video dài `9:43` gồm 7 phần: kiến trúc, gửi đơn `201`/`400`/`409` (Tuyết Như), `APPROVED`, `REJECTED`, `OVERDUE` (Phương Như), giám sát và chi phí (Tuyết Như). |
-| **01/01/2027** | Dọn dẹp tài nguyên và nộp bài | (đang cập nhật) |
+| **01/01/2027 (trưa)** | Dọn dẹp tài nguyên trên tài khoản Phương Như | Phương Như xóa API, State Machine, 4 hàm Lambda, bảng `LeaveRequests`, 3 Topic, 3 Alarm, Dashboard và 6 log group (`11:34 – 11:41`). Chi phí sau khi dọn `$0.1` trên `$50` (`11:46`). |
+| **01/01/2027 (trưa)** | Dọn dẹp tài nguyên trên tài khoản Tuyết Như | Tuyết Như xóa API, State Machine, 4 hàm Lambda, bảng `LeaveRequests`, 3 Topic, 3 Alarm, Dashboard và 6 log group (`11:45 – 12:05`). Chi phí sau khi dọn `$0.8` trên `$50` (`12:10`). |
+| **01/01/2027** | Hoàn tất báo cáo và nộp bài | Cập nhật kết quả dọn dẹp, chi phí cuối và tổng số ảnh vào README, nhật ký và 2 tài liệu Tuần 4. Cả nhóm có 78 ảnh minh chứng. |
 
 ## 4. Tổng hợp thời lượng thực hiện
 
@@ -127,12 +150,13 @@ Thời lượng phân bổ theo [kế hoạch Tuần 4](./0-plan.md), mốc th�
   - 2 SNS Topic của luồng nghiệp vụ (`ManagerApprovalTopic`, `EmployeeNotificationTopic`) vẫn chưa bật mã hóa phía máy chủ ([báo cáo cuối, mục 3](./docs/1-final-report.md#3-bảo-mật-tn)).
   - Các hàm Lambda và State Machine dùng chung `LabRole` nên chưa đạt nguyên tắc quyền tối thiểu.
   - Chưa kiểm thử nhánh `ProcessApprovalCallbackFunction` trả `500` khi lệnh `SendTaskSuccess` gặp lỗi tạm thời của AWS.
-  - Dọn dẹp tài nguyên và chi phí sau khi dọn chưa hoàn tất tại thời điểm cập nhật nhật ký này.
 * **Phạm vi LLM/AI hỗ trợ:** Nhóm sử dụng Claude Code (Claude Opus 5.5) trong VS Code cho các công việc sau:
-  - **Lập kế hoạch:** Soạn bản kế hoạch chi tiết Tuần 4 (các bước, danh sách ảnh cần chụp, thứ tự dọn dẹp) và kịch bản quay video demo có lời thoại, nội dung đơn và email mẫu.
-  - **Soạn thảo tài liệu:** Viết bản nháp và định dạng lại [`README.md`](./README.md), [`worklog-week-4.md`](./worklog-week-4.md), mục 2, 5, 6 của [`docs/1-final-report.md`](./docs/1-final-report.md), mục 3.2, 4 và các ước tính trong bảng chi phí của [`docs/2-cost-and-cleanup.md`](./docs/2-cost-and-cleanup.md).
+  - **Rà soát kế hoạch:** Đối chiếu kế hoạch Tuần 4 với yêu cầu của GVHD và cấu hình Tuần 3, gợi ý thứ tự các bước, danh sách ảnh minh chứng cần chụp và góp ý kịch bản video demo.
+  - **Soạn thảo tài liệu:** Viết bản nháp và định dạng lại [`README.md`](./README.md), [`worklog-week-4.md`](./worklog-week-4.md), một số mục của [`docs/1-final-report.md`](./docs/1-final-report.md) và [`docs/2-cost-and-cleanup.md`](./docs/2-cost-and-cleanup.md).
   - **Đối chiếu minh chứng:** Đọc ảnh chụp màn hình để trích xuất mốc giờ, mã đơn, mã HTTP, trạng thái Alarm và số liệu chi phí, kiểm tra liên kết và số lượng ảnh, kiểm tra ảnh không lộ `taskToken` trước khi đẩy lên Git.
-  - Mọi thao tác trên AWS Console, kiểm thử, chụp ảnh và quay video do hai thành viên tự thực hiện.
+  - **Hỗ trợ video demo:** Rà soát video so với kế hoạch và hỗ trợ che `taskToken` trong video trước khi tải lên.
+
+  Toàn bộ thao tác trên AWS Console, chạy kiểm thử, quay video, dọn dẹp tài nguyên và chụp ảnh minh chứng do hai thành viên trực tiếp thực hiện. Nhóm đọc lại và chỉnh sửa nội dung AI soạn trước khi đưa lên Git.
 
 ---
 

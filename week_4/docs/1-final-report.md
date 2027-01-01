@@ -2,7 +2,7 @@
 
 **Ngày chuẩn bị:** 29/12/2026
 
-**Ngày hoàn thành:** (đang cập nhật)
+**Ngày hoàn thành:** 01/01/2027
 
 Tài liệu tổng kết đề tài theo [kế hoạch tuần 4](../0-plan.md): kiến trúc cuối, luồng xử lý, bảo mật, giám sát và kết quả kiểm thử tổng thể trên 2 tài khoản.
 
@@ -12,7 +12,7 @@ Tài liệu tổng kết đề tài theo [kế hoạch tuần 4](../0-plan.md): 
 
 **Môi trường áp dụng:** AWS Academy Learner Lab, vùng `us-east-1`, dùng `LabRole`.
 
-**Ảnh minh chứng:** thư mục [`evidence/`](../evidence/), 58 ảnh tính đến trước khi dọn dẹp (TN 29, PN 29), sơ đồ kiến trúc [`architecture-final.png`](./architecture-final.png).
+**Ảnh minh chứng:** thư mục [`evidence/`](../evidence/), 78 ảnh (TN 39, PN 39), gồm 58 ảnh trước khi dọn dẹp và 20 ảnh dọn dẹp tài nguyên, sơ đồ kiến trúc [`architecture-final.png`](./architecture-final.png).
 
 **Công cụ:** AWS Console (API Gateway, Lambda, Step Functions, DynamoDB, SNS, CloudWatch), AWS CloudShell và Windows CMD (`curl -i`), hộp thư Gmail, draw.io (sơ đồ kiến trúc).
 
