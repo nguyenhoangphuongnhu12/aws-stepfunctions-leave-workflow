@@ -47,4 +47,4 @@
 
 ---
 
-Báo cáo cuối, video demo và nhật ký công việc Tuần 4 sẽ được cập nhật tại `week_4` khi nhóm hoàn thành các giai đoạn trên.
+Báo cáo cuối, video demo và nhật ký công việc Tuần 4 xem tại [`week_4/README.md`](./README.md).

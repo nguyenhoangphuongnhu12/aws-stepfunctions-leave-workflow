@@ -1,6 +1,6 @@
 # Tuần 4 - Kiểm tra tổng thể, tối ưu chi phí, dọn dẹp tài nguyên và báo cáo cuối
 
-**Thời gian thực hiện:** 26/12/2026 - 31/12/2026
+**Thời gian thực hiện:** 26/12/2026 - 1/1/2027
 
 **Nhóm thực hiện:**
 1. Huỳnh Trương Tuyết Như - MSSV: `24110041`
@@ -77,8 +77,8 @@ Tuần 4 không viết thêm mã mới. Nhóm dùng lại mã nguồn và cấu 
 Bảng chi phí theo dịch vụ và đề xuất tối ưu ghi trong [`docs/2-cost-and-cleanup.md`](./docs/2-cost-and-cleanup.md).
 
 **Video demo và báo cáo cuối**
-- [x] Video demo dài `9:43`, đủ 3 kịch bản `APPROVED`, `REJECTED`, `OVERDUE` cùng phần gửi đơn, giám sát và chi phí (thứ tự cảnh ở [mục 6 của nhật ký](./worklog-week-4.md#6-video-demo)).
-- [ ] Báo cáo cuối và sơ đồ kiến trúc cập nhật.
+- [x] Video demo dài `9:43`, đủ 3 kịch bản `APPROVED`, `REJECTED`, `OVERDUE` cùng phần gửi đơn, giám sát và chi phí. Phần `taskToken` trong email duyệt và trên thanh địa chỉ đã được làm mờ (thứ tự cảnh ở [mục 6 của nhật ký](./worklog-week-4.md#6-video-demo)).
+- [x] Báo cáo cuối và sơ đồ kiến trúc cập nhật ([báo cáo cuối](./docs/1-final-report.md), [sơ đồ kiến trúc](./docs/architecture-final.png)).
 
 **Dọn dẹp tài nguyên**
 - [ ] Đã xóa tài nguyên trên `590183819064` theo thứ tự ở mục 2 của kế hoạch.
@@ -100,7 +100,7 @@ Tổng hợp phân công của hai thành viên, nhật ký chi tiết theo mố
 
 Video dài `9:43`, nội dung từng đoạn ghi ở [mục 6 của nhật ký](./worklog-week-4.md#6-video-demo).
 
-Link video demo: [https://youtu.be/mY7IV2FaVpM](https://youtu.be/mY7IV2FaVpM)
+Link video demo: [https://youtu.be/K26nf0jfUkI](https://youtu.be/K26nf0jfUkI)
 
 ---
 

@@ -6,7 +6,7 @@
 - Huỳnh Trương Tuyết Như - MSSV: `24110041`
 - Nguyễn Hoàng Phương Như - MSSV: `24110042`
 
-**Thời gian thực hiện:** 26/12/2026 - 31/12/2026 (Múi giờ Việt Nam `UTC+07:00`).  
+**Thời gian thực hiện:** 26/12/2026 - 1/1/2027 (Múi giờ Việt Nam `UTC+07:00`).  
 **Môi trường triển khai:** AWS Academy Learner Lab - Region `us-east-1` (US East, N. Virginia), 2 tài khoản `590183819064` (Tuyết Như) và `170159391325` (Phương Như).  
 **Thẻ quản lý (Tags):** `Project = LeaveWorkflow` | `Owner = 24110041_24110042`.
 
@@ -138,7 +138,7 @@ Thời lượng phân bổ theo [kế hoạch Tuần 4](./0-plan.md), mốc th�
 
 ## 6. Video demo
 
-Video demo dài `9:43` (dưới giới hạn 10 phút), trình bày theo thứ tự:
+Video demo dài `9:43` (dưới giới hạn 10 phút). Phần `taskToken` trong 3 email duyệt, link hủy đăng ký và thanh địa chỉ trình duyệt đã được làm mờ trước khi tải lên. Video trình bày theo thứ tự:
 
 | Thời điểm | Nội dung | Người quay |
 | :--- | :--- | :--- |
@@ -150,7 +150,7 @@ Video demo dài `9:43` (dưới giới hạn 10 phút), trình bày theo thứ t
 | `7:10 - 8:53` | Dashboard `LeaveWorkflowDashboard`, Alarm gửi về `LeaveWorkflowAlertTopic`, access log của `POST /leaves` | Tuyết Như |
 | `8:54 - 9:43` | Chi phí trước khi dọn dẹp | Tuyết Như |
 
-Link video demo: [https://youtu.be/mY7IV2FaVpM](https://youtu.be/mY7IV2FaVpM)
+Link video demo: [https://youtu.be/K26nf0jfUkI](https://youtu.be/K26nf0jfUkI)
 
 ---
 
